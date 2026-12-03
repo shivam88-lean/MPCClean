@@ -19,8 +19,10 @@ lake build
 
 Every push and pull request runs `.github/workflows/lean_build.yml` on GitHub
 Actions: it installs Lean, fetches the Mathlib cache, builds the project and
-lists any `sorry`. A result counts as Lean-checked only when the build is green
-**and** its file contains no `sorry`.
+lists any `sorry`. A theorem counts as Lean-checked only when the build is green
+**and** its `#print axioms` line in the build log shows no `sorryAx` (only
+`propext`, `Classical.choice`, `Quot.sound`). Assumptions such as RH go in as
+explicit hypotheses of a theorem, never as `axiom` declarations.
 
 ## Layout
 

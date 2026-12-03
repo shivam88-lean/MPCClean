@@ -16,10 +16,15 @@ imported from `MPCClean.lean`.
 
 namespace MPCClean
 
--- Smoke test: Mathlib's value of ζ(2).
-example : riemannZeta 2 = (Real.pi : ℂ) ^ 2 / 6 := riemannZeta_two
+/-- Smoke test: Mathlib's value of ζ(2). -/
+theorem zeta_two_check : riemannZeta 2 = (Real.pi : ℂ) ^ 2 / 6 := riemannZeta_two
 
--- Smoke test: the zero set of ζ is closed.
-example : IsClosed riemannZetaZeros := isClosed_riemannZetaZeros
+/-- Smoke test: the zero set of ζ is closed. -/
+theorem zetaZeros_isClosed_check : IsClosed riemannZetaZeros := isClosed_riemannZetaZeros
 
 end MPCClean
+
+-- Axiom audit: each main theorem of a file gets a line like these. A theorem
+-- counts as Lean-checked only if the build log shows no `sorryAx` here.
+#print axioms MPCClean.zeta_two_check
+#print axioms MPCClean.zetaZeros_isClosed_check
