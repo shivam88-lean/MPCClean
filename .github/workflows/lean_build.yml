@@ -12,15 +12,25 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      # Installs the toolchain in lean-toolchain, downloads Mathlib's prebuilt
-      # cache (lake exe cache get) and runs lake build.
-      - uses: leanprover/lean-action@v1
-        with:
-          use-mathlib-cache: "true"
-          test: "false"
-          lint: "false"
+      - name: Install elan (Lean version manager)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      # Uses the toolchain in lean-toolchain. lake-manifest.json pins every
+      # dependency; it is generated here only if it is missing.
+      - name: Resolve dependencies
+        run: |
+          lean --version
+          test -f lake-manifest.json || lake update
+
+      - name: Get Mathlib cache
+        run: lake exe cache get
+
+      - name: Build
+        run: lake build
 
       # A green build can still contain `sorry`: list every occurrence so a
       # result is only called Lean-checked when its file has none.
