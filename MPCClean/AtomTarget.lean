@@ -175,7 +175,6 @@ theorem montgomeryF_add_two_of_halfInt (Γ : Multiset ℝ) (T : ℝ)
         Real.cos (α * (p.1 - p.2) * Real.log T) * mWeight (p.1 - p.2)) := by
     apply Multiset.map_congr rfl
     intro p hp
-    dsimp only
     obtain ⟨k, hk⟩ := hhalf p hp
     have h2π : (2 * π) ≠ 0 := by positivity
     have hk' : (p.1 - p.2) * Real.log T = (k : ℝ) / 2 * (2 * π) := (div_eq_iff h2π).mp hk
