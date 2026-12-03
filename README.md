@@ -39,6 +39,9 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   the fact that Alternative-Hypothesis configurations with distinct points attain it.
 - `MPCClean/AHTarget.lean`: angle 8's targets (the plain one-number test and the gapped
   off-diagonal form that allows multiple zeros), and a check that SPC implies the plain test.
+- `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
+  exactly the critical zeros, the bump target and a check that SPC implies it, and the
+  2-periodicity of `F` for exact half-integer (AH) configurations.
 
 Known theorems and unproved derivations appear only as `Prop`-valued statements whose
 names end in `Statement`; no file asserts them with `sorry`.
