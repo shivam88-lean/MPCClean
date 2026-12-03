@@ -29,6 +29,17 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
 - `MPCClean.lean`: root file; imports every file under `MPCClean/`.
 - `MPCClean/Basic.lean`: setup check against Mathlib's `riemannZeta` and
   `riemannZetaZeros`.
+- `MPCClean/WindowIdentity.lean`: the window identity (L3), turning short-interval
+  variances into weighted correlation sums.
+- `MPCClean/PCCStatement.lean`: Montgomery's `F(α, T)`, the zero data (with a proof that
+  they exist at every height), SPC, the counting form of PCC, and angle 8's target.
+- `MPCClean/PrimePairs.lean`: singular series, centered prime-pair errors, and the
+  averaged prime-pair hypothesis (L6).
+- `MPCClean/AHWitness.lean`: the support-2 Fejér kernel `K₂`, the positivity bound, and
+  the fact that Alternative-Hypothesis configurations attain it.
+
+Known theorems and unproved derivations appear only as `Prop`-valued statements whose
+names end in `Statement`; no file asserts them with `sorry`.
 
 New files go in `MPCClean/` and must be added as an import to `MPCClean.lean`
 so that CI builds them.
