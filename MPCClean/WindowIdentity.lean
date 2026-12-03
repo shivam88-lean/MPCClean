@@ -75,7 +75,7 @@ theorem card_window_overlap (H : ℕ) (h : ℤ) (hh : h ∈ Ioo (-(H : ℤ)) H) 
       simp only [mem_filter, mem_Icc]
       omega
     have hc : ((Icc (1 : ℤ) (H - h)).card : ℤ) = (H : ℤ) - h := by
-      rw [Int.card_Icc_of_le (by omega)]
+      rw [Int.card_Icc_of_le 1 ((H : ℤ) - h) (by omega)]
       ring
     rw [hs, abs_of_nonneg (show (0 : ℝ) ≤ h by exact_mod_cast h0)]
     have hc' := congrArg (Int.cast : ℤ → ℝ) hc
@@ -87,7 +87,7 @@ theorem card_window_overlap (H : ℕ) (h : ℤ) (hh : h ∈ Ioo (-(H : ℤ)) H) 
       simp only [mem_filter, mem_Icc]
       omega
     have hc : ((Icc (1 - h) (H : ℤ)).card : ℤ) = (H : ℤ) + h := by
-      rw [Int.card_Icc_of_le (by omega)]
+      rw [Int.card_Icc_of_le (1 - h) (H : ℤ) (by omega)]
       ring
     rw [hs, abs_of_neg (show (h : ℝ) < 0 by exact_mod_cast h0), sub_neg_eq_add]
     have hc' := congrArg (Int.cast : ℤ → ℝ) hc
