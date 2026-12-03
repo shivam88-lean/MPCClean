@@ -4,28 +4,30 @@ import MPCClean.AHTarget
 /-!
 # Angle 9: the atom of `F` at `α = 2`
 
-Under RH and AH-Pairs, Montgomery's `F` carries mass exactly `1` at `α = 2`, whatever the
-multiplicities of the zeros (Baluyot, J. Number Theory 2016, Cor. 1.1;
-Baluyot–Goldston–Suriajaya–Turnage-Butterbaugh, arXiv 2508.10857, Thm 3). So for a fixed bump
-`0 ≤ φ ≤ 1` supported in `[2 - ε, 2 + ε]` with `φ 2 = 1`, AH-Pairs forces
-`∫ φ F → 1 + ∫ |α - 2| φ ≥ 1`, while PCC gives at most `2ε`. Angle 9's target is
-`∫ φ F ≤ 1 - c` for arbitrarily large `T`. Those AH facts are not formalized here.
+Under RH and AH-Pairs (multiple zeros allowed), Montgomery's `F` has mass `1` at `α = 2`:
+`∫_{2-λ}^{2+λ} F = 1 + O(λ²) + error terms` (Baluyot–Goldston–Suriajaya–Turnage-Butterbaugh,
+arXiv 2508.10857, Lemma 6(i) and Thm 3; Baluyot, J. Number Theory 2016, Cor. 1.1, under RH, his
+form of AH and `N*(T) ~ 1`). So for a fixed bump `0 ≤ φ ≤ 1` supported in `[2 - ε, 2 + ε]` with
+`φ 2 = 1`, AH-Pairs gives `liminf ∫ φ F ≥ 1` (from `F ≥ 0` and Lemma 6(i)); for Lipschitz `φ`
+and `ε < 1` the limit is `1 + ∫ |α - 2| φ` (Thm 3, eq. (2.12)). PCC gives at most `2ε`.
+Angle 9's target is `∫ φ F ≤ 1 - c` for arbitrarily large `T`, with `c > 0`; the bundled
+form is `AtomTargetHolds`. Those AH facts are not formalized here.
 
 This file proves:
 
 * `critOrder_ne_zero_iff`: the zero data count exactly the zeros `1/2 + iγ` with `0 < γ ≤ T`
   (the converse direction needs that `ζ` is not locally zero, from the identity theorem on the
   connected set `ℂ \ {1}`);
-* `spc_implies_AtomTarget`: SPC implies angle 9's target for every bump and every `c < 1 - 2ε`
-  (a sanity check that the target points the right way; not evidence for PCC);
-* `triBump_isAtomBump`: the triangle bump satisfies the bump conditions (so the target is not
-  vacuous);
-* `montgomeryF_add_two_of_halfInt`: for any finite configuration whose normalized differences
-  `(γ - γ') log T / 2π` all lie in `½ℤ` (exact AH configurations), `F(α + 2, T) = F(α, T)` for
-  every `α`, with Montgomery's weight; `atomWindow_eq_of_halfInt` moves a window at `α = 2`
-  to the same window at `α = 0`. This is the configuration-level mechanism of the atom: the
-  diagonal and trend mass at `α = 0` reappears at `α = 2`. The actual AH statements are
-  asymptotic, with error terms, and are not formalized.
+* `spc_implies_AtomTarget`: SPC implies angle 9's target for every bump and every `c < 1 - 2ε`,
+  and `spc_implies_AtomTargetHolds`: SPC implies the bundled target with `c > 0` (sanity checks
+  that the target points the right way; not evidence for PCC);
+* `triBump_isAtomBump`: the triangle bump satisfies the bump conditions;
+* `montgomeryF_add_two_of_halfInt`, `atomWindow_eq_of_halfInt`: an exact-lattice toy model.
+  For a finite multiset whose normalized differences `(γ - γ') log T / 2π` all lie in `½ℤ`,
+  `F(α + 2, T) = F(α, T)` for every `α`, weight included, so a window at `α = 2` sees what the
+  window at `α = 0` sees. This is only the 2π-periodicity of `cos`. The actual zero data satisfy
+  the hypothesis for at most countably many `T`, so it never applies to the target; under AH only
+  window masses, not pointwise values, are periodic in the limit.
 -/
 
 namespace MPCClean
@@ -121,9 +123,10 @@ theorem triBump_isAtomBump {ε : ℝ} (hε : 0 < ε) : IsAtomBump ε (triBump ε
       linarith
     linarith
 
-/-- Angle 9's target (run 6): under RH, for the bump `φ` at `α = 2` of half-width `ε`,
-`∫_{2-ε}^{2+ε} φ(α) F(α, T) dα ≤ 1 - c` for arbitrarily large `T`. With `c > 0` and
-`IsAtomBump ε φ`, this refutes AH-Pairs, multiple zeros allowed. Statement only. -/
+/-- Angle 9's target (run 6) for given `ε`, `c`, `φ`: under RH,
+`∫_{2-ε}^{2+ε} φ(α) F(α, T) dα ≤ 1 - c` for arbitrarily large `T`. On its own this is trivial
+for `φ = 0` or `ε < 0`; it means something only with `0 < c` and `IsAtomBump ε φ`, as bundled in
+`AtomTargetHolds`. Statement only. -/
 def AtomTarget (ε c : ℝ) (φ : ℝ → ℝ) : Prop :=
   RiemannHypothesis →
     ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →
@@ -163,9 +166,23 @@ theorem spc_implies_AtomTarget (hSPC : SPC) {ε c : ℝ} (hε : 0 < ε) (hε1 : 
   have hlen : (2 + ε - (2 - ε)) * (1 + δ) = 2 * ε + 2 * ε * δ := by ring
   linarith
 
-/-- Exact AH configurations make `F` periodic with period `2`: if every normalized difference
-`(γ - γ') log T / 2π` of the multiset lies in `½ℤ`, then `F(α + 2, T) = F(α, T)` for all `α`,
-Montgomery's weight included. -/
+/-- Angle 9's target, bundled: some bump `φ` at `α = 2` and some `c > 0` with
+`∫ φ F ≤ 1 - c` for arbitrarily large `T`, under RH. With AH-Pairs (multiple zeros allowed),
+`liminf ∫ φ F ≥ 1` for every such bump (BGST Lemma 6(i) and `F ≥ 0`), so this refutes AH.
+Statement only. -/
+def AtomTargetHolds : Prop :=
+  ∃ ε c : ℝ, ∃ φ : ℝ → ℝ, 0 < c ∧ IsAtomBump ε φ ∧ AtomTarget ε c φ
+
+/-- SPC implies the bundled target, with the triangle bump of half-width `1/4` and `c = 1/4`. -/
+theorem spc_implies_AtomTargetHolds (hSPC : SPC) : AtomTargetHolds :=
+  ⟨1 / 4, 1 / 4, triBump (1 / 4), by norm_num, triBump_isAtomBump (by norm_num),
+    spc_implies_AtomTarget hSPC (by norm_num) (by norm_num) (by norm_num)
+      (triBump_isAtomBump (by norm_num))⟩
+
+/-- Exact-lattice toy model: if every normalized difference `(γ - γ') log T / 2π` of the
+multiset lies in `½ℤ`, then `F(α + 2, T) = F(α, T)` for all `α`, Montgomery's weight included.
+(Only the 2π-periodicity of `cos`; the real zero data satisfy the hypothesis for at most
+countably many `T`.) -/
 theorem montgomeryF_add_two_of_halfInt (Γ : Multiset ℝ) (T : ℝ)
     (hhalf : ∀ p ∈ Γ ×ˢ Γ, ∃ k : ℤ, (p.1 - p.2) * Real.log T / (2 * π) = (k : ℝ) / 2)
     (α : ℝ) : montgomeryF Γ T (α + 2) = montgomeryF Γ T α := by
@@ -188,7 +205,7 @@ theorem montgomeryF_add_two_of_halfInt (Γ : Multiset ℝ) (T : ℝ)
   unfold montgomeryF
   rw [hmap]
 
-/-- For exact AH configurations, a window at `α = 2` sees the same `F` as the window at `0`:
+/-- Exact-lattice toy model: a window at `α = 2` sees the same `F` as the window at `0`:
 `∫_{2-ε}^{2+ε} φ(α) F(α) dα = ∫_{-ε}^{ε} φ(α + 2) F(α) dα`. -/
 theorem atomWindow_eq_of_halfInt (Γ : Multiset ℝ) (T : ℝ)
     (hhalf : ∀ p ∈ Γ ×ˢ Γ, ∃ k : ℤ, (p.1 - p.2) * Real.log T / (2 * π) = (k : ℝ) / 2)
@@ -233,6 +250,7 @@ end MPCClean
 #print axioms MPCClean.critOrder_ne_zero_iff
 #print axioms MPCClean.triBump_isAtomBump
 #print axioms MPCClean.spc_implies_AtomTarget
+#print axioms MPCClean.spc_implies_AtomTargetHolds
 #print axioms MPCClean.montgomeryF_add_two_of_halfInt
 #print axioms MPCClean.atomWindow_eq_of_halfInt
 #print axioms MPCClean.halfInt_pair
