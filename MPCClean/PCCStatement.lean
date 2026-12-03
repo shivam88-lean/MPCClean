@@ -128,9 +128,10 @@ def MontgomerySmallAlphaStatement : Prop :=
 
 /-- Angle 8's one-number test (runs 4–5): under RH, `∫₁² (2 - α) F(α, T) dα ≥ 1/3 + c` for all
 large `T`. Positivity plus Montgomery's theorem gives `1/3 - o(1)`; PCC gives `1/2`. AH gives
-`1/3 + 2(P₀ - 1)`, where `P₀ = lim ∑ m_γ² / N(T)` measures multiple zeros, so for fixed `c > 0`
-this refutes AH only in its simple-zero (Lagarias–Rodgers) form. The multiplicity-proof version
-is `AHOffDiagTarget` in `AHTarget.lean`. Statement only. -/
+`1/3 + 2(P₀ - 1)`, where `P₀ ≥ 1` measures coincident and nearly coincident zeros, so for fixed
+`c > 0` this refutes AH only when `P₀ = 1`: the simple-zero (Lagarias–Rodgers) form, or Strong
+AH-Pairs (which forces `P₀ = 1`, arXiv 2508.10857, Thm 2). The multiplicity-proof version is
+`AHOffDiagTarget` in `AHTarget.lean`. Statement only. -/
 def AHRefutationTarget (c : ℝ) : Prop :=
   RiemannHypothesis →
     ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →

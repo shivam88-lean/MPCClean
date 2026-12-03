@@ -11,10 +11,12 @@ implies the target for every `c < 1/6`, since `F → 1` uniformly on `[1, 2]` an
 it is not evidence for PCC.
 
 It also states the multiplicity-proof form of the test, `AHOffDiagTarget`: the normalized
-`K₂` pair sum over pairs of *distinct* ordinates. On RH and Montgomery's theorem this sum is
-`∫₁² (2 - α) F dα - 1/3 - 2(P₀ - 1) + o(1)`; it tends to `0` under AH even with multiple zeros
-(Baluyot–Goldston–Suriajaya–Turnage-Butterbaugh, arXiv 2508.10857, Thm 3) and to `1/6` under PCC.
-Those two facts are not formalized here.
+`K₂` pair sum over pairs at normalized distance at least `η`. On RH and Montgomery's theorem,
+with `η → 0` after `T → ∞`, this is `∫₁² (2 - α) F dα - 1/3 - 2(P₀ - 1)`, where `P₀` counts
+coincident and nearly coincident pairs. For each fixed `η > 0` it tends to `0` under AH-Pairs,
+multiple and nearly coincident zeros allowed (Baluyot–Goldston–Suriajaya–Turnage-Butterbaugh,
+arXiv 2508.10857, Thm 3 and Remark 1), and to `1/6 - O(η³)` under PCC. Those facts are not
+formalized here.
 -/
 
 namespace MPCClean
@@ -66,15 +68,16 @@ theorem spc_implies_AHRefutationTarget (hSPC : SPC) {c : ℝ} (hc : c < 1 / 6) :
   rw [intervalIntegral.integral_const_mul, integral_two_sub] at hmono
   linarith
 
-/-- The normalized `K₂` pair sum over pairs of distinct ordinates,
-`(T/2π · log T)⁻¹ ∑_{γ ≠ γ'} K₂((γ - γ') log T / 2π) w(γ - γ')`. -/
-noncomputable def offDiagK2 (Γ : Multiset ℝ) (T : ℝ) : ℝ :=
+/-- The normalized `K₂` pair sum over pairs at normalized distance at least `η`,
+`(T/2π · log T)⁻¹ ∑_{|γ - γ'| log T / 2π ≥ η} K₂((γ - γ') log T / 2π) w(γ - γ')`. -/
+noncomputable def offDiagK2 (η : ℝ) (Γ : Multiset ℝ) (T : ℝ) : ℝ :=
   (T / (2 * Real.pi) * Real.log T)⁻¹ *
-    (((Γ ×ˢ Γ).filter (fun p : ℝ × ℝ => p.1 ≠ p.2)).map (fun p : ℝ × ℝ =>
-      K2 ((p.1 - p.2) * Real.log T / (2 * Real.pi)) * mWeight (p.1 - p.2))).sum
+    (((Γ ×ˢ Γ).filter (fun p : ℝ × ℝ => η ≤ |p.1 - p.2| * Real.log T / (2 * Real.pi))).map
+      (fun p : ℝ × ℝ => K2 ((p.1 - p.2) * Real.log T / (2 * Real.pi)) * mWeight (p.1 - p.2))).sum
 
-/-- The off-diagonal sum is nonnegative (each term is), for `T ≥ 1`. -/
-theorem offDiagK2_nonneg (Γ : Multiset ℝ) {T : ℝ} (hT : 1 ≤ T) : 0 ≤ offDiagK2 Γ T := by
+/-- The gapped off-diagonal sum is nonnegative (each term is), for `T ≥ 1`. -/
+theorem offDiagK2_nonneg (η : ℝ) (Γ : Multiset ℝ) {T : ℝ} (hT : 1 ≤ T) :
+    0 ≤ offDiagK2 η Γ T := by
   unfold offDiagK2
   apply mul_nonneg
   · have h1 : 0 ≤ Real.log T := Real.log_nonneg hT
@@ -85,13 +88,13 @@ theorem offDiagK2_nonneg (Γ : Multiset ℝ) {T : ℝ} (hT : 1 ≤ T) : 0 ≤ of
     obtain ⟨p, _, rfl⟩ := Multiset.mem_map.mp hy
     exact mul_nonneg (K2_nonneg _) (by unfold mWeight; positivity)
 
-/-- Angle 8's target in multiplicity-proof form (run 5): under RH, the off-diagonal `K₂` sum is
-at least `c` for arbitrarily large `T`. For fixed `c > 0` this refutes AH, multiple zeros
-allowed. Statement only. -/
+/-- Angle 8's target in multiplicity-proof form (run 5): under RH, for some gap `η > 0`, the
+gapped off-diagonal `K₂` sum is at least `c` for arbitrarily large `T`. For fixed `c > 0` this
+refutes AH-Pairs, multiple and nearly coincident zeros allowed. Statement only. -/
 def AHOffDiagTarget (c : ℝ) : Prop :=
   RiemannHypothesis →
     ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →
-      Filter.Frequently (fun T => c ≤ offDiagK2 (Γ T) T) Filter.atTop
+      ∃ η > 0, Filter.Frequently (fun T => c ≤ offDiagK2 η (Γ T) T) Filter.atTop
 
 end MPCClean
 
