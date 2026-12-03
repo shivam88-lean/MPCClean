@@ -1,4 +1,5 @@
 import MPCClean.PCCStatement
+import MPCClean.AHWitness
 
 /-!
 # Sanity check on angle 8's target: PCC implies it
@@ -8,6 +9,12 @@ for all large `T`. This file proves that the strong form of the pair correlation
 implies the target for every `c < 1/6`, since `F → 1` uniformly on `[1, 2]` and
 `∫₁² (2 - α) dα = 1/2`. It checks that the Lean statement of the target points the right way;
 it is not evidence for PCC.
+
+It also states the multiplicity-proof form of the test, `AHOffDiagTarget`: the normalized
+`K₂` pair sum over pairs of *distinct* ordinates. On RH and Montgomery's theorem this sum is
+`∫₁² (2 - α) F dα - 1/3 - 2(P₀ - 1) + o(1)`; it tends to `0` under AH even with multiple zeros
+(Baluyot–Goldston–Suriajaya–Turnage-Butterbaugh, arXiv 2508.10857, Thm 3) and to `1/6` under PCC.
+Those two facts are not formalized here.
 -/
 
 namespace MPCClean
@@ -30,7 +37,7 @@ theorem integral_two_sub : ∫ α in (1 : ℝ)..2, (2 - α) = 1 / 2 := by
         (2 * 1 - ((2 : ℕ) : ℝ) * x ^ (2 - 1) / 2) x :=
       ((hasDerivAt_id x).const_mul (2 : ℝ)).sub ((hasDerivAt_pow 2 x).div_const 2)
     convert h1 using 1
-    norm_num <;> ring
+    norm_num
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt h
     ((by fun_prop : Continuous fun α : ℝ => 2 - α).intervalIntegrable 1 2)]
   norm_num
@@ -59,8 +66,36 @@ theorem spc_implies_AHRefutationTarget (hSPC : SPC) {c : ℝ} (hc : c < 1 / 6) :
   rw [intervalIntegral.integral_const_mul, integral_two_sub] at hmono
   linarith
 
+/-- The normalized `K₂` pair sum over pairs of distinct ordinates,
+`(T/2π · log T)⁻¹ ∑_{γ ≠ γ'} K₂((γ - γ') log T / 2π) w(γ - γ')`. -/
+noncomputable def offDiagK2 (Γ : Multiset ℝ) (T : ℝ) : ℝ :=
+  (T / (2 * Real.pi) * Real.log T)⁻¹ *
+    (((Γ ×ˢ Γ).filter (fun p : ℝ × ℝ => p.1 ≠ p.2)).map (fun p : ℝ × ℝ =>
+      K2 ((p.1 - p.2) * Real.log T / (2 * Real.pi)) * mWeight (p.1 - p.2))).sum
+
+/-- The off-diagonal sum is nonnegative (each term is), for `T ≥ 1`. -/
+theorem offDiagK2_nonneg (Γ : Multiset ℝ) {T : ℝ} (hT : 1 ≤ T) : 0 ≤ offDiagK2 Γ T := by
+  unfold offDiagK2
+  apply mul_nonneg
+  · have h1 : 0 ≤ Real.log T := Real.log_nonneg hT
+    have h2 : 0 ≤ T / (2 * Real.pi) := div_nonneg (by linarith) (by positivity)
+    exact inv_nonneg.mpr (mul_nonneg h2 h1)
+  · apply Multiset.sum_nonneg
+    intro y hy
+    obtain ⟨p, _, rfl⟩ := Multiset.mem_map.mp hy
+    exact mul_nonneg (K2_nonneg _) (by unfold mWeight; positivity)
+
+/-- Angle 8's target in multiplicity-proof form (run 5): under RH, the off-diagonal `K₂` sum is
+at least `c` for arbitrarily large `T`. For fixed `c > 0` this refutes AH, multiple zeros
+allowed. Statement only. -/
+def AHOffDiagTarget (c : ℝ) : Prop :=
+  RiemannHypothesis →
+    ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →
+      Filter.Frequently (fun T => c ≤ offDiagK2 (Γ T) T) Filter.atTop
+
 end MPCClean
 
+#print axioms MPCClean.offDiagK2_nonneg
 #print axioms MPCClean.montgomeryF_continuous
 #print axioms MPCClean.integral_two_sub
 #print axioms MPCClean.spc_implies_AHRefutationTarget

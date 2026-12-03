@@ -15,6 +15,8 @@ This file checks the finite, configuration-level facts behind that statement:
 * `K2_half_int`: `K₂` vanishes on `½ℤ \ {0}`.
 * `K2_pair_sum_halfInt`: for distinct points whose differences all lie in `½ℤ`,
   `∑_{i,j} K₂(x_i - x_j) = 2n` exactly: such configurations attain the positivity bound.
+  Distinctness matters: a point of multiplicity `m` adds `2m(m - 1)` to the diagonal, which is
+  why AH with multiple zeros gives `1/3 + 2(P₀ - 1)` rather than `1/3` (run 5).
 * `K2_weighted_pair_sum_ge`: the bound survives Montgomery's weight `0 ≤ w ≤ 1`, `w(0) = 1`.
 
 The Fourier side (that the pair sum equals `N(T)·∫ F(α) K̂₂(α) dα` up to `o(N(T))`) is

@@ -15,7 +15,7 @@ compiled) to Mathlib v4.36.0 in run 5.
 * `AHRefutationTarget c` (run 5, angle 8): `∫₁² (2 - α) F(α, T) dα ≥ 1/3 + c` for large `T`.
 
 Known results and derived steps appear only as `Prop`-valued *statements* (names ending in
-`Statement`); nothing here is asserted with `sorry`.
+`Statement`); none of them is asserted as a theorem here.
 -/
 
 namespace MPCClean
@@ -126,10 +126,11 @@ def MontgomerySmallAlphaStatement : Prop :=
       ∀ ε > 0, ∃ T₀ : ℝ, ∀ T ≥ T₀, ∀ α ∈ Set.Icc δ 1,
         |montgomeryF (Γ T) T α - α| ≤ ε
 
-/-- Angle 8's target, the one-number test against the Alternative Hypothesis (run 4, run 5):
-under RH, `∫₁² (2 - α) F(α, T) dα ≥ 1/3 + c` for all large `T`. Positivity plus Montgomery's
-theorem gives `1/3 - o(1)`; every AH configuration gives exactly `1/3`; PCC gives `1/2`.
-For any fixed `c > 0` this would refute AH. Statement only. -/
+/-- Angle 8's one-number test (runs 4–5): under RH, `∫₁² (2 - α) F(α, T) dα ≥ 1/3 + c` for all
+large `T`. Positivity plus Montgomery's theorem gives `1/3 - o(1)`; PCC gives `1/2`. AH gives
+`1/3 + 2(P₀ - 1)`, where `P₀ = lim ∑ m_γ² / N(T)` measures multiple zeros, so for fixed `c > 0`
+this refutes AH only in its simple-zero (Lagarias–Rodgers) form. The multiplicity-proof version
+is `AHOffDiagTarget` in `AHTarget.lean`. Statement only. -/
 def AHRefutationTarget (c : ℝ) : Prop :=
   RiemannHypothesis →
     ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →
