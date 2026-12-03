@@ -1,0 +1,38 @@
+name: Lean build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Installs the toolchain in lean-toolchain, downloads Mathlib's prebuilt
+      # cache (lake exe cache get) and runs lake build.
+      - uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: "true"
+          test: "false"
+          lint: "false"
+
+      # A green build can still contain `sorry`: list every occurrence so a
+      # result is only called Lean-checked when its file has none.
+      - name: List sorry occurrences
+        if: always()
+        run: |
+          if grep -rnw --include='*.lean' 'sorry' MPCClean MPCClean.lean; then
+            echo "::warning::The files above contain sorry."
+          else
+            echo "No sorry found."
+          fi
+
+      - name: Show resolved dependency versions
+        if: always()
+        run: cat lake-manifest.json || echo "No lake-manifest.json was generated."
