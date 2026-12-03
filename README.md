@@ -36,7 +36,9 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
 - `MPCClean/PrimePairs.lean`: singular series, centered prime-pair errors, and the
   averaged prime-pair hypothesis (L6).
 - `MPCClean/AHWitness.lean`: the support-2 Fejér kernel `K₂`, the positivity bound, and
-  the fact that Alternative-Hypothesis configurations attain it.
+  the fact that Alternative-Hypothesis configurations with distinct points attain it.
+- `MPCClean/AHTarget.lean`: angle 8's targets (the plain one-number test and the gapped
+  off-diagonal form that allows multiple zeros), and a check that SPC implies the plain test.
 
 Known theorems and unproved derivations appear only as `Prop`-valued statements whose
 names end in `Statement`; no file asserts them with `sorry`.
