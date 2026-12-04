@@ -23,9 +23,12 @@ and proves from them (`tailL_asymptotic`) that for every `L ≥ 1`,
 
 At `L = 2` this is run 4's bound `∫₁² (2 - α) F ≥ 1/3 - ε` (`run4_bound`). The proof uses only the
 upper bounds `1 - α/L ≤ 1` and `∫₀¹ T^{-2α} log T dα = (1 - T^{-2})/2 ≤ 1/2` on the first interval,
-so no limit of the `T^{-2α}` term is needed. PCC gives `(L - 1)²/L`, which is `1/(3L)` more
-(`pcc_minus_positivity` in `MollifierCheck.lean`); AH attains the bound at even `L`
-(`KL_pair_sum_halfInt_even` in `FejerWidth.lean`).
+so no limit of the `T^{-2α}` term is needed. This is Montgomery's classical positivity argument,
+formalized here as a conditional theorem. PCC gives `(L - 1)²/L`, which is `1/(3L)` more
+(`pcc_minus_positivity` in `MollifierCheck.lean`). For comparison only: exact `½ℤ` point sets
+(the AH model, with the kernel `K_L` and without Montgomery's weight or the `log(γ/2π)` versus
+`log T` normalization) attain the kernel positivity bound at even `L`
+(`KL_pair_sum_halfInt_even` in `FejerWidth.lean`); that is not a statement about `ζ`'s `F`.
 -/
 
 namespace MPCClean
@@ -40,7 +43,9 @@ def ZeroCountAsymptoticStatement : Prop :=
       ∀ ε > 0, ∃ T₀ : ℝ, ∀ T ≥ T₀,
         |((Γ T).card : ℝ) * (T / (2 * π) * Real.log T)⁻¹ - 1| ≤ ε
 
-/-- STATEMENT of a known theorem (Montgomery 1973; Goldston's notes): under RH,
+/-- STATEMENT of a known theorem (Montgomery 1973, usually quoted uniformly for
+`0 ≤ α ≤ 1 - ε`; the closed interval `[0, 1]` is the Goldston–Montgomery 1987 form, cf.
+Korevaar, arXiv 0806.0934, §9): under RH,
 `F(α) = (1 + o(1)) T^{-2α} log T + α + o(1)` uniformly for `0 ≤ α ≤ 1`, with
 `T^{-2α} = exp(-2α log T)`. Not proved here. -/
 def MontgomeryFullStatement : Prop :=

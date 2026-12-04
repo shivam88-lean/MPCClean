@@ -25,7 +25,8 @@ This file proves, with no hypothesis beyond `a` vanishing off `s`:
 
 With `a m = Λ(m) - 1` on `(x, 2x]` this writes the short-interval prime variance as the
 circle-method integral `∫₀¹ |S(α)|² |D_H(α)|² dα`. Here `|z|²` is `Complex.normSq z`.
-Nothing about primes or `ζ` is used or claimed.
+The identity is Parseval's and is classical (Saffari–Vaughan; Goldston–Montgomery 1987); this
+file only formalizes it. Nothing about primes or `ζ` is used or claimed.
 -/
 
 open Finset
