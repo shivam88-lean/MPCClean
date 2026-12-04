@@ -46,6 +46,9 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   transform `K_L(u) = L · sinc(πLu)²`, the exact pair-sum identity for `∫_{-L}^{L} (1 - |α|/L) F(α, T) dα`,
   finite-`T` positivity, the split at `α = 1`, and the fact that AH configurations attain the
   positivity bound at every even width.
+- `MPCClean/MollifierCheck.lean`: the arithmetic behind run 8's mollifier check (the optimal
+  main-term value `1/θ` is never below the AH threshold `(1/2 + θ - θ²/2)⁻¹` for `θ ≤ 1`) and the
+  `1/(3L)` gap between width-`L` positivity and PCC.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.
