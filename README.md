@@ -39,6 +39,9 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   the fact that Alternative-Hypothesis configurations with distinct points attain it.
 - `MPCClean/AHTarget.lean`: angle 8's targets (the plain one-number test and the gapped
   off-diagonal form that allows multiple zeros), and a check that SPC implies the plain test.
+- `MPCClean/FejerSide.lean`: the Fourier side of angle 8: `∫_{-2}^{2} (1 - |α|/2) F(α, T) dα`
+  equals the normalized `K₂` pair sum at every finite `T`, the finite-`T` positivity bound, and the
+  split `2 ∫₀¹ (1 - α/2) F + ∫₁² (2 - α) F`.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.

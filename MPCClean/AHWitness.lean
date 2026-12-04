@@ -5,8 +5,9 @@ import Mathlib
 
 Run 4 of the checkpoint log reduced "refute AH" to one number. With
 `K₂(u) = 2 (sin 2πu / 2πu)²`, whose Fourier transform is `(1 - |α|/2)₊` on `[-2, 2]`,
-Montgomery's theorem plus positivity give, under RH, `∫₁² (2 - α) F(α) dα ≥ 1/3 + o(1)`;
-every AH configuration gives exactly `1/3`; PCC gives `1/2`.
+Montgomery's theorem plus positivity give, under RH, `∫₁² (2 - α) F(α) dα ≥ 1/3 - o(1)`;
+AH with simple zeros (`P₀ = 1`) gives exactly `1/3`, and `1/3 + 2(P₀ - 1)` in general (multiple
+or nearly coincident zeros, arXiv 2508.10857, eq. (2.14)); PCC gives `1/2`.
 
 This file checks the finite, configuration-level facts behind that statement:
 

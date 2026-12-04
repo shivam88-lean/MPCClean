@@ -96,8 +96,26 @@ def AHOffDiagTarget (c : ℝ) : Prop :=
     ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →
       ∃ η > 0, Filter.Frequently (fun T => c ≤ offDiagK2 η (Γ T) T) Filter.atTop
 
+/-- The weakest form of angle 8's one-number test that still refutes AH (simple-zero form): the
+bound `∫₁² (2 - α) F ≥ 1/3 + c` for arbitrarily large `T`, rather than for all large `T`.
+Statement only. Run 7's review: the "for all large `T`" form, with RH for `ζ` as the only
+hypothesis, would also rule out a sequence of Landau–Siegel zeros (Heath-Brown; Walker,
+arXiv 2101.04418, §5), so this is the form to aim at. -/
+def AHRefutationTargetFreq (c : ℝ) : Prop :=
+  RiemannHypothesis →
+    ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →
+      Filter.Frequently
+        (fun T => 1 / 3 + c ≤ ∫ α in (1 : ℝ)..2, (2 - α) * montgomeryF (Γ T) T α) Filter.atTop
+
+/-- The eventual target implies the frequent one. -/
+theorem AHRefutationTarget.freq {c : ℝ} (h : AHRefutationTarget c) : AHRefutationTargetFreq c := by
+  intro hRH Γ hΓ
+  obtain ⟨T₀, hT₀⟩ := h hRH Γ hΓ
+  exact (Filter.eventually_atTop.mpr ⟨T₀, hT₀⟩).frequently
+
 end MPCClean
 
+#print axioms MPCClean.AHRefutationTarget.freq
 #print axioms MPCClean.offDiagK2_nonneg
 #print axioms MPCClean.montgomeryF_continuous
 #print axioms MPCClean.integral_two_sub
