@@ -17,7 +17,8 @@ left this step out. This file proves, for any finite multiset `Γ` of reals (no 
 * `integral_fejer2_cos`, `integral_fejer2_K2`: the Fourier identity;
 * `integral_multiset_sum_map`: interval integrals commute with finite multiset sums;
 * `integral_fejer2_montgomeryF`: the identity above, for every `T`;
-* `offDiagK2_zero_eq`: for `T ≥ 1`, angle 8's gapped sum at gap `0` equals this integral;
+* `offDiagK2_zero_eq`: for `T ≥ 1`, `offDiagK2` at gap `0` (diagonal included) equals this
+  integral; for a gap `η > 0` the near-diagonal pairs it drops are not determined by `F`;
 * `fejer2_integral_ge_card`: positivity at finite `T`: for `T > 1` the integral is at least
   `2 · #Γ · (T/2π · log T)⁻¹` (the diagonal pairs);
 * `montgomeryF_neg`, `integral_fejer2_split`: `F` is even in `α`, and the integral equals
@@ -25,8 +26,9 @@ left this step out. This file proves, for any finite multiset `Γ` of reals (no 
 * `integral_two_sub_F_ge`: hence `∫₁² (2 - α) F ≥ 2 · #Γ · (T/2π · log T)⁻¹ - 2 ∫₀¹ (1 - α/2) F`.
 
 Run 4's bound `∫₁² (2 - α) F ≥ 1/3 - o(1)` follows from the last line once one adds, for the zero
-data under RH, `#Γ ~ (T/2π) log T` and Montgomery's theorem on `[0, 1]`. Those two inputs are
-not proved here.
+data under RH, `#Γ ~ (T/2π) log T` and Montgomery's theorem on all of `[0, 1]`, including the term
+`T^{-2α} log T` that carries the mass at `α = 0` (so `2 ∫₀¹ (1 - α/2) F → 5/3`). Those inputs are
+not proved here; `MontgomerySmallAlphaStatement` covers only `[δ, 1]` and does not suffice.
 -/
 
 namespace MPCClean
@@ -140,7 +142,6 @@ theorem integral_fejer2_montgomeryF (Γ : Multiset ℝ) (T : ℝ) :
       have h3 : 2 * π * ((p.1 - p.2) * Real.log T / (2 * π)) * α
           = α * (p.1 - p.2) * Real.log T := by
         field_simp
-        ring
       rw [h3]
       ring
     simp_rw [h2]
@@ -157,7 +158,7 @@ theorem multiset_sum_product_sub (s t : Multiset ℝ) (g : ℝ → ℝ) :
   refine Multiset.induction_on s ?_ ?_
   · simp
   · intro a s ih
-    simp [Multiset.cons_product, ih, Function.comp_def]
+    simp [Multiset.cons_product, ih]
 
 /-- Positivity on a multiset: for `g ≥ 0`, the pair sum over `Γ ×ˢ Γ` is at least
 `#Γ · g 0` (the diagonal pairs, one per element counted with multiplicity). -/
@@ -201,13 +202,14 @@ theorem fejer2_integral_ge_card (Γ : Multiset ℝ) {T : ℝ} (hT : 1 < T) :
       = (T / (2 * π) * Real.log T)⁻¹ * ((Γ.card : ℝ) * 2) := by ring
     _ ≤ _ := hmul
 
-/-- For `T ≥ 1`, angle 8's gapped off-diagonal sum at gap `0` (all pairs) is the Fejér integral
-of `F`. So `AHOffDiagTarget` can be read on the Fourier side. -/
+/-- For `T ≥ 1`, `offDiagK2` at gap `0` (all pairs, diagonal included) equals the Fejér integral
+of `F`. For a gap `η > 0` it is that integral minus the near-diagonal pairs, which `F` does not
+determine, so `AHOffDiagTarget` is not a statement about `F` alone. -/
 theorem offDiagK2_zero_eq (Γ : Multiset ℝ) {T : ℝ} (hT : 1 ≤ T) :
     offDiagK2 0 Γ T = ∫ α in (-2 : ℝ)..2, (1 - |α| / 2) * montgomeryF Γ T α := by
   rw [integral_fejer2_montgomeryF]
   unfold offDiagK2
-  rw [Multiset.filter_true_of_mem]
+  rw [Multiset.filter_eq_self.mpr]
   intro p _
   exact div_nonneg (mul_nonneg (abs_nonneg _) (Real.log_nonneg hT)) (by positivity)
 
@@ -219,7 +221,7 @@ theorem montgomeryF_neg (Γ : Multiset ℝ) (T α : ℝ) :
 /-- `∫_{-2}^{2} (1 - |α|/2) F = 2 ∫₀¹ (1 - α/2) F + ∫₁² (2 - α) F`. -/
 theorem integral_fejer2_split (Γ : Multiset ℝ) (T : ℝ) :
     ∫ α in (-2 : ℝ)..2, (1 - |α| / 2) * montgomeryF Γ T α
-      = 2 * ∫ α in (0 : ℝ)..1, (1 - α / 2) * montgomeryF Γ T α
+      = 2 * (∫ α in (0 : ℝ)..1, (1 - α / 2) * montgomeryF Γ T α)
         + ∫ α in (1 : ℝ)..2, (2 - α) * montgomeryF Γ T α := by
   have hF := montgomeryF_continuous Γ T
   have hcont : Continuous (fun α : ℝ => (1 - |α| / 2) * montgomeryF Γ T α) :=
@@ -238,10 +240,10 @@ theorem integral_fejer2_split (Γ : Multiset ℝ) (T : ℝ) :
     simp only [neg_zero, abs_neg, montgomeryF_neg] at h
     exact h.symm
   have h02 : ∫ α in (0 : ℝ)..2, (1 - α / 2) * montgomeryF Γ T α
-      = ∫ α in (0 : ℝ)..1, (1 - α / 2) * montgomeryF Γ T α
-        + ∫ α in (1 : ℝ)..2, (1 - α / 2) * montgomeryF Γ T α :=
-    (intervalIntegral.integral_add_adjacent_intervals (hcont'.intervalIntegrable 0 1)
-      (hcont'.intervalIntegrable 1 2)).symm
+      = (∫ α in (0 : ℝ)..1, (1 - α / 2) * montgomeryF Γ T α)
+        + ∫ α in (1 : ℝ)..2, (1 - α / 2) * montgomeryF Γ T α := by
+    rw [intervalIntegral.integral_add_adjacent_intervals (hcont'.intervalIntegrable 0 1)
+      (hcont'.intervalIntegrable 1 2)]
   have h12 : ∫ α in (1 : ℝ)..2, (2 - α) * montgomeryF Γ T α
       = 2 * ∫ α in (1 : ℝ)..2, (1 - α / 2) * montgomeryF Γ T α := by
     rw [← intervalIntegral.integral_const_mul]
@@ -256,7 +258,7 @@ theorem integral_fejer2_split (Γ : Multiset ℝ) (T : ℝ) :
 `∫₁² (2 - α) F ≥ 2 · #Γ · (T/2π · log T)⁻¹ - 2 ∫₀¹ (1 - α/2) F`. -/
 theorem integral_two_sub_F_ge (Γ : Multiset ℝ) {T : ℝ} (hT : 1 < T) :
     2 * (Γ.card : ℝ) * (T / (2 * π) * Real.log T)⁻¹
-        - 2 * ∫ α in (0 : ℝ)..1, (1 - α / 2) * montgomeryF Γ T α
+        - 2 * (∫ α in (0 : ℝ)..1, (1 - α / 2) * montgomeryF Γ T α)
       ≤ ∫ α in (1 : ℝ)..2, (2 - α) * montgomeryF Γ T α := by
   have h1 := fejer2_integral_ge_card Γ hT
   rw [integral_fejer2_split] at h1
