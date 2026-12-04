@@ -51,11 +51,13 @@ theorem integral_triL_right {L : ℝ} (hL : 0 < L) (c : ℝ) :
       convert h1 using 1
       rw [zero_mul, Real.cos_zero, mul_one]
       field_simp
+      ring
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt h
       ((by fun_prop : Continuous fun x : ℝ => (1 - x / L) * Real.cos (0 * x)).intervalIntegrable
         0 L)]
     simp only [zero_mul, mul_zero, zero_div, sub_zero, sub_self, Real.sinc_zero, one_pow, mul_one]
     field_simp
+    ring
   · have h : ∀ x ∈ Set.uIcc (0 : ℝ) L,
         HasDerivAt
           (fun α : ℝ => (L - α) * Real.sin (c * α) / (L * c) - Real.cos (c * α) / (L * c ^ 2))
@@ -66,6 +68,7 @@ theorem integral_triL_right {L : ℝ} (hL : 0 < L) (c : ℝ) :
       have h1 := ((hl.mul hlin.sin).div_const (L * c)).sub (hlin.cos.div_const (L * c ^ 2))
       convert h1 using 1
       field_simp
+      ring
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt h
       ((by fun_prop : Continuous fun x : ℝ => (1 - x / L) * Real.cos (c * x)).intervalIntegrable
         0 L)]
@@ -79,6 +82,7 @@ theorem integral_triL_right {L : ℝ} (hL : 0 < L) (c : ℝ) :
     rw [Real.sinc_of_ne_zero hcl]
     simp only [mul_zero, Real.sin_zero, Real.cos_zero, sub_self, zero_mul, zero_div, h2]
     field_simp
+    ring
 
 /-- The Fejér identity of width `L > 0`: `∫_{-L}^{L} (1 - |α|/L) cos(cα) dα = L · sinc(cL/2)²`. -/
 theorem integral_fejerL_cos {L : ℝ} (hL : 0 < L) (c : ℝ) :
