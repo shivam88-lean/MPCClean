@@ -49,6 +49,13 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
 - `MPCClean/MollifierCheck.lean`: the arithmetic behind run 8's mollifier check (the optimal
   main-term value `1/θ` is never below the AH threshold `(1/2 + θ - θ²/2)⁻¹` for `θ ≤ 1`) and the
   `1/(3L)` gap between width-`L` positivity and PCC.
+- `MPCClean/CircleMethod.lean`: the finite circle-method identity (angle 11): for `a` vanishing off
+  a finite set, `∫₀¹ |S(α)|² |D_H(α)|² dα = ∑_{|h|<H} (H - |h|) ∑_m a(m) a(m+h)`, with
+  `S(α) = ∑ a(m) e(mα)` and `D_H(α) = ∑_{h=1}^{H} e(hα)`; combined with the window identity, the
+  short-window variance `∑_n (∑_{n<m≤n+H} a(m))²` equals that integral.
+- `MPCClean/TailAsymptotic.lean`: `#Γ ~ (T/2π) log T` and Montgomery's theorem on `[0, 1]` (with
+  its `T^{-2α} log T` term) as stated inputs, and the proof from them that
+  `2 ∫₁ᴸ (1 - α/L) F ≥ L - 2 + 2/(3L) - ε` for all large `T` (run 4's `1/3` bound at `L = 2`).
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.
