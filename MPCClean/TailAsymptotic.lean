@@ -68,6 +68,7 @@ theorem integral_tail_majorant {L : ℝ} (hL : L ≠ 0) (δ T : ℝ) :
         (3 * L))).sub ((hin.exp.div_const 2).const_mul (1 + δ))
     have h2 := h1.add ((hasDerivAt_id' x).const_mul δ)
     convert h2 using 1
+    try simp only [Pi.mul_apply]
     first
       | ring
       | (field_simp; ring)

@@ -89,9 +89,19 @@ theorem integral_eC (k : ℤ) :
       exact ⟨k, by ring⟩
     rw [h1, sub_self, zero_div]
 
+/-- A finite sum of continuous functions `ℝ → ℂ` is continuous. -/
+theorem continuous_finsum_aux (s : Finset ℤ) (f : ℤ → ℝ → ℂ) (hf : ∀ i, Continuous (f i)) :
+    Continuous (fun x => ∑ i ∈ s, f i x) := by
+  refine Finset.induction_on s ?_ ?_
+  · simp only [Finset.sum_empty]
+    exact continuous_const
+  · intro i s hi ih
+    simp only [Finset.sum_insert hi]
+    exact (hf i).add ih
+
 theorem continuous_dirichletH (H : ℕ) : Continuous (fun α : ℝ => dirichletH H α) := by
   unfold dirichletH
-  exact continuous_finset_sum _ (fun h _ => continuous_eC h)
+  exact continuous_finsum_aux _ (fun h α => eC h α) (fun h => continuous_eC h)
 
 theorem continuous_fejerC (H : ℕ) : Continuous (fun α : ℝ => fejerC H α) := by
   unfold fejerC
@@ -132,7 +142,7 @@ theorem integral_finset_sum_cont (s : Finset ℤ) (f : ℤ → ℝ → ℂ) (hf 
   · intro i s hi ih
     simp only [Finset.sum_insert hi]
     rw [intervalIntegral.integral_add ((hf i).intervalIntegrable a b)
-      ((continuous_finset_sum s (fun j _ => hf j)).intervalIntegrable a b), ih]
+      ((continuous_finsum_aux s f hf).intervalIntegrable a b), ih]
 
 /-- `∫₀¹ e(kα) |D_H(α)|² dα = ∑_{|h|<H} (H - |h|) [k + h = 0]`. -/
 theorem integral_eC_mul_fejerC (H : ℕ) (k : ℤ) :
@@ -148,7 +158,8 @@ theorem integral_eC_mul_fejerC (H : ℕ) (k : ℤ) :
           ∑ j ∈ Icc (1 : ℤ) H, eC (k + (j - i)) α :=
         integral_finset_sum_cont (Icc (1 : ℤ) H)
           (fun i α => ∑ j ∈ Icc (1 : ℤ) H, eC (k + (j - i)) α)
-          (fun i => continuous_finset_sum _ (fun j _ => continuous_eC (k + (j - i)))) 0 1
+          (fun i => continuous_finsum_aux _ (fun j α => eC (k + (j - i)) α)
+            (fun j => continuous_eC (k + (j - i)))) 0 1
     _ = ∑ i ∈ Icc (1 : ℤ) H, ∑ j ∈ Icc (1 : ℤ) H, ∫ α in (0 : ℝ)..1, eC (k + (j - i)) α :=
         Finset.sum_congr rfl (fun i _ =>
           integral_finset_sum_cont (Icc (1 : ℤ) H) (fun j α => eC (k + (j - i)) α)
@@ -235,7 +246,9 @@ theorem integral_normSq_expSum_dirichletH (a : ℤ → ℝ) (s : Finset ℤ)
             ∑ m' ∈ s, ((a m : ℂ) * (a m' : ℂ)) * (eC (m - m') α * fejerC H α) :=
           integral_finset_sum_cont s
             (fun m α => ∑ m' ∈ s, ((a m : ℂ) * (a m' : ℂ)) * (eC (m - m') α * fejerC H α))
-            (fun m => continuous_finset_sum _ (fun m' _ => hterm m m')) 0 1
+            (fun m => continuous_finsum_aux s
+              (fun m' α => ((a m : ℂ) * (a m' : ℂ)) * (eC (m - m') α * fejerC H α))
+              (fun m' => hterm m m')) 0 1
       _ = ∑ m ∈ s, ∑ m' ∈ s, ∫ α in (0 : ℝ)..1,
             ((a m : ℂ) * (a m' : ℂ)) * (eC (m - m') α * fejerC H α) :=
           Finset.sum_congr rfl (fun m _ =>
