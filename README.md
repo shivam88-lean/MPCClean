@@ -42,6 +42,10 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
 - `MPCClean/FejerSide.lean`: the Fourier side of angle 8: `∫_{-2}^{2} (1 - |α|/2) F(α, T) dα`
   equals the normalized `K₂` pair sum at every finite `T`, the finite-`T` positivity bound, and the
   split `2 ∫₀¹ (1 - α/2) F + ∫₁² (2 - α) F`.
+- `MPCClean/FejerWidth.lean`: the Fejér weight `(1 - |α|/L)₊` of every width `L > 0`: its Fourier
+  transform `K_L(u) = L · sinc(πLu)²`, the exact pair-sum identity for `∫_{-L}^{L} (1 - |α|/L) F(α, T) dα`,
+  finite-`T` positivity, the split at `α = 1`, and the fact that AH configurations attain the
+  positivity bound at every even width.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.
