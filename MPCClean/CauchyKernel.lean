@@ -3,8 +3,9 @@ import MPCClean.MeanSquare
 /-!
 # The Cauchy-kernel identity (run 12, angle 13 step 2)
 
-Montgomery's proof of `F(α) = α + o(1)` on `[0, 1]` starts from an exact identity (Goldston's
-notes, arXiv math/0412313, eq. 4.2): for a finite multiset `Γ` of ordinates and `x > 0`,
+Montgomery's theorem, `F(α) = α + o(1) + (1 + o(1)) T^{-2α} log T` for `0 ≤ α ≤ 1` (so
+`F(α) = α + o(1)` on `[δ, 1]`), starts from an exact identity (Goldston's notes, arXiv
+math/0412313, eq. 4.2): for a finite multiset `Γ` of ordinates and `x > 0`,
 `∑_{γ,γ'∈Γ} x^{i(γ-γ')} w(γ - γ') = (2/π) ∫_ℝ |∑_{γ∈Γ} x^{iγ}/(1 + (t - γ)²)|² dt`,
 with `w(u) = 4/(4 + u²)` (`mWeight`). This file proves it, in real form, with no hypotheses
 beyond those displayed:

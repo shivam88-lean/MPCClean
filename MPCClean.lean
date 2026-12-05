@@ -16,4 +16,4 @@ import MPCClean.TwinConst
 import MPCClean.MeanSquare
 import MPCClean.CauchyKernel
 import MPCClean.MontgomeryInputs
-import MPCClean.Probe
+import MPCClean.Diagonal

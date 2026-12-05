@@ -73,6 +73,18 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   ordinates, every real `α` and `T > 1` (`montgomeryF_nonneg`), from the exact Laplace form
   `w(d) = 2∫₀^R e^{-2s} cos(ds) ds - 2G_d(R)` of the weight and
   `∑_{γ,γ'} cos(t(γ - γ')) = (∑ cos tγ)² + (∑ sin tγ)²`.
+- `MPCClean/CauchyKernel.lean`: run 12, the Cauchy-kernel identity (Goldston's notes, eq. 4.2):
+  `∫_ℝ dt/((1 + (t-a)²)(1 + (t-b)²)) = 2π/(4 + (a-b)²)` (`integral_cauchy_pair`), and for a finite
+  multiset `Γ`, `∫_ℝ (C(t)² + S(t)²) dt = (π/2) ∑_{γ,γ'} cos(y(γ - γ')) w(γ - γ')`
+  (`integral_cauchy_sq_eq`), so `F(α, T)` is a normalized mean square (`montgomeryF_eq_integral`).
+- `MPCClean/MontgomeryInputs.lean`: run 12, the inputs of Montgomery's `α ≤ 1` theorem as
+  statements: the explicit-formula lemma (eq. 3.11), truncation (eq. 4.4), the Montgomery–Vaughan
+  mean value theorem (eq. 4.6), and the assembly; plus eq. 4.2 in complex form
+  (`pairSumW_eq_integral_normSq`).
+- `MPCClean/Diagonal.lean`: run 12, proofs from Mathlib's prime number theorem
+  (`Chebyshev.tendsto_psi_div_atTop`) of `∑_{m≤n} Λ(m)² ~ n log n` (`vonMangoldtSqStatement_holds`)
+  and of `DiagonalStatement` (`diagonalStatement_holds`), so the backbone has three named inputs
+  left, not four.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.
