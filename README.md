@@ -69,6 +69,10 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `SingSeriesAvgStatement`, `SingSeriesMeanStatement`, `GoldstonMontgomeryStatement`).
 - `MPCClean/TwinConst.lean`: the product defining `twinConst` is multipliable, so `twinConst` is
   the twin prime constant and not Mathlib's junk value `1` for a divergent `tprod`.
+- `MPCClean/MeanSquare.lean`: Montgomery's positivity `F(α, T) ≥ 0` for every finite multiset of
+  ordinates, every real `α` and `T > 1` (`montgomeryF_nonneg`), from the exact Laplace form
+  `w(d) = 2∫₀^R e^{-2s} cos(ds) ds - 2G_d(R)` of the weight and
+  `∑_{γ,γ'} cos(t(γ - γ')) = (∑ cos tγ)² + (∑ sin tγ)²`.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.

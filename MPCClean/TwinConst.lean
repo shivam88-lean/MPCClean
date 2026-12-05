@@ -22,11 +22,8 @@ theorem summable_one_div_sub_one_sq : Summable (fun n : ℕ => 1 / ((n : ℝ) - 
   have h' : Summable (fun n : ℕ => 1 / (((n + 1 : ℕ) : ℝ)) ^ 2) :=
     (summable_nat_add_iff 1).mpr h
   refine h'.congr (fun n => ?_)
-  first
-    | (push_cast; ring)
-    | (push_cast; ring_nf)
-    | (simp; ring_nf)
-    | norm_num
+  push_cast
+  ring
 
 /-- The terms `1/(p-1)²` over odd primes are summable. -/
 theorem summable_twinTerm :
@@ -43,11 +40,7 @@ theorem twinConst_multipliable :
     simpa only [norm_neg, Real.norm_eq_abs] using hs.abs
   have key : Multipliable
       (fun p : {p : ℕ // p.Prime ∧ 2 < p} => 1 + -(1 / ((p.1 : ℝ) - 1) ^ 2)) := by
-    first
-      | exact multipliable_one_add_of_summable hn
-      | exact Real.multipliable_one_add_of_summable hs.neg
-      | exact multipliable_one_add_of_summable
-          (f := fun p : {p : ℕ // p.Prime ∧ 2 < p} => -(1 / ((p.1 : ℝ) - 1) ^ 2)) hn
+    exact multipliable_one_add_of_summable hn
   simpa only [← sub_eq_add_neg] using key
 
 end MPCClean

@@ -70,7 +70,6 @@ theorem primeDev_natCast (x n : ℕ) :
   all_goals first
     | rfl
     | (exfalso; omega)
-    | simp
 
 theorem primeDev_support (x : ℕ) : ∀ m, m ∉ Icc (1 : ℤ) x → primeDev x m = 0 := by
   intro m hm
@@ -282,9 +281,8 @@ theorem varianceAsymp_of_avgPair {η : ℝ} (hη0 : 0 < η) (hη1 : η < 1)
     positivity
   have hcK : 2 * (|C₂| + 1) * c = ε / 4 := by
     rw [hcdef]
-    first
-      | (field_simp; ring)
-      | (field_simp; done)
+    field_simp
+    ring
   have hlogA : ∀ᶠ x : ℕ in atTop, C₁ ≤ ε / 4 * Real.log x :=
     (Filter.Tendsto.const_mul_atTop (by positivity : (0 : ℝ) < ε / 4)
       (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)).eventually_ge_atTop C₁

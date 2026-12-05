@@ -13,3 +13,4 @@ import MPCClean.TailAsymptotic
 import MPCClean.ClassWeights
 import MPCClean.Backbone
 import MPCClean.TwinConst
+import MPCClean.MeanSquare
