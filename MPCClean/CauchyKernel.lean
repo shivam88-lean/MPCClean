@@ -227,9 +227,8 @@ theorem integral_cauchy_pair_ne {a b : ℝ} (hab : a ≠ b) :
       ((hasDerivAt_id' t).sub_const b).arctan
     have key := ((((hla.sub hlb).div_const (b - a)).add haa).add hab').div_const (4 + (b - a) ^ 2)
     convert key using 1
-    first
-      | (field_simp; ring)
-      | field_simp
+    field_simp
+    ring
   have htop : Tendsto
       (fun t : ℝ => ((Real.log (1 + (t - a) ^ 2) - Real.log (1 + (t - b) ^ 2)) / (b - a)
         + Real.arctan (t - a) + Real.arctan (t - b)) / (4 + (b - a) ^ 2))
@@ -265,9 +264,8 @@ theorem integral_cauchy_pair_self (a : ℝ) :
       hl.arctan
     have key := (hdiv.add harc).div_const 2
     convert key using 1
-    first
-      | (field_simp; ring)
-      | field_simp
+    field_simp
+    ring
   have htop : Tendsto (fun t : ℝ => ((t - a) / (1 + (t - a) ^ 2) + Real.arctan (t - a)) / 2)
       atTop (𝓝 (((0 : ℝ) + π / 2) / 2)) :=
     ((tendsto_sub_div_atTop a).add (tendsto_arctan_sub_atTop a)).div_const 2
@@ -310,9 +308,7 @@ theorem integrable_msum_map {ι : Type*} (s : Multiset ι) (f : ι → ℝ → �
     (hf : ∀ i, Integrable (f i)) :
     Integrable (fun x : ℝ => (s.map (fun i => f i x)).sum) := by
   refine Multiset.induction_on s ?_ ?_
-  · first
-      | (simp; done)
-      | (simp only [Multiset.map_zero, Multiset.sum_zero]; exact integrable_zero _ _ _)
+  · simp
   · intro i s ih
     simp only [Multiset.map_cons, Multiset.sum_cons]
     exact (hf i).add ih
@@ -350,7 +346,7 @@ theorem cauchy_pair_sum_eq (Γ : Multiset ℝ) (y t : ℝ) :
       = Real.cos (y * a) / (1 + (t - a) ^ 2) * (Real.cos (y * b) / (1 + (t - b) ^ 2))
         + Real.sin (y * a) / (1 + (t - a) ^ 2) * (Real.sin (y * b) / (1 + (t - b) ^ 2)) := by
     intro a b
-    rw [mul_sub, Real.cos_sub]
+    rw [mul_sub, Real.cos_sub, one_div, mul_inv]
     ring
   rw [h]
   simp only [e, Multiset.sum_map_add, Multiset.sum_map_mul_left, Multiset.sum_map_mul_right]

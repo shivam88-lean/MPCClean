@@ -1,17 +1,14 @@
 import Mathlib
 
-/-! Temporary probe (run 12): lists Mathlib names relevant to the next steps. Removed after use. -/
+/-! Temporary probe (run 12): prints the types of Mathlib's Chebyshev-function results. Removed
+after use. -/
 
-open Lean Elab Command in
-#eval show CommandElabM Unit from do
-  let env ← getEnv
-  let pats : List String := ["Chebyshev.psi", "Chebyshev.theta", "chebyshev", "PrimeNumberTheorem",
-    "primeNumberTheorem", "primeCounting_", "vonMangoldt_sum", "vonMangoldt_le", "sum_vonMangoldt",
-    "integral_of_hasDerivAt_of_tendsto", "tendsto_arctan", "inv_one_add_sq", "tendsto_inv_atBot_zero",
-    "ContinuousAt.inv₀", "HasDerivAt.arctan", "integrable_zero", "IsEquivalent", "psi_asymp",
-    "tendsto_psi", "theta_asymp", "Brun", "selberg"]
-  let out : Array String := env.constants.fold (fun acc n _ =>
-    let s := n.toString
-    if n.isInternal || s.startsWith "Polynomial." then acc
-    else if pats.any (fun p => (s.splitOn p).length > 1) then acc.push s else acc) #[]
-  logInfo m!"PROBE {out.size} names: {String.intercalate " ; " out.toList}"
+#check @Chebyshev.psi
+#check @Chebyshev.tendsto_psi_div_atTop
+#check @Chebyshev.psi_le_const_mul_self
+#check @Chebyshev.psi_eq_sum_Icc
+#check @Chebyshev.sum_range_vonMangoldt_le
+#check @Chebyshev.isLittleO_sum_vonMangoldt_with_sum_prime_log_with
+#check @Chebyshev.psi_ge
+#check @ArithmeticFunction.vonMangoldt_sum
+#check @ArithmeticFunction.vonMangoldt_le_log
