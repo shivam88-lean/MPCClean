@@ -55,13 +55,17 @@ theorem hasDerivAt_lapG (d s : ℝ) :
     ((hasDerivAt_id' s).const_mul d).sin
   have hc : HasDerivAt (fun s : ℝ => Real.cos (d * s)) (-Real.sin (d * s) * (d * 1)) s :=
     ((hasDerivAt_id' s).const_mul d).cos
-  have h := (he.mul ((hs.const_mul d).sub (hc.const_mul 2))).div_const (4 + d ^ 2)
-  unfold lapG
-  convert h using 1
-  first
-    | (field_simp; ring)
-    | (field_simp; done)
-    | (rw [eq_div_iff h4]; ring)
+  have h2 : HasDerivAt (fun s : ℝ => d * Real.sin (d * s) - 2 * Real.cos (d * s))
+      (d * (Real.cos (d * s) * (d * 1)) - 2 * (-Real.sin (d * s) * (d * 1))) s :=
+    (hs.const_mul d).sub (hc.const_mul 2)
+  have key : HasDerivAt (fun s => lapG d s)
+      ((Real.exp (-(2 * s)) * (-(2 * 1)) * (d * Real.sin (d * s) - 2 * Real.cos (d * s))
+        + Real.exp (-(2 * s)) * (d * (Real.cos (d * s) * (d * 1))
+          - 2 * (-Real.sin (d * s) * (d * 1)))) / (4 + d ^ 2)) s :=
+    (he.mul h2).div_const (4 + d ^ 2)
+  convert key using 1
+  field_simp
+  ring
 
 theorem lapG_zero (d : ℝ) : lapG d 0 = -2 / (4 + d ^ 2) := by
   unfold lapG

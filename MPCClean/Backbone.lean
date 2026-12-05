@@ -14,7 +14,8 @@ Proved here (no hypotheses beyond those displayed):
   variance `V(x, H) = ∑_{n=-H}^{x} (∑_{n<m≤n+H} a_m)²` equals
   `H · D(x) + 2 ∑_{1≤h<H} (H - h) ((𝔖(h) - 1)(x - h) + Ẽ(x, h))`,
   with `D(x) = ∑_{m≤x} (Λ(m) - 1)²` and `Ẽ` the centered pair error of `PrimePairs.lean`.
-  This is an identity, not an estimate.
+  This is an identity, not an estimate: the window identity L3 plus the definition of `Ẽ`
+  (the `𝔖` terms cancel, so the identity carries no arithmetic content).
 * `varianceAsymp_of_avgPair`: for `0 < η < 1`, the averaged prime-pair hypothesis plus three
   known inputs (`DiagonalStatement`, `SingSeriesAvgStatement`, `SingSeriesMeanStatement`) give
   `V(x, H) = H x log(x/H) + o(H x log x)` uniformly for `1 ≤ H ≤ x^{η/(1+η)}`.
@@ -24,7 +25,10 @@ Proved here (no hypotheses beyond those displayed):
 
 So, modulo four named classical inputs, `F ≈ 1` on `[1, 1 + η']` reduces in Lean to the one open
 input `AvgPairHyp η`, the core barrier. Nothing here is new mathematics, and nothing here says
-anything about whether `AvgPairHyp η` holds.
+anything about whether `AvgPairHyp η` holds. The deduction is classical: Goldston's notes
+(arXiv math/0412313, §9) call the passage from the Hardy–Littlewood prime-pair conjecture with
+error `x^{1/2+ε}` to the variance asymptotic for `h ≤ X^{1/2-ε}` a straightforward exercise
+(Montgomery 1973 remarked on it; Bolanz 1987 carried it out).
 
 The inputs, as stated below, and where they come from:
 
@@ -39,9 +43,12 @@ The inputs, as stated below, and where they come from:
   form for `1 ≤ H ≤ x^{η/(1+η)}` gives `F ≈ 1` on `[1, 1 + η']` for every `η' < η`. Known in
   substance: Goldston–Montgomery 1987 (Goldston's notes, arXiv math/0412313, Thm 7, relative
   form `δx`) plus the passage between fixed `h` and `δx` (Saffari–Vaughan; notes eq. 9.3 state the
-  full-range fixed-`h` form). The windows here are truncated at `x`; for `H ≤ x^{1/2}` the edge
-  windows contribute `O(H³ log² x) = o(H x log x)`. The exact restricted-range discrete form is
-  not stated in that source and is unverified as written.
+  full-range fixed-`h` form, as an integral over real `x`). The windows here are truncated at
+  `x`; for `H ≤ x^{1/2-ε}` (the range used, since `η < 1`) the edge windows contribute
+  `O(H³ log² x) = o(H x log x)`. Two further routine steps are needed: windows shorter than 1
+  (`δX < 1`, diagonal terms only, so the prime number theorem suffices) and interpolation from
+  integer `H` to real `h`. The exact restricted-range discrete form is not stated in that source
+  and is unverified as written.
 -/
 
 open Finset Filter
