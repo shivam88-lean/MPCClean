@@ -10,3 +10,4 @@ import MPCClean.FejerWidth
 import MPCClean.MollifierCheck
 import MPCClean.CircleMethod
 import MPCClean.TailAsymptotic
+import MPCClean.ClassWeights

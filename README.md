@@ -56,6 +56,11 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
 - `MPCClean/TailAsymptotic.lean`: `#Γ ~ (T/2π) log T` and Montgomery's theorem on `[0, 1]` (with
   its `T^{-2α} log T` term) as stated inputs, and the proof from them that
   `2 ∫₁ᴸ (1 - α/L) F ≥ L - 2 + 2/(3L) - ε` for all large `T` (run 4's `1/3` bound at `L = 2`).
+- `MPCClean/ClassWeights.lean`: angle 12 (run 10). Orthogonality of `q`-th roots of unity, the
+  Fejér sums `∑_{a∈s} |D_H(a/q)|² = ∑_{|h|<H} (H - |h|) ∑_{a∈s} e(ha/q)` (with `s` the reduced
+  residues this is `∑*_a |D_H(a/q)|² = ∑_{|h|<H} (H - |h|) c_q(h)`), Parseval on `ℤ/q`
+  (`∑_b |ŵ(b)|² = q ∑_a w(a)²`), and, as a statement only, run 10's class-weighted average
+  `∑_{0<|k|<H} (H - |k|)(R_w(k) - 1) = -m₂(w) H log H + O(H)`.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.
