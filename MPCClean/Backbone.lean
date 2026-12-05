@@ -24,7 +24,9 @@ Proved here (no hypotheses beyond those displayed):
   for every `0 < η < 1`.
 
 So, modulo four named classical inputs, `F ≈ 1` on `[1, 1 + η']` reduces in Lean to the one open
-input `AvgPairHyp η`, the core barrier. Nothing here is new mathematics, and nothing here says
+input `AvgPairHyp η`, the core barrier. Run 12 proved one of the four, `DiagonalStatement`, from
+Mathlib's prime number theorem (`diagonalStatement_holds` in `Diagonal.lean`), and
+`fNearOne_of_avgPair_three` there needs only the other three. Nothing here is new mathematics, and nothing here says
 anything about whether `AvgPairHyp η` holds. The deduction is classical: Goldston's notes
 (arXiv math/0412313, §9) call the passage from the Hardy–Littlewood prime-pair conjecture with
 error `x^{1/2+ε}` to the variance asymptotic for `h ≤ X^{1/2-ε}` a straightforward exercise
@@ -230,8 +232,9 @@ theorem primeVar_eq (x H : ℕ) (hH : 1 ≤ H) :
 
 /-! ## The classical inputs, as statements -/
 
-/-- STATEMENT of a known consequence of the prime number theorem (not proved here):
-`∑_{m≤x} (Λ(m) - 1)² = x log x + o(x log x)`. -/
+/-- STATEMENT of a known consequence of the prime number theorem:
+`∑_{m≤x} (Λ(m) - 1)² = x log x + o(x log x)`. Proved in run 12 from Mathlib's prime number theorem
+(`diagonalStatement_holds` in `Diagonal.lean`). -/
 def DiagonalStatement : Prop :=
   ∀ ε > 0, ∃ x₀ : ℕ, ∀ x ≥ x₀, |diagSum x - x * Real.log x| ≤ ε * x * Real.log x
 

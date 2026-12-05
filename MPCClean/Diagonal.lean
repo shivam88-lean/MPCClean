@@ -278,6 +278,16 @@ theorem diagonalStatement_holds : DiagonalStatement := by
   · linarith [hA1, hψ1, hk, hcn, hn0]
   · linarith [hA2, hψ0, hk, hcn, hn0]
 
+/-- The backbone with `DiagonalStatement` discharged: for `0 < η < 1`, under RH (inside
+`FNearOne`), the open hypothesis `AvgPairHyp η` and three named inputs give `F ≈ 1` on
+`[1, 1 + η']` for every `η' ∈ (0, η)`. `GoldstonMontgomeryStatement` is unverified in its exact
+discrete form, and `SingSeriesAvgStatement` needs `twinConst` to be the twin prime constant
+(`TwinConst.lean`). -/
+theorem fNearOne_of_avgPair_three (hGM : GoldstonMontgomeryStatement)
+    (hS : SingSeriesAvgStatement) (hM : SingSeriesMeanStatement) {η : ℝ} (hη0 : 0 < η)
+    (hη1 : η < 1) (hP : AvgPairHyp η) : ∀ η' ∈ Set.Ioo 0 η, FNearOne 1 (1 + η') :=
+  fNearOne_of_avgPair hGM diagonalStatement_holds hS hM hη0 hη1 hP
+
 end MPCClean
 
 #print axioms MPCClean.sum_Icc_vonMangoldt_eq_psi
@@ -289,3 +299,4 @@ end MPCClean
 #print axioms MPCClean.vonMangoldtSqStatement_holds
 #print axioms MPCClean.diagSum_eq
 #print axioms MPCClean.diagonalStatement_holds
+#print axioms MPCClean.fNearOne_of_avgPair_three

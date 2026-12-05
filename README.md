@@ -79,12 +79,13 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`integral_cauchy_sq_eq`), so `F(α, T)` is a normalized mean square (`montgomeryF_eq_integral`).
 - `MPCClean/MontgomeryInputs.lean`: run 12, the inputs of Montgomery's `α ≤ 1` theorem as
   statements: the explicit-formula lemma (eq. 3.11), truncation (eq. 4.4), the Montgomery–Vaughan
-  mean value theorem (eq. 4.6), and the assembly; plus eq. 4.2 in complex form
+  mean value theorem (eq. 4.6), and the assembly; plus eq. 4.2 with its right side in complex form
   (`pairSumW_eq_integral_normSq`).
 - `MPCClean/Diagonal.lean`: run 12, proofs from Mathlib's prime number theorem
   (`Chebyshev.tendsto_psi_div_atTop`) of `∑_{m≤n} Λ(m)² ~ n log n` (`vonMangoldtSqStatement_holds`)
-  and of `DiagonalStatement` (`diagonalStatement_holds`), so the backbone has three named inputs
-  left, not four.
+  and of `DiagonalStatement` (`diagonalStatement_holds`). `fNearOne_of_avgPair_three` is the
+  backbone with three named inputs left (`SingSeriesAvgStatement`, `SingSeriesMeanStatement`,
+  `GoldstonMontgomeryStatement`), plus RH and the open hypothesis `AvgPairHyp η`.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.

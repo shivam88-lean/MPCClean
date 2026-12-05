@@ -14,7 +14,8 @@ Montgomery's proof of `F(α) = α + o(1)` (Goldston's notes, arXiv math/0412313,
 4. eq. 4.6, the Montgomery–Vaughan mean value theorem (`MontgomeryVaughanStatement`);
 5. the prime number theorem, in the form `∑_{m≤n} Λ(m)² ~ n log n` (`VonMangoldtSqStatement`).
 
-Steps 2–5 are stated here as `Prop`s, with exact hypotheses; none is proved. The assembly
+Steps 2–5 are stated here as `Prop`s, with exact hypotheses. Steps 2–4 are not proved; step 5
+is proved in `Diagonal.lean` (see below). The assembly
 (eqs. 4.5–4.7: squaring the explicit formula, integrating, the diagonal from step 4 evaluated with
 step 5, Cauchy–Schwarz for the cross terms) is the named statement `MontgomeryAssemblyStatement`,
 also unproved.
@@ -28,7 +29,9 @@ That sixth input is not stated here.
 
 Step 5 is no longer an assumption: `Diagonal.lean` proves `VonMangoldtSqStatement` from Mathlib's
 prime number theorem (`Chebyshev.tendsto_psi_div_atTop`). `normSq_xPowI_sum` and
-`pairSumW_eq_integral_normSq` give eq. 4.2 in its complex form, `|∑ x^{iγ}/(1 + (t-γ)²)|²`.
+`pairSumW_eq_integral_normSq` write the right side of eq. 4.2 in complex form,
+`|∑ x^{iγ}/(1 + (t-γ)²)|²`; the left side stays in the real form `pairSumW` (the sine terms of the
+complex double sum cancel because `Γ ×ˢ Γ` is symmetric and `w` is even; that step is not in Lean).
 
 Conventions: `x^{iγ}` is `exp(iγ log x)`; the explicit-formula lemma sums over all ordinates `γ`
 of zeros (under RH, `±γ` for each `γ` in the zero data, which list `0 < γ ≤ T`; `ζ(1/2) ≠ 0`, so
@@ -145,7 +148,8 @@ theorem normSq_xPowI_sum (Γ : Multiset ℝ) (x t : ℝ) :
   simp only [xPowI_eq]
   rw [cauchy_exp_sum_eq, Complex.normSq_add_mul_I]
 
-/-- **Goldston's eq. 4.2, complex form**:
+/-- **Goldston's eq. 4.2, right side in complex form** (for `x > 0`; for `x ≤ 0` it still holds as
+an identity in `Real.log x`):
 `∑_{γ,γ'∈Γ} x^{i(γ-γ')} w(γ - γ') = (2/π) ∫_ℝ |∑_{γ∈Γ} x^{iγ}/(1 + (t-γ)²)|² dt`, the left side in
 real form `pairSumW Γ (log x)`. -/
 theorem pairSumW_eq_integral_normSq (Γ : Multiset ℝ) (x : ℝ) :
