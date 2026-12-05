@@ -96,8 +96,8 @@ theorem eventually_nonprime_sum_le {δ : ℝ} (hδ : 0 < δ) : ∃ N : ℕ, ∀ 
 
 /-- `∑_{m ≤ n, m ≤ y} Λ(m) ≤ ψ(y) ≤ (log 4 + 4) y`. -/
 theorem sum_le_y_le (n : ℕ) {y : ℝ} (hy : 0 ≤ y) :
-    ∑ m ∈ Icc 1 n with (m : ℝ) ≤ y, (Λ m : ℝ) ≤ (Real.log 4 + 4) * y := by
-  calc ∑ m ∈ Icc 1 n with (m : ℝ) ≤ y, (Λ m : ℝ) ≤ ∑ m ∈ Icc 0 ⌊y⌋₊, (Λ m : ℝ) := by
+    ∑ m ∈ Icc 1 n with ((m : ℕ) : ℝ) ≤ y, (Λ m : ℝ) ≤ (Real.log 4 + 4) * y := by
+  calc ∑ m ∈ Icc 1 n with ((m : ℕ) : ℝ) ≤ y, (Λ m : ℝ) ≤ ∑ m ∈ Icc 0 ⌊y⌋₊, (Λ m : ℝ) := by
         apply Finset.sum_le_sum_of_subset_of_nonneg
         · intro m hm
           rw [Finset.mem_filter, Finset.mem_Icc] at hm
@@ -141,11 +141,11 @@ theorem sum_vonMangoldt_sq_ge (n : ℕ) {y : ℝ} (hy : 1 ≤ y) :
         - Real.log y * (if (m : ℝ) ≤ y then (Λ m : ℝ) else 0))
       = Real.log y * ∑ m ∈ Icc 1 n, (Λ m : ℝ)
         - Real.log y * ∑ m ∈ Icc 1 n with ¬ m.Prime, (Λ m : ℝ)
-        - Real.log y * ∑ m ∈ Icc 1 n with (m : ℝ) ≤ y, (Λ m : ℝ) := by
+        - Real.log y * ∑ m ∈ Icc 1 n with ((m : ℕ) : ℝ) ≤ y, (Λ m : ℝ) := by
     simp only [Finset.sum_sub_distrib, Finset.sum_filter, Finset.mul_sum]
   have hQ := sum_le_y_le n (show (0 : ℝ) ≤ y by linarith)
   rw [key, sum_Icc_vonMangoldt_eq_psi] at hsum
-  have h3 : Real.log y * ∑ m ∈ Icc 1 n with (m : ℝ) ≤ y, (Λ m : ℝ)
+  have h3 : Real.log y * ∑ m ∈ Icc 1 n with ((m : ℕ) : ℝ) ≤ y, (Λ m : ℝ)
       ≤ Real.log y * ((Real.log 4 + 4) * y) := mul_le_mul_of_nonneg_left hQ hl
   linarith [h3]
 
