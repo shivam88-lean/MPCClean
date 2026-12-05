@@ -62,6 +62,13 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`∑_b |ŵ(b)|² = q ∑_a w(a)²`), and, as a statement only, the class-weighted average
   `∑_{0<|k|<H} (H - |k|)(R_w(k) - 1) = -m₂(w) H log H + O(H)` (known in substance:
   Lemke Oliver–Soundararajan, arXiv 1603.03720, Prop. 2.1).
+- `MPCClean/Backbone.lean`: angle 13 (run 11), the formal conditional backbone. The exact
+  variance expansion L5 (`primeVar_eq`: `V(x, H) = H·D(x) + 2∑_{1≤h<H}(H - h)((𝔖(h) - 1)(x - h) + Ẽ(x, h))`,
+  an identity), and the Lean-checked deduction `AvgPairHyp η → F ≈ 1 on [1, 1 + η']` for
+  `0 < η' < η < 1` from four named classical inputs stated as `Prop`s (`DiagonalStatement`,
+  `SingSeriesAvgStatement`, `SingSeriesMeanStatement`, `GoldstonMontgomeryStatement`).
+- `MPCClean/TwinConst.lean`: the product defining `twinConst` is multipliable, so `twinConst` is
+  the twin prime constant and not Mathlib's junk value `1` for a divergent `tprod`.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.
