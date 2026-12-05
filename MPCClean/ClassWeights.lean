@@ -23,18 +23,22 @@ Proved here (no hypotheses beyond those written; `e(t) = exp(2πit)` is `eC`):
   `∑_{b<q} |ŵ(b)|² = q ∑_{a<q} w(a)²`, and `sum_normSq_finFourier_sub_zero`:
   `∑_{b<q} |ŵ(b)|² - |ŵ(0)|² = q ∑ w² - (∑ w)²`.
 
-For class weights `w` (with `w 0 = 0` and mean `1` over the `q - 1` reduced classes) the last
-identity says the nonzero-frequency mass `∑_{b≠0} |ŵ(b)|²/(q-1)²` equals `q m₂/(q-1) - 1`, where
-`m₂ = (1/(q-1)) ∑ w²`. In run 10's derivation this is the factor by which class weights enlarge
+For class weights `w` (with `w 0 = 0` and mean `1` over the `q - 1` reduced classes), substituting
+`∑ w = q - 1` into the last identity gives the nonzero-frequency mass
+`∑_{b≠0} |ŵ(b)|²/(q-1)²  = q m₂/(q-1) - 1`, where `m₂ = (1/(q-1)) ∑ w²` (this substitution is not a
+separate theorem here). In run 10's derivation this is the factor by which class weights enlarge
 the major arcs at denominators divisible by `q`.
 
 Stated, not proved (`ClassWeightedAverageStatement`): for an odd prime `q` and nonnegative
 class weights `w` of mean `1`, the class-weighted pair density
 `R_w(k) = 𝔖(k) / (local factor of 𝔖 at q) · W_w(k)`, `W_w(k) = q/(q-1)² ∑_a w(a) w(a+k)`, satisfies
-`∑_{0<|k|<H} (H - |k|)(R_w(k) - 1) = -m₂(w) H log H + O_{q,w}(H)`. Run 10 derived this
-heuristically from the Ramanujan expansion of `𝔖` and checked it numerically (fitted coefficient
-of `-H log H` equal to `m₂` within `0.002` for 20 pairs `(q, w)`, `10⁴ ≤ H ≤ 4·10⁶`). For `w ≡ 1`
-it is the classical Montgomery–Soundararajan average. Nothing here is about `ζ` or its zeros.
+`∑_{0<|k|<H} (H - |k|)(R_w(k) - 1) = -m₂(w) H log H + O_{q,w}(H)`. Run 10 derived this from the
+Ramanujan expansion of `𝔖` and checked it numerically (fitted coefficient of `-H log H` equal to
+`m₂` within `0.002` for 20 pairs `(q, w)`, `10⁴ ≤ H ≤ 4·10⁶`). Run 10's reviewer showed it follows
+from Lemke Oliver–Soundararajan (arXiv 1603.03720, Prop. 2.1: only the class `h ≡ 0 mod q` of the
+singular-series average carries a `log H` term) together with Montgomery–Soundararajan; that
+deduction is not formalized here. For `w ≡ 1` it is the classical Montgomery–Soundararajan
+average. Nothing here is about `ζ` or its zeros.
 -/
 
 open Finset
@@ -67,10 +71,7 @@ theorem eC_one_div_eq_one_of_dvd (q : ℕ) (hq : 0 < q) (k : ℤ) (hk : (q : ℤ
     rw [Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_natCast]
     exact one_div_mul_cancel hq'
   have hm : ((((q : ℤ) * m : ℤ)) : ℂ) = (q : ℂ) * (m : ℂ) := by
-    first
-      | (push_cast; ring)
-      | push_cast
-      | simp
+    push_cast; ring
   unfold eC
   rw [Complex.exp_eq_one_iff]
   exact ⟨m, by
@@ -273,8 +274,8 @@ noncomputable def classSingSeries (q : ℕ) (w : ℕ → ℝ) (k : ℕ) : ℝ :=
 noncomputable def classM2 (q : ℕ) (w : ℕ → ℝ) : ℝ :=
   (∑ a ∈ range q, (w a) ^ 2) / ((q : ℝ) - 1)
 
-/-- STATEMENT (run 10; derived heuristically and checked numerically, not proved): for an odd
-prime `q` and nonnegative class weights `w` with `w 0 = 0` and `∑_{a<q} w a = q - 1`,
+/-- STATEMENT (run 10; known in substance from Lemke Oliver–Soundararajan, Prop. 2.1, plus
+Montgomery–Soundararajan; checked numerically; not proved here): for an odd prime `q` and nonnegative class weights `w` with `w 0 = 0` and `∑_{a<q} w a = q - 1`,
 `∑_{0<|k|<H} (H - |k|)(R_w(k) - 1) = -m₂(w) H log H + O(H)`, written with the symmetry
 `R_w(-k) = R_w(k)` as twice the sum over `1 ≤ k < H`. -/
 def ClassWeightedAverageStatement : Prop :=

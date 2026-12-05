@@ -59,8 +59,9 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
 - `MPCClean/ClassWeights.lean`: angle 12 (run 10). Orthogonality of `q`-th roots of unity, the
   Fejér sums `∑_{a∈s} |D_H(a/q)|² = ∑_{|h|<H} (H - |h|) ∑_{a∈s} e(ha/q)` (with `s` the reduced
   residues this is `∑*_a |D_H(a/q)|² = ∑_{|h|<H} (H - |h|) c_q(h)`), Parseval on `ℤ/q`
-  (`∑_b |ŵ(b)|² = q ∑_a w(a)²`), and, as a statement only, run 10's class-weighted average
-  `∑_{0<|k|<H} (H - |k|)(R_w(k) - 1) = -m₂(w) H log H + O(H)`.
+  (`∑_b |ŵ(b)|² = q ∑_a w(a)²`), and, as a statement only, the class-weighted average
+  `∑_{0<|k|<H} (H - |k|)(R_w(k) - 1) = -m₂(w) H log H + O(H)` (known in substance:
+  Lemke Oliver–Soundararajan, arXiv 1603.03720, Prop. 2.1).
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.
