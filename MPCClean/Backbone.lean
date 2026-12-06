@@ -23,7 +23,8 @@ Proved here (no hypotheses beyond those displayed):
   Tauberian step (`GoldstonMontgomeryStatement`) gives run 1's `AvgPairImpliesFNearOneStatement η`
   for every `0 < η < 1`.
 
-So, modulo four named classical inputs, `F ≈ 1` on `[1, 1 + η']` reduces in Lean to the one open
+So, modulo four named inputs (three classical; `GoldstonMontgomeryStatement` is classical in
+substance but unverified in this exact form), `F ≈ 1` on `[1, 1 + η']` reduces in Lean to the one open
 input `AvgPairHyp η`, the core barrier. Run 12 proved one of the four, `DiagonalStatement`, from
 Mathlib's prime number theorem (`diagonalStatement_holds` in `Diagonal.lean`), and
 `fNearOne_of_avgPair_three` there needs only the other three. Run 13 proved

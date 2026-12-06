@@ -11,12 +11,13 @@ Montgomery's proof of `F(α) = α + o(1)` (Goldston's notes, arXiv math/0412313,
    zeros) at a cost `O(log³ T)` (`TruncationStatement`);
 3. eq. 3.11, Montgomery's explicit-formula lemma, turning the zero sum into a prime sum
    (`ExplicitFormulaLemmaStatement`);
-4. eq. 4.6, the Montgomery–Vaughan mean value theorem (`MontgomeryVaughanStatement`; run 13 proves
-   it from Hilbert's inequality, `montgomeryVaughan_of_hilbert` in `MeanValue.lean`);
+4. eq. 4.6, the Montgomery–Vaughan mean value theorem (`MontgomeryVaughanStatement`; run 13 reduces
+   it to Hilbert's inequality, `HilbertMVStatement`, itself unproved: `montgomeryVaughan_of_hilbert`
+   in `MeanValue.lean`);
 5. the prime number theorem, in the form `∑_{m≤n} Λ(m)² ~ n log n` (`VonMangoldtSqStatement`).
 
-Steps 2–5 are stated here as `Prop`s, with exact hypotheses. Steps 2–4 are not proved; step 5
-is proved in `Diagonal.lean` (see below). The assembly
+Steps 2–5 are stated here as `Prop`s, with exact hypotheses. Steps 2–4 are not proved (step 4 holds
+conditionally on `HilbertMVStatement`); step 5 is proved in `Diagonal.lean` (see below). The assembly
 (eqs. 4.5–4.7: squaring the explicit formula, integrating, the diagonal from step 4 evaluated with
 step 5, Cauchy–Schwarz for the cross terms) is the named statement `MontgomeryAssemblyStatement`,
 also unproved.
