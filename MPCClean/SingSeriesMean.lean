@@ -227,6 +227,25 @@ theorem ssg_div_le {p : ℕ} (hp : 2 < p) : ssg p / p ≤ 3 * (1 / (p : ℝ) ^ 2
   · positivity
   · nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ p) (by linarith : (0 : ℝ) ≤ p - 3)]
 
+/-- `∏ f ≤ ∏ g` when `0 ≤ f ≤ g` on `s` (by induction; Mathlib's `Finset.prod_le_prod` is now
+the ordered-monoid version). -/
+theorem prod_le_prod_of_nonneg (s : Finset ℕ) (f g : ℕ → ℝ) (h0 : ∀ i ∈ s, 0 ≤ f i)
+    (h1 : ∀ i ∈ s, f i ≤ g i) : ∏ i ∈ s, f i ≤ ∏ i ∈ s, g i := by
+  revert h0 h1
+  refine Finset.induction_on s ?_ ?_
+  · intro _ _
+    simp
+  · intro a s ha ih h0 h1
+    rw [Finset.prod_insert ha, Finset.prod_insert ha]
+    have hfa := h0 a (Finset.mem_insert_self a s)
+    have hfga := h1 a (Finset.mem_insert_self a s)
+    have hf : 0 ≤ ∏ i ∈ s, f i :=
+      Finset.prod_nonneg (fun i hi => h0 i (Finset.mem_insert_of_mem hi))
+    have hfg := ih (fun i hi => h0 i (Finset.mem_insert_of_mem hi))
+      (fun i hi => h1 i (Finset.mem_insert_of_mem hi))
+    have hga : 0 ≤ g a := hfa.trans hfga
+    nlinarith [mul_le_mul_of_nonneg_left hfg hga, mul_le_mul_of_nonneg_right hfga hf]
+
 /-- Step 5: `∏_{p ∈ Q_H} (1 + g(p)/p) ≤ exp(∑_n 3/n²)`. -/
 theorem prod_one_add_le_exp (H : ℕ) :
     ∏ p ∈ oddPrimesBelow H, (1 + ssg p / p)
@@ -249,7 +268,7 @@ theorem prod_one_add_le_exp (H : ℕ) :
       | exact Summable.sum_le_tsum _ (fun n _ => hnn n) hs
   calc ∏ p ∈ oddPrimesBelow H, (1 + ssg p / p)
       ≤ ∏ p ∈ oddPrimesBelow H, Real.exp (ssg p / p) := by
-        apply Finset.prod_le_prod
+        apply prod_le_prod_of_nonneg
         · intro p hp
           linarith [hx0 p hp]
         · intro p _
@@ -295,6 +314,7 @@ end MPCClean
 #print axioms MPCClean.inner_le
 #print axioms MPCClean.sum_prod_oddFactor_le
 #print axioms MPCClean.ssg_div_le
+#print axioms MPCClean.prod_le_prod_of_nonneg
 #print axioms MPCClean.prod_one_add_le_exp
 #print axioms MPCClean.singSeriesMeanStatement_holds
 #print axioms MPCClean.fNearOne_of_avgPair_two

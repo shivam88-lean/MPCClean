@@ -103,6 +103,22 @@ theorem normSq_sum_exp_eq (s : Finset ℕ) (a : ℕ → ℂ) (lam : ℕ → ℝ)
   intro n _
   exact mul_conj_exp (a m) (a n) (lam m) (lam n) t
 
+/-- `∫ₐᵇ ∑_{i∈s} f_i = ∑_{i∈s} ∫ₐᵇ f_i` for continuous `f_i` (by induction on `s`, from
+`intervalIntegral.integral_add`). -/
+theorem integral_finset_sum_of_continuous {ι : Type*} [DecidableEq ι] (s : Finset ι)
+    (f : ι → ℝ → ℂ) (a b : ℝ) (hf : ∀ i ∈ s, Continuous (f i)) :
+    ∫ x in a..b, ∑ i ∈ s, f i x = ∑ i ∈ s, ∫ x in a..b, f i x := by
+  revert hf
+  refine Finset.induction_on s ?_ ?_
+  · intro _
+    simp
+  · intro i s hi ih hf
+    have hfi : Continuous (f i) := hf i (Finset.mem_insert_self i s)
+    have hfs : ∀ j ∈ s, Continuous (f j) := fun j hj => hf j (Finset.mem_insert_of_mem hj)
+    simp_rw [Finset.sum_insert hi]
+    rw [intervalIntegral.integral_add (hfi.intervalIntegrable a b)
+      ((continuous_finset_sum s hfs).intervalIntegrable a b), ih hfs]
+
 /-- **The exact mean value identity**: for a finite set `s` of positive integers,
 `∫₀ᵀ |∑_{n∈s} a(n) n^{-it}|² dt = ∑_{m,n∈s} a(m) conj(a(n)) K(log n - log m, T)`. -/
 theorem integral_normSq_dirichlet (s : Finset ℕ) (hs : ∀ n ∈ s, 0 < n) (a : ℕ → ℂ) (T : ℝ) :
@@ -125,18 +141,19 @@ theorem integral_normSq_dirichlet (s : Finset ℕ) (hs : ∀ n ∈ s, 0 < n) (a 
           * Complex.exp ((((Real.log n - Real.log m) * t : ℝ) : ℂ) * Complex.I) := by
     funext t
     exact normSq_sum_exp_eq s a (fun n => Real.log n) t
-  rw [h2, intervalIntegral.integral_finset_sum]
+  rw [h2, integral_finset_sum_of_continuous]
   · apply Finset.sum_congr rfl
     intro m _
-    rw [intervalIntegral.integral_finset_sum]
+    rw [integral_finset_sum_of_continuous]
     · apply Finset.sum_congr rfl
       intro n _
       rw [intervalIntegral.integral_const_mul, integral_exp_ofReal_mul_I]
     · intro n _
-      exact Continuous.intervalIntegrable (by first | fun_prop | continuity) _ _
+      try beta_reduce
+      first | fun_prop | continuity
   · intro m _
-    exact Continuous.intervalIntegrable
-      (continuous_finset_sum _ (fun n _ => by first | fun_prop | continuity)) _ _
+    try beta_reduce
+    exact continuous_finset_sum _ (fun n _ => by try beta_reduce; first | fun_prop | continuity)
 
 /-- `x (E - 1)/(i(v - u)) = i·x E/(u - v) - i·x/(u - v)` (no hypotheses: both sides are `0` when
 `u = v`, by Lean's convention `0⁻¹ = 0`). -/
@@ -303,6 +320,7 @@ end MPCClean
 #print axioms MPCClean.natCast_cpow_neg_mul_I
 #print axioms MPCClean.mul_conj_exp
 #print axioms MPCClean.normSq_sum_exp_eq
+#print axioms MPCClean.integral_finset_sum_of_continuous
 #print axioms MPCClean.integral_normSq_dirichlet
 #print axioms MPCClean.kernel_term_eq
 #print axioms MPCClean.log_gap
