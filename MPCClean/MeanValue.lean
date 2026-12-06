@@ -5,28 +5,33 @@ import MPCClean.MontgomeryInputs
 
 `MontgomeryVaughanStatement` (`MontgomeryInputs.lean`, eq. 4.6 of Goldston's notes) says that for a
 finite set `s` of positive integers, `a : ℕ → ℂ` and `T ≥ 0`,
-`|∫₀ᵀ |∑_{n∈s} a(n) n^{-it}|² dt - T ∑ |a(n)|²| ≤ C ∑ n |a(n)|²`.
+`|∫₀ᵀ |∑_{n∈s} a(n) n^{-it}|² dt - T ∑ |a(n)|²| ≤ C ∑ n |a(n)|²` for an absolute constant `C`.
 
-This file proves, with no hypotheses, the exact identity behind it
-(`integral_normSq_dirichlet`):
+This file proves, with no unproved inputs, the exact identity behind it for every finite set `s`
+of positive integers (`integral_normSq_dirichlet`; positivity is needed, since Mathlib's
+`0^{-it}` is `0` for `t ≠ 0`):
 `∫₀ᵀ |∑ a(n) n^{-it}|² dt = ∑_{m,n∈s} a(m) conj(a(n)) K(log n - log m, T)`,
 where `K(c, T) = ∫₀ᵀ e^{ict} dt`, i.e. `K(0, T) = T` and `K(c, T) = (e^{icT} - 1)/(ic)` for `c ≠ 0`
 (`expKernel`, `integral_exp_ofReal_mul_I`).
 
 It then states the Montgomery–Vaughan form of Hilbert's inequality (`HilbertMVStatement`; known:
-Montgomery–Vaughan, J. London Math. Soc. (2) 8 (1974), Theorem 1, constant `3π/2`): for distinct
+Montgomery–Vaughan, "Hilbert's inequality", J. London Math. Soc. (2) 8 (1974), 73–82, the
+weighted form with constant `3π/2`, as quoted in arXiv 2203.14950, eq. (1.3)): for distinct
 reals `λ_n` and `δ_n ≤ min_{m ≠ n} |λ_m - λ_n|`, `δ_n > 0`,
 `|∑_{m ≠ n} b(m) conj(b(n))/(λ_m - λ_n)| ≤ (3π/2) ∑ |b(n)|²/δ_n`.
 It is not proved here.
 
-`montgomeryVaughan_of_hilbert` proves `HilbertMVStatement → MontgomeryVaughanStatement` with
-`C = 6π`: the diagonal gives `T ∑ |a(n)|²`; the off-diagonal is
+`mv_bound_of_hilbert` proves, from `HilbertMVStatement`, the bound with `C = 6π` for every real
+`T`, and `montgomeryVaughan_of_hilbert` packages it as `HilbertMVStatement →
+MontgomeryVaughanStatement`. The diagonal gives `T ∑ |a(n)|²`; the off-diagonal is
 `i·H(b) - i·H(a)` with `b(n) = a(n) n^{-iT}` and `H(c) = ∑_{m≠n} c(m) conj(c(n))/(log m - log n)`;
 each is at most `(3π/2) ∑ |a(n)|²/δ_n`, and `δ_n = 1/(2n)` is admissible since
 `|log m - log n| ≥ 1/(2n)` for positive integers `m ≠ n` (`log_gap`).
 
-Nothing here is new mathematics. It removes the analytic content of `MontgomeryVaughanStatement`
-except Hilbert's inequality itself.
+Nothing here is new mathematics. It reduces `MontgomeryVaughanStatement` to Hilbert's inequality.
+It does not change the conditional backbone (`Backbone.lean` never uses
+`MontgomeryVaughanStatement`); on the `α ≤ 1` side, `MontgomeryAssemblyStatement` still takes
+`MontgomeryVaughanStatement` as a premise, so one named input is traded for another, more basic one.
 -/
 
 open Finset
@@ -103,6 +108,19 @@ theorem normSq_sum_exp_eq (s : Finset ℕ) (a : ℕ → ℂ) (lam : ℕ → ℝ)
   intro n _
   exact mul_conj_exp (a m) (a n) (lam m) (lam n) t
 
+/-- A finite sum of continuous functions `ℝ → ℂ` is continuous (by induction on `s`). -/
+theorem continuous_sum_of_mem {ι : Type*} [DecidableEq ι] (s : Finset ι) (f : ι → ℝ → ℂ)
+    (hf : ∀ i ∈ s, Continuous (f i)) : Continuous (fun x => ∑ i ∈ s, f i x) := by
+  revert hf
+  refine Finset.induction_on s ?_ ?_
+  · intro _
+    simp only [Finset.sum_empty]
+    exact continuous_const
+  · intro i s hi ih hf
+    simp only [Finset.sum_insert hi]
+    exact (hf i (Finset.mem_insert_self i s)).add
+      (ih (fun j hj => hf j (Finset.mem_insert_of_mem hj)))
+
 /-- `∫ₐᵇ ∑_{i∈s} f_i = ∑_{i∈s} ∫ₐᵇ f_i` for continuous `f_i` (by induction on `s`, from
 `intervalIntegral.integral_add`). -/
 theorem integral_finset_sum_of_continuous {ι : Type*} [DecidableEq ι] (s : Finset ι)
@@ -117,7 +135,7 @@ theorem integral_finset_sum_of_continuous {ι : Type*} [DecidableEq ι] (s : Fin
     have hfs : ∀ j ∈ s, Continuous (f j) := fun j hj => hf j (Finset.mem_insert_of_mem hj)
     simp_rw [Finset.sum_insert hi]
     rw [intervalIntegral.integral_add (hfi.intervalIntegrable a b)
-      ((continuous_finset_sum s hfs).intervalIntegrable a b), ih hfs]
+      ((continuous_sum_of_mem s f hfs).intervalIntegrable a b), ih hfs]
 
 /-- **The exact mean value identity**: for a finite set `s` of positive integers,
 `∫₀ᵀ |∑_{n∈s} a(n) n^{-it}|² dt = ∑_{m,n∈s} a(m) conj(a(n)) K(log n - log m, T)`. -/
@@ -153,7 +171,7 @@ theorem integral_normSq_dirichlet (s : Finset ℕ) (hs : ∀ n ∈ s, 0 < n) (a 
       first | fun_prop | continuity
   · intro m _
     try beta_reduce
-    exact continuous_finset_sum _ (fun n _ => by try beta_reduce; first | fun_prop | continuity)
+    exact continuous_sum_of_mem _ _ (fun n _ => by try beta_reduce; first | fun_prop | continuity)
 
 /-- `x (E - 1)/(i(v - u)) = i·x E/(u - v) - i·x/(u - v)` (no hypotheses: both sides are `0` when
 `u = v`, by Lean's convention `0⁻¹ = 0`). -/
@@ -223,7 +241,8 @@ theorem normSq_exp_ofReal_mul_I' (x : ℝ) :
        exact Real.cos_sq_add_sin_sq x)
 
 /-- STATEMENT of a known theorem (Montgomery–Vaughan, "Hilbert's inequality", J. London Math. Soc.
-(2) 8 (1974), 73–82, Theorem 1; not proved here). For a finite index set `s`, reals `λ_n`, and
+(2) 8 (1974), 73–82, the weighted generalized Hilbert inequality, constant `3π/2`; not proved
+here). For a finite index set `s`, reals `λ_n`, and
 `δ_n > 0` with `δ_n ≤ |λ_m - λ_n|` for all `m ≠ n` in `s` (so the `λ_n` are distinct and `δ_n` is
 at most the true gap), and any `b : ℕ → ℂ`,
 `|∑_{m ≠ n} b(m) conj(b(n))/(λ_m - λ_n)| ≤ (3π/2) ∑ |b(n)|²/δ_n`. -/
@@ -234,9 +253,15 @@ def HilbertMVStatement : Prop :=
     ‖∑ m ∈ s, ∑ n ∈ s.erase m, b m * (starRingEnd ℂ) (b n) / ((lam m - lam n : ℝ) : ℂ)‖
       ≤ 3 * Real.pi / 2 * ∑ n ∈ s, Complex.normSq (b n) / δ n
 
-/-- **Montgomery–Vaughan's mean value theorem from Hilbert's inequality**, with `C = 6π`. -/
-theorem montgomeryVaughan_of_hilbert (hH : HilbertMVStatement) : MontgomeryVaughanStatement := by
-  refine ⟨6 * Real.pi, fun s hs a T _ => ?_⟩
+/-- **Montgomery–Vaughan's mean value theorem from Hilbert's inequality**, explicit form: for a
+finite set `s` of positive integers, any `a : ℕ → ℂ` and any real `T`,
+`|∫₀ᵀ |∑ a(n) n^{-it}|² dt - T ∑ |a(n)|²| ≤ 6π ∑ n |a(n)|²`. -/
+theorem mv_bound_of_hilbert (hH : HilbertMVStatement) (s : Finset ℕ) (hs : ∀ n ∈ s, 0 < n)
+    (a : ℕ → ℂ) (T : ℝ) :
+    |(∫ t in (0 : ℝ)..T,
+        Complex.normSq (∑ n ∈ s, a n * (n : ℂ) ^ (-((t : ℂ) * Complex.I))))
+        - T * ∑ n ∈ s, Complex.normSq (a n)|
+      ≤ 6 * Real.pi * ∑ n ∈ s, (n : ℝ) * Complex.normSq (a n) := by
   have hδpos : ∀ n ∈ s, 0 < 1 / (2 * (n : ℝ)) := by
     intro n hn
     have h : (0 : ℝ) < n := by exact_mod_cast hs n hn
@@ -314,15 +339,21 @@ theorem montgomeryVaughan_of_hilbert (hH : HilbertMVStatement) : MontgomeryVaugh
   rw [Finset.sum_congr rfl hbn, Finset.sum_congr rfl han, ← Finset.mul_sum]
   ring
 
+/-- `HilbertMVStatement → MontgomeryVaughanStatement`, with `C = 6π` (`mv_bound_of_hilbert`). -/
+theorem montgomeryVaughan_of_hilbert (hH : HilbertMVStatement) : MontgomeryVaughanStatement :=
+  ⟨6 * Real.pi, fun s hs a T _ => mv_bound_of_hilbert hH s hs a T⟩
+
 end MPCClean
 
 #print axioms MPCClean.integral_exp_ofReal_mul_I
 #print axioms MPCClean.natCast_cpow_neg_mul_I
 #print axioms MPCClean.mul_conj_exp
 #print axioms MPCClean.normSq_sum_exp_eq
+#print axioms MPCClean.continuous_sum_of_mem
 #print axioms MPCClean.integral_finset_sum_of_continuous
 #print axioms MPCClean.integral_normSq_dirichlet
 #print axioms MPCClean.kernel_term_eq
 #print axioms MPCClean.log_gap
 #print axioms MPCClean.normSq_exp_ofReal_mul_I'
+#print axioms MPCClean.mv_bound_of_hilbert
 #print axioms MPCClean.montgomeryVaughan_of_hilbert

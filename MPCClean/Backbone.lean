@@ -26,7 +26,10 @@ Proved here (no hypotheses beyond those displayed):
 So, modulo four named classical inputs, `F ≈ 1` on `[1, 1 + η']` reduces in Lean to the one open
 input `AvgPairHyp η`, the core barrier. Run 12 proved one of the four, `DiagonalStatement`, from
 Mathlib's prime number theorem (`diagonalStatement_holds` in `Diagonal.lean`), and
-`fNearOne_of_avgPair_three` there needs only the other three. Nothing here is new mathematics, and nothing here says
+`fNearOne_of_avgPair_three` there needs only the other three. Run 13 proved
+`SingSeriesMeanStatement` (`singSeriesMeanStatement_holds` in `SingSeriesMean.lean`), and
+`fNearOne_of_avgPair_two` there needs only `SingSeriesAvgStatement` and
+`GoldstonMontgomeryStatement`. Nothing here is new mathematics, and nothing here says
 anything about whether `AvgPairHyp η` holds. The deduction is classical: Goldston's notes
 (arXiv math/0412313, §9) call the passage from the Hardy–Littlewood prime-pair conjecture with
 error `x^{1/2+ε}` to the variance asymptotic for `h ≤ X^{1/2-ε}` a straightforward exercise
@@ -41,6 +44,7 @@ The inputs, as stated below, and where they come from:
   Montgomery–Soundararajan 2004). It is true only if `twinConst` is the twin prime constant, that
   is, if the `tprod` defining it converges (see `TwinConst.lean`).
 * `SingSeriesMeanStatement`: `∑_{1≤h<H} |𝔖(h)| = O(H)`; known (the singular series has mean 1).
+  Proved in run 13 (`singSeriesMeanStatement_holds` in `SingSeriesMean.lean`).
 * `GoldstonMontgomeryStatement`: under RH, the variance asymptotic in this discrete fixed-`H`
   form for `1 ≤ H ≤ x^{η/(1+η)}` gives `F ≈ 1` on `[1, 1 + η']` for every `η' < η`. Known in
   substance: Goldston–Montgomery 1987 (Goldston's notes, arXiv math/0412313, Thm 7, relative
@@ -246,8 +250,8 @@ def SingSeriesAvgStatement : Prop :=
   ∃ C : ℝ, ∀ H : ℕ, 1 ≤ H →
     |2 * ∑ h ∈ Ico 1 H, ((H : ℝ) - h) * (singSeries h - 1) + H * Real.log H| ≤ C * H
 
-/-- STATEMENT of a known fact (the singular series has mean value 1; not proved here):
-`∑_{1≤h<H} |𝔖(h)| = O(H)`. -/
+/-- STATEMENT of a known fact (the singular series has mean value 1): `∑_{1≤h<H} |𝔖(h)| = O(H)`.
+Proved in run 13 (`singSeriesMeanStatement_holds` in `SingSeriesMean.lean`). -/
 def SingSeriesMeanStatement : Prop :=
   ∃ C : ℝ, ∀ H : ℕ, 1 ≤ H → ∑ h ∈ Ico 1 H, |singSeries h| ≤ C * H
 

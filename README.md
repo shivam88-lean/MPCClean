@@ -86,6 +86,18 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   and of `DiagonalStatement` (`diagonalStatement_holds`). `fNearOne_of_avgPair_three` is the
   backbone with three named inputs left (`SingSeriesAvgStatement`, `SingSeriesMeanStatement`,
   `GoldstonMontgomeryStatement`), plus RH and the open hypothesis `AvgPairHyp η`.
+- `MPCClean/SingSeriesMean.lean`: run 13, a proof of `SingSeriesMeanStatement`,
+  `∑_{1≤h<H} |𝔖(h)| ≤ 2|C₂| exp(∑ 3/n²) · H` (`sum_abs_singSeries_le`,
+  `singSeriesMeanStatement_holds`), by expanding `∏_{p|h, p>2}(1 + 1/(p - 2))` over subsets of
+  primes and counting multiples. `fNearOne_of_avgPair_two` is the backbone with two named inputs
+  left (`SingSeriesAvgStatement`, `GoldstonMontgomeryStatement`), plus RH and the open
+  hypothesis `AvgPairHyp η`.
+- `MPCClean/MeanValue.lean`: run 13, the exact mean value identity
+  `∫₀ᵀ |∑ a(n) n^{-it}|² dt = ∑_{m,n} a(m) conj(a(n)) K(log n - log m, T)` with
+  `K(c, T) = ∫₀ᵀ e^{ict} dt` (`integral_normSq_dirichlet`), `|log m - log n| ≥ 1/(2n)`
+  (`log_gap`), Hilbert's inequality in Montgomery–Vaughan's weighted form as a statement
+  (`HilbertMVStatement`), and the proof that it gives `MontgomeryVaughanStatement` with `C = 6π`
+  (`mv_bound_of_hilbert`, `montgomeryVaughan_of_hilbert`).
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.

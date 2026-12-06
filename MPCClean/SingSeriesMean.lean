@@ -7,8 +7,8 @@ This file proves `SingSeriesMeanStatement` (`Backbone.lean`):
 `∑_{1≤h<H} |𝔖(h)| ≤ C H` for every `H ≥ 1`, with the explicit constant
 `C = 2 |C₂| exp(∑_{n≥0} 3/n²)` (`C₂ = twinConst`; the `n = 0` term is `3/0 = 0` in Lean).
 
-Proof (the standard one; e.g. Montgomery–Vaughan, *Multiplicative Number Theory I*, the mean of
-`𝔖`). Write `P(h)` for the odd prime factors of `h` and `g(p) = 1/(p - 2)`.
+Proof (a standard elementary argument for a multiplicative function, written out here; not
+copied from a specific source). Write `P(h)` for the odd prime factors of `h` and `g(p) = 1/(p - 2)`.
 
 1. `|𝔖(h)| ≤ 2 |C₂| ∏_{p ∈ P(h)} (1 + g(p))`, since `(p - 1)/(p - 2) = 1 + g(p)` and `𝔖(h) = 0` for
    `h` odd (`abs_singSeries_le`).
@@ -278,10 +278,10 @@ theorem prod_one_add_le_exp (H : ℕ) :
         Real.exp_le_exp.mpr (Finset.sum_le_sum (fun p hp => ssg_div_le (h2 p hp)))
     _ ≤ Real.exp (∑' n : ℕ, 3 * (1 / (n : ℝ) ^ 2)) := Real.exp_le_exp.mpr htsum
 
-/-- **`SingSeriesMeanStatement` holds**: `∑_{1≤h<H} |𝔖(h)| ≤ C H` with
-`C = 2 |C₂| exp(∑_n 3/n²)`. -/
-theorem singSeriesMeanStatement_holds : SingSeriesMeanStatement := by
-  refine ⟨2 * |twinConst| * Real.exp (∑' n : ℕ, 3 * (1 / (n : ℝ) ^ 2)), fun H _ => ?_⟩
+/-- The explicit bound: `∑_{1≤h<H} |𝔖(h)| ≤ 2 |C₂| exp(∑_n 3/n²) · H` for every `H`. -/
+theorem sum_abs_singSeries_le (H : ℕ) :
+    ∑ h ∈ Ico 1 H, |singSeries h|
+      ≤ 2 * |twinConst| * Real.exp (∑' n : ℕ, 3 * (1 / (n : ℝ) ^ 2)) * H := by
   have hc : 0 ≤ 2 * |twinConst| := mul_nonneg zero_le_two (abs_nonneg _)
   calc ∑ h ∈ Ico 1 H, |singSeries h|
       ≤ ∑ h ∈ Ico 1 H, 2 * |twinConst| * ∏ p ∈ oddPrimeFactors h, (1 + ssg p) :=
@@ -294,6 +294,12 @@ theorem singSeriesMeanStatement_holds : SingSeriesMeanStatement := by
         refine mul_le_mul_of_nonneg_left ?_ hc
         exact mul_le_mul_of_nonneg_left (prod_one_add_le_exp H) (Nat.cast_nonneg H)
     _ = 2 * |twinConst| * Real.exp (∑' n : ℕ, 3 * (1 / (n : ℝ) ^ 2)) * H := by ring
+
+/-- **`SingSeriesMeanStatement` holds**, with `C = 2 |C₂| exp(∑_n 3/n²)` (`sum_abs_singSeries_le`).
+The bound is crude (`C ≈ 184`; the true mean of `𝔖` is `1`) but enough for the backbone. -/
+theorem singSeriesMeanStatement_holds : SingSeriesMeanStatement :=
+  ⟨2 * |twinConst| * Real.exp (∑' n : ℕ, 3 * (1 / (n : ℝ) ^ 2)),
+    fun H _ => sum_abs_singSeries_le H⟩
 
 /-- **The backbone with two named inputs left.** For `0 < η < 1`, RH (inside `FNearOne`), the
 open hypothesis `AvgPairHyp η`, `SingSeriesAvgStatement` and `GoldstonMontgomeryStatement` give
@@ -316,5 +322,6 @@ end MPCClean
 #print axioms MPCClean.ssg_div_le
 #print axioms MPCClean.prod_le_prod_of_nonneg
 #print axioms MPCClean.prod_one_add_le_exp
+#print axioms MPCClean.sum_abs_singSeries_le
 #print axioms MPCClean.singSeriesMeanStatement_holds
 #print axioms MPCClean.fNearOne_of_avgPair_two

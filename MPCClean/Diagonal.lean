@@ -282,7 +282,8 @@ theorem diagonalStatement_holds : DiagonalStatement := by
 `FNearOne`), the open hypothesis `AvgPairHyp η` and three named inputs give `F ≈ 1` on
 `[1, 1 + η']` for every `η' ∈ (0, η)`. `GoldstonMontgomeryStatement` is unverified in its exact
 discrete form, and `SingSeriesAvgStatement` needs `twinConst` to be the twin prime constant
-(`TwinConst.lean`). -/
+(`TwinConst.lean`). Run 13 discharges `SingSeriesMeanStatement` too: see
+`fNearOne_of_avgPair_two` in `SingSeriesMean.lean`. -/
 theorem fNearOne_of_avgPair_three (hGM : GoldstonMontgomeryStatement)
     (hS : SingSeriesAvgStatement) (hM : SingSeriesMeanStatement) {η : ℝ} (hη0 : 0 < η)
     (hη1 : η < 1) (hP : AvgPairHyp η) : ∀ η' ∈ Set.Ioo 0 η, FNearOne 1 (1 + η') :=

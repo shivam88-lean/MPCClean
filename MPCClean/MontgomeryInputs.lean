@@ -11,7 +11,8 @@ Montgomery's proof of `F(α) = α + o(1)` (Goldston's notes, arXiv math/0412313,
    zeros) at a cost `O(log³ T)` (`TruncationStatement`);
 3. eq. 3.11, Montgomery's explicit-formula lemma, turning the zero sum into a prime sum
    (`ExplicitFormulaLemmaStatement`);
-4. eq. 4.6, the Montgomery–Vaughan mean value theorem (`MontgomeryVaughanStatement`);
+4. eq. 4.6, the Montgomery–Vaughan mean value theorem (`MontgomeryVaughanStatement`; run 13 proves
+   it from Hilbert's inequality, `montgomeryVaughan_of_hilbert` in `MeanValue.lean`);
 5. the prime number theorem, in the form `∑_{m≤n} Λ(m)² ~ n log n` (`VonMangoldtSqStatement`).
 
 Steps 2–5 are stated here as `Prop`s, with exact hypotheses. Steps 2–4 are not proved; step 5
