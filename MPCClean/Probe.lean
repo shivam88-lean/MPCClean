@@ -28,6 +28,9 @@ run_cmd do
     | none => logInfo m!"PROBE MISSING {n}"
   let hits := env.constants.fold (fun (acc : Array Name) n _ =>
     let s := n.toString
-    if (s.splitOn "ertens").length > 1 || (s.splitOn "armonic").length > 1
-        || (s.splitOn "Chebyshev.").length > 1 then acc.push n else acc) #[]
-  logInfo m!"PROBE SEARCH {hits.size}: {hits.toList.take 150}"
+    if n.isInternalDetail || (s.splitOn "_private").length > 1 then acc
+    else if (s.splitOn "ertens").length > 1 || (s.splitOn "ulerMascheroni").length > 1
+        || (s.splitOn "harmonic_").length > 1 || (s.splitOn "Chebyshev.").length > 1
+        || (s.splitOn "sum_inv_prime").length > 1 || (s.splitOn "one_div_prime").length > 1
+      then acc.push n else acc) #[]
+  logInfo m!"PROBE SEARCH {hits.size}: {hits.toList}"

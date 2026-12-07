@@ -129,11 +129,7 @@ theorem varianceAsymp_of_avgPair_weak {η : ℝ} (hη0 : 0 < η) (hη1 : η < 1)
   have hx1r : (1 : ℝ) ≤ x := by exact_mod_cast hx1
   -- `H ≤ x`, since `H ≤ x^θ` and `θ ≤ 1`
   have hHxle : H ≤ x := by
-    have h1 : (x : ℝ) ^ θ ≤ (x : ℝ) ^ (1 : ℝ) := by
-      first
-        | exact Real.rpow_le_rpow_of_exponent_le hx1r hθ1
-        | exact Real.rpow_le_rpow_right_of_le hx1r hθ1
-        | exact Real.monotone_rpow_of_base_ge_one hx1r hθ1
+    have h1 : (x : ℝ) ^ θ ≤ (x : ℝ) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hx1r hθ1
     rw [Real.rpow_one] at h1
     exact_mod_cast hHx.trans h1
   -- the exact identity, regrouped
@@ -275,11 +271,8 @@ theorem twin_factor_mul {p : ℕ} (hp : 2 < p) :
   have hc : (p : ℝ) - 2 ≠ 0 := ne_of_gt (by linarith)
   have hbc : (p : ℝ) * ((p : ℝ) - 2) ≠ 0 := mul_ne_zero hb hc
   have ha2 : ((p : ℝ) - 1) ^ 2 ≠ 0 := pow_ne_zero 2 ha
-  first
-    | (rw [one_sub_div ha2, one_add_div hbc, div_mul_div_comm,
-        div_eq_one_iff_eq (mul_ne_zero ha2 hbc)]; ring)
-    | (field_simp; ring)
-    | field_simp
+  rw [one_sub_div ha2, one_add_div hbc, div_mul_div_comm, div_eq_one_iff_eq (mul_ne_zero ha2 hbc)]
+  ring
 
 /-- `1/(p(p - 2)) ≤ 3/p²` for `p ≥ 3`, so these terms are summable over odd primes. -/
 theorem summable_twinDualTerm :
@@ -296,9 +289,9 @@ theorem summable_twinDualTerm :
   · show 1 / ((p.1 : ℝ) * ((p.1 : ℝ) - 2)) ≤ 3 * (1 / ((p.1 : ℝ)) ^ 2)
     have e : 1 / ((p.1 : ℝ) * ((p.1 : ℝ) - 2)) = ssg p.1 / p.1 := by
       unfold ssg
-      first
-        | ring
-        | (rw [div_div, mul_comm])
+      rw [div_div]
+      congr 1
+      ring
     rw [e]
     exact ssg_div_le p.2.2
 
@@ -317,17 +310,13 @@ theorem twinConst_mul_twinDual : twinConst * twinDual = 1 := by
         ((1 - 1 / ((p.1 : ℝ) - 1) ^ 2) * (1 + 1 / ((p.1 : ℝ) * ((p.1 : ℝ) - 2)))))
       = (∏' p : {p : ℕ // p.Prime ∧ 2 < p}, (1 - 1 / ((p.1 : ℝ) - 1) ^ 2))
         * ∏' p : {p : ℕ // p.Prime ∧ 2 < p}, (1 + 1 / ((p.1 : ℝ) * ((p.1 : ℝ) - 2))) := by
-    first
-      | exact twinConst_multipliable.tprod_mul twinDual_multipliable
-      | exact tprod_mul twinConst_multipliable twinDual_multipliable
-      | exact Multipliable.tprod_mul twinConst_multipliable twinDual_multipliable
+    exact twinConst_multipliable.tprod_mul twinDual_multipliable
   rw [← hm]
   have hc : ∀ p : {p : ℕ // p.Prime ∧ 2 < p},
       (1 - 1 / ((p.1 : ℝ) - 1) ^ 2) * (1 + 1 / ((p.1 : ℝ) * ((p.1 : ℝ) - 2))) = 1 :=
     fun p => twin_factor_mul p.2.2
-  first
-    | (rw [tprod_congr hc]; exact tprod_one)
-    | simp only [hc, tprod_one]
+  rw [tprod_congr hc]
+  exact tprod_one
 
 /-- `C₂ ≠ 0`, so `log y/(2 C₂)` in `OddSqfreeMertensStatement` makes sense. -/
 theorem twinConst_ne_zero : twinConst ≠ 0 := by
@@ -335,6 +324,20 @@ theorem twinConst_ne_zero : twinConst ≠ 0 := by
   have := twinConst_mul_twinDual
   rw [h, zero_mul] at this
   exact zero_ne_one this
+
+/-- `∏_{p>2} (1 + 1/(p(p - 2))) > 0`, as the exponential of the convergent sum of the logarithms. -/
+theorem twinDual_pos : 0 < twinDual := by
+  unfold twinDual
+  have hpos : ∀ p : {p : ℕ // p.Prime ∧ 2 < p},
+      0 < 1 + 1 / ((p.1 : ℝ) * ((p.1 : ℝ) - 2)) := by
+    intro p
+    have h2 : (2 : ℝ) < p.1 := by exact_mod_cast p.2.2
+    have h0 : (0 : ℝ) < 1 / ((p.1 : ℝ) * ((p.1 : ℝ) - 2)) :=
+      one_div_pos.mpr (mul_pos (by linarith) (by linarith))
+    linarith
+  rw [← Real.rexp_tsum_eq_tprod hpos
+    (Real.summable_log_one_add_of_summable summable_twinDualTerm)]
+  exact Real.exp_pos _
 
 /-- `C₂ = 1/∏_{p>2} (1 + 1/(p(p - 2)))`. -/
 theorem twinConst_eq_inv : twinConst = 1 / twinDual := by
@@ -344,6 +347,11 @@ theorem twinConst_eq_inv : twinConst = 1 / twinDual := by
     rw [h0, mul_zero] at h
     exact zero_ne_one h
   rw [eq_div_iff hD, h]
+
+/-- `C₂ > 0`: the twin prime constant is positive. -/
+theorem twinConst_pos : 0 < twinConst := by
+  rw [twinConst_eq_inv]
+  exact one_div_pos.mpr twinDual_pos
 
 /-! ## 3. The exact Fejér step -/
 
@@ -360,10 +368,7 @@ theorem even_and_subset_iff {t : Finset ℕ} (ht : ∀ p ∈ t, p.Prime ∧ 2 < 
     have hp2 : ∀ p ∈ t, Nat.Coprime 2 p := fun p hp =>
       (Nat.coprime_primes Nat.prime_two (ht p hp).1).mpr (by have := (ht p hp).2; omega)
     unfold primeProd
-    first
-      | exact Nat.Coprime.prod_right hp2
-      | exact Nat.coprime_prod_right_iff.mpr hp2
-      | exact (Nat.coprime_prod_right_iff (fun q : ℕ => q)).mpr hp2
+    exact Nat.Coprime.prod_right hp2
   constructor
   · rintro ⟨h2, hsub⟩
     have hd : primeProd t ∣ h := by
@@ -392,10 +397,7 @@ theorem even_and_subset_iff {t : Finset ℕ} (ht : ∀ p ∈ t, p.Prime ∧ 2 < 
 theorem two_mul_sum_Icc_id (K : ℕ) :
     2 * ∑ k ∈ Icc 1 K, (k : ℝ) = (K : ℝ) * ((K : ℝ) + 1) := by
   induction K with
-  | zero =>
-    first
-      | simp
-      | (rw [Finset.Icc_eq_empty (by omega)]; simp)
+  | zero => simp
   | succ n ih =>
     rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ n + 1), mul_add, ih]
     push_cast
@@ -421,10 +423,7 @@ theorem sum_Ico_dvd (H q : ℕ) (hq : 0 < q) :
     · intro k hk
       simp only [Finset.mem_Icc] at hk
       simp only [Finset.mem_filter, Finset.mem_Ico]
-      have hqK : q * K ≤ H - 1 := by
-        first
-          | exact Nat.mul_div_le (H - 1) q
-          | (rw [mul_comm]; exact Nat.div_mul_le_self (H - 1) q)
+      have hqK : q * K ≤ H - 1 := Nat.mul_div_le (H - 1) q
       have hqk : q * k ≤ q * K := Nat.mul_le_mul_left q hk.2
       have hpos : 0 < q * k := Nat.mul_pos hq (by omega)
       exact ⟨⟨by omega, by omega⟩, Nat.dvd_mul_right q k⟩
@@ -441,12 +440,8 @@ theorem sum_Ico_dvd (H q : ℕ) (hq : 0 < q) :
       rw [hmR]
   rw [hbij]
   have e1 : ∑ k ∈ Icc 1 K, ((H : ℝ) - q * k) = (K : ℝ) * H - q * ∑ k ∈ Icc 1 K, (k : ℝ) := by
-    first
-      | (rw [Finset.sum_sub_distrib, Finset.sum_const, Nat.card_Icc, nsmul_eq_mul,
-          Finset.mul_sum]; simp only [Nat.add_sub_cancel])
-      | (rw [Finset.sum_sub_distrib, Finset.sum_const, Nat.card_Icc, nsmul_eq_mul,
-          Finset.mul_sum]; simp)
-      | simp [Finset.sum_sub_distrib, Finset.mul_sum]
+    rw [Finset.sum_sub_distrib, Finset.sum_const, Nat.card_Icc, nsmul_eq_mul, Finset.mul_sum]
+    simp only [Nat.add_sub_cancel]
   have e2 := two_mul_sum_Icc_id K
   have e3 : ∑ k ∈ Icc 1 K, (k : ℝ) = (K : ℝ) * ((K : ℝ) + 1) / 2 := by linarith
   rw [e1, e3]
@@ -549,9 +544,8 @@ For `K = ⌊(H - 1)/(2d)⌋` one has `0 < φ ≤ 1`, so the last term lies in `[
 theorem fejer_closed_form (H d K : ℝ) (hd : d ≠ 0) :
     H * K - d * (K * (K + 1))
       = H ^ 2 / (4 * d) - H / 2 + d * ((H / (2 * d) - K) * (1 - (H / (2 * d) - K))) := by
-  first
-    | (field_simp; ring)
-    | field_simp
+  field_simp
+  ring
 
 /-! ## 4. What is left, as statements -/
 
@@ -587,7 +581,9 @@ end MPCClean
 #print axioms MPCClean.twinDual_multipliable
 #print axioms MPCClean.twinConst_mul_twinDual
 #print axioms MPCClean.twinConst_ne_zero
+#print axioms MPCClean.twinDual_pos
 #print axioms MPCClean.twinConst_eq_inv
+#print axioms MPCClean.twinConst_pos
 #print axioms MPCClean.even_and_subset_iff
 #print axioms MPCClean.two_mul_sum_Icc_id
 #print axioms MPCClean.sum_Ico_dvd
