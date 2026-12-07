@@ -15,7 +15,8 @@ backbone: `2 ∑_{1≤h<H} (H - h)(𝔖(h) - 1) = -H log H + O(H)`. This file do
 2. **The product identity.** `C₂ ∏_{p>2} (1 + 1/(p(p - 2))) = 1` (`twinConst_mul_twinDual`), since
    each factor `(1 - 1/(p - 1)²)(1 + 1/(p(p - 2)))` is exactly `1` (`twin_factor_mul`). The infinite
    sum `∑ g(d)/d` over odd squarefree `d`, with `g(d) = ∏_{p∣d} 1/(p - 2)`, equals the second
-   product, so this identity is what makes the main term of the average exactly `H²/2`.
+   product (an Euler-product identity, classical, not proved here), so this identity is what makes
+   the main term of the average exactly `H²/2`. It also gives `C₂ > 0` (`twinConst_pos`).
 3. **The exact Fejér step.** For every `H`,
    `∑_{1≤h<H} (H - h) 𝔖(h) = 2 C₂ ∑_{t ⊆ Q_H} (∏_{p∈t} g(p)) (H K_t - d_t K_t (K_t + 1))`
    (`sum_weighted_singSeries_eq`), where `Q_H` is the set of odd primes below `H`,
@@ -26,9 +27,13 @@ What is left, stated as a `Prop` and not proved here: the Mertens-type estimate
 `∑_{d≤y, d odd squarefree} g(d) = log y/(2 C₂) + O(1)` (`OddSqfreeMertensStatement`), and the
 derivation from it, the identities above and an `O(H)` bound for `∑_{d≤H/2} g(d) d` to
 `SingSeriesAvgStatement` (`MertensToAvgStatement`). The estimate does not need Mertens' theorems
-on primes: `d g(d)` is `1 ⋆ k` for a multiplicative `k` with `∑ |k(e)|/e < ∞`. All of this is
-classical (the average is due to Montgomery 1973 and Goldston); nothing here is new mathematics,
-and nothing here bears on the open hypothesis `AvgPairHyp η`.
+on primes: `d g(d)` is `1 ⋆ k` for a multiplicative `k` with `∑ |k(e)| e^{-σ} < ∞` for every
+`σ > 1/2`, and only `∑_{m≤z} 1/m = log z + O(1)` is needed. All of this is classical: the `O(H)`
+form is attributed to Montgomery (1971, unpublished) in Montgomery–Soundararajan, "Beyond pair
+correlation" (arXiv math/0003234), which proves it with error `O(H^{1/2+ε})` through
+`∑ g(d) d^{-s} = ζ(s+1)(1 - 2^{-s-1})U(s)`; Goldston (Glasgow Math. J. 32, 1990) is cited for it as
+eq. (47) of Montgomery–Soundararajan 2004. Nothing here is new mathematics, and nothing here bears
+on the open hypothesis `AvgPairHyp η`.
 -/
 
 open Finset Filter
@@ -258,7 +263,8 @@ theorem fNearOne_of_avgPair_weak (hGM : GoldstonMontgomeryStatement)
 
 /-! ## 2. The product identity `C₂ ∏_{p>2} (1 + 1/(p(p - 2))) = 1` -/
 
-/-- `∏_{p > 2} (1 + 1/(p(p - 2)))`, the sum of `g(d)/d` over odd squarefree `d`. -/
+/-- `∏_{p > 2} (1 + 1/(p(p - 2)))`. Classically (not proved here) this is the sum of `g(d)/d` over
+odd squarefree `d`, by the Euler product. -/
 noncomputable def twinDual : ℝ :=
   ∏' p : {p : ℕ // p.Prime ∧ 2 < p}, (1 + 1 / ((p.1 : ℝ) * ((p.1 : ℝ) - 2)))
 
@@ -539,8 +545,9 @@ theorem sum_weighted_singSeries_eq (H : ℕ) :
   intro t ht
   rw [← Finset.mul_sum, inner_fejer H t (hQ t ht)]
 
-/-- The closed form: `H K - d K(K + 1) = H²/(4d) - H/2 + d φ(1 - φ)` with `φ = H/(2d) - K`.
-For `K = ⌊(H - 1)/(2d)⌋` one has `0 < φ ≤ 1`, so the last term lies in `[0, d/4]`. -/
+/-- The closed form: `H K - d K(K + 1) = H²/(4d) - H/2 + d φ(1 - φ)` with `φ = H/(2d) - K`, an
+identity in arbitrary reals with `d ≠ 0`. Not formalized here: for integers `H ≥ 1`, `d ≥ 1` and
+`K = ⌊(H - 1)/(2d)⌋` one has `0 < φ ≤ 1`, so the last term lies in `[0, d/4]`. -/
 theorem fejer_closed_form (H d K : ℝ) (hd : d ≠ 0) :
     H * K - d * (K * (K + 1))
       = H ^ 2 / (4 * d) - H / 2 + d * ((H / (2 * d) - K) * (1 - (H / (2 * d) - K))) := by
@@ -557,16 +564,20 @@ noncomputable def ssgD (d : ℕ) : ℝ :=
 /-- STATEMENT of a Mertens-type estimate (classical; not proved here):
 `∑_{d≤y, d odd squarefree} g(d) = log y/(2 C₂) + O(1)`. Numerically the difference tends to
 `(γ + log 2)/(2 C₂) ≈ 0.9621`. It follows from `d g(d) = (1 ⋆ k)(d)` for a multiplicative `k`
-with `∑ |k(e)|/e < ∞` and `∑_e k(e)/e = 1/(2 C₂)`, plus `∑_{m≤z} 1/m = log z + γ + O(1/z)`;
-it does not need Mertens' theorems on primes. -/
+with `∑ |k(e)| e^{-σ} < ∞` for `σ > 1/2` and `∑_e k(e)/e = 1/(2 C₂)`, plus
+`∑_{m≤z} 1/m = log z + O(1)`; it does not need Mertens' theorems on primes. -/
 def OddSqfreeMertensStatement : Prop :=
   ∃ C : ℝ, ∀ y : ℕ, 1 ≤ y →
     |∑ d ∈ Icc 1 y, ssgD d - Real.log y / (2 * twinConst)| ≤ C
 
 /-- STATEMENT of the remaining derivation (run 14, unverified in Lean): from the Mertens-type
-estimate, `sum_weighted_singSeries_eq`, `fejer_closed_form`, `twinConst_mul_twinDual` (the tail
-`∑_{d>D} g(d)/d = 1/(2 C₂ D) + O(1/D)` by partial summation) and `∑_{d≤D} g(d) d = O(D)`, one gets
-`SingSeriesAvgStatement`. -/
+estimate one gets `SingSeriesAvgStatement`, using `sum_weighted_singSeries_eq`, the reindexing of
+`t ⊆ Q_H` with `d_t ≤ (H - 1)/2` as odd squarefree `d ≤ (H - 1)/2` (terms with larger `d_t`
+vanish), `fejer_closed_form`, the Euler-product identity `∑_d g(d)/d = ∏_{p>2}(1 + 1/(p(p - 2)))`
+with `twinConst_mul_twinDual`, the tail `∑_{d>D} g(d)/d = 1/(2 C₂ D) + O(1/D)` by partial summation,
+and `∑_{d≤D} g(d) d = O(D)`. Caveat: both sides are true, so as a `Prop` this follows from
+`SingSeriesAvgStatement` alone; it records the intended route, and only a proof through these
+steps means anything. -/
 def MertensToAvgStatement : Prop :=
   OddSqfreeMertensStatement → SingSeriesAvgStatement
 

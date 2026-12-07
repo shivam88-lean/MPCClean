@@ -98,6 +98,15 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`log_gap`), Hilbert's inequality in Montgomery–Vaughan's weighted form as a statement
   (`HilbertMVStatement`), and the proof that it gives `MontgomeryVaughanStatement` with `C = 6π`
   (`mv_bound_of_hilbert`, `montgomeryVaughan_of_hilbert`).
+- `MPCClean/SingSeriesAvg.lean`: run 14, toward `SingSeriesAvgStatement`. The weak form
+  `SingSeriesAvgWeakStatement` (error `o(H log H)`) suffices for the backbone
+  (`fNearOne_of_avgPair_weak`: `GoldstonMontgomeryStatement`, the weak form and `AvgPairHyp η` give
+  `F ≈ 1` on `[1, 1 + η']`); the product identity `C₂ ∏_{p>2}(1 + 1/(p(p - 2))) = 1`
+  (`twinConst_mul_twinDual`) and `C₂ > 0` (`twinConst_pos`); the exact Fejér step
+  `∑_{1≤h<H} (H - h) 𝔖(h) = 2 C₂ ∑_{t ⊆ Q_H} (∏_{p∈t} 1/(p - 2)) (H K_t - d_t K_t (K_t + 1))`
+  (`sum_weighted_singSeries_eq`) with its closed form (`fejer_closed_form`); and, as statements only,
+  the Mertens-type estimate `∑_{d≤y, d odd squarefree} ∏_{p∣d} 1/(p - 2) = log y/(2 C₂) + O(1)`
+  (`OddSqfreeMertensStatement`) and the route from it (`MertensToAvgStatement`).
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.

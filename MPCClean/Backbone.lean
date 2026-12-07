@@ -41,7 +41,8 @@ The inputs, as stated below, and where they come from:
 * `DiagonalStatement`: `∑_{m≤x} (Λ(m) - 1)² = x log x + o(x log x)`; follows from the prime number
   theorem (`∑ Λ² ~ x log x`, `ψ(x) ~ x`).
 * `SingSeriesAvgStatement`: `2 ∑_{1≤h<H} (H - h)(𝔖(h) - 1) = -H log H + O(H)`; known
-  (Montgomery 1973; Goldston 1990 with error `O(H^{1/2+ε})`, quoted as eq. (47) of
+  (Montgomery 1971, unpublished, as cited in Montgomery–Soundararajan, arXiv math/0003234, which
+  proves it with error `O(H^{1/2+ε})`; Goldston 1990, quoted as eq. (47) of
   Montgomery–Soundararajan 2004). It is true only if `twinConst` is the twin prime constant, that
   is, if the `tprod` defining it converges (see `TwinConst.lean`).
 * `SingSeriesMeanStatement`: `∑_{1≤h<H} |𝔖(h)| = O(H)`; known (the singular series has mean 1).
@@ -243,8 +244,10 @@ theorem primeVar_eq (x H : ℕ) (hH : 1 ≤ H) :
 def DiagonalStatement : Prop :=
   ∀ ε > 0, ∃ x₀ : ℕ, ∀ x ≥ x₀, |diagSum x - x * Real.log x| ≤ ε * x * Real.log x
 
-/-- STATEMENT of a known theorem (Montgomery 1973; Goldston 1990, quoted as eq. (47) of
-Montgomery–Soundararajan 2004, with error `O(H^{1/2+ε})`; not proved here):
+/-- STATEMENT of a known theorem (Montgomery 1971, unpublished, as cited in Montgomery–Soundararajan,
+arXiv math/0003234, which proves it with error `O(H^{1/2+ε})`; Goldston 1990, quoted as eq. (47) of
+Montgomery–Soundararajan 2004; not proved here; run 14 reduces it to `OddSqfreeMertensStatement`
+along an unverified route, see `SingSeriesAvg.lean`):
 `2 ∑_{1≤h<H} (H - h)(𝔖(h) - 1) = -H log H + O(H)`. True only if `twinConst` is the twin prime
 constant, i.e. if its `tprod` converges (`TwinConst.lean`). -/
 def SingSeriesAvgStatement : Prop :=
