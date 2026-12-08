@@ -23,7 +23,8 @@ The bound holds for whatever real number `twinConst` is, so it does not use `Twi
 
 With this, the conditional backbone needs two named inputs, `SingSeriesAvgStatement` and
 `GoldstonMontgomeryStatement`, plus RH (inside `FNearOne`) and the open hypothesis
-`AvgPairHyp η` (`fNearOne_of_avgPair_two`). Nothing here is new mathematics.
+`AvgPairHyp η` (`fNearOne_of_avgPair_two`). Runs 14–16 replace the first by its weak form and prove
+that (`fNearOne_of_avgPair_one` in `SingSeriesAvgWeak.lean`). Nothing here is new mathematics.
 -/
 
 open Finset

@@ -30,7 +30,9 @@ Mathlib's prime number theorem (`diagonalStatement_holds` in `Diagonal.lean`), a
 `fNearOne_of_avgPair_three` there needs only the other three. Run 13 proved
 `SingSeriesMeanStatement` (`singSeriesMeanStatement_holds` in `SingSeriesMean.lean`), and
 `fNearOne_of_avgPair_two` there needs only `SingSeriesAvgStatement` and
-`GoldstonMontgomeryStatement`. Nothing here is new mathematics, and nothing here says
+`GoldstonMontgomeryStatement`. Run 16 proved the weak form of the former
+(`singSeriesAvgWeak_holds`), and `fNearOne_of_avgPair_one` in `SingSeriesAvgWeak.lean` needs only
+`GoldstonMontgomeryStatement` (unverified in this exact form). Nothing here is new mathematics, and nothing here says
 anything about whether `AvgPairHyp η` holds. The deduction is classical: Goldston's notes
 (arXiv math/0412313, §9) call the passage from the Hardy–Littlewood prime-pair conjecture with
 error `x^{1/2+ε}` to the variance asymptotic for `h ≤ X^{1/2-ε}` a straightforward exercise

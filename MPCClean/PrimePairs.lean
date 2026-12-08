@@ -40,7 +40,13 @@ noncomputable def centeredErr (x h : ℕ) : ℝ :=
     - (singSeries h - 1) * ((x : ℝ) - h)
 
 /-- The estimate L6 asks for on `[1, 1+η]`, pointwise in `x`
-(L2 only needs it on average over `x`, so this is a sufficient form). -/
+(L2 only needs it on average over `x`, so this is a sufficient form).
+
+Note (run 16 review): expanding `Ẽ`, the weighted sum is the averaged Hardy–Littlewood error
+minus `∑_{h<H} (H - h)((ψ(x - h) - (x - h)) + (ψ(x) - x) - (ψ(h) - h))`, which is about
+`H² (ψ(x) - x)`. So this hypothesis alone also asks for some control of `ψ(x) - x`. Under RH, which
+the backbone assumes, that part is `O(H² √x log² x) = o(H x log x)` for `H ≤ x^θ`, `θ < 1/2`, so
+there it is equivalent to the averaged prime-pair estimate. -/
 def AvgPairHyp (η : ℝ) : Prop :=
   ∀ ε > 0, ∃ x₀ : ℕ, ∀ x ≥ x₀, ∀ H : ℕ, 1 ≤ H → (H : ℝ) ≤ (x : ℝ) ^ (η / (1 + η)) →
     |∑ h ∈ Ico 1 H, ((H : ℝ) - h) * centeredErr x h| ≤ ε * H * x * Real.log x

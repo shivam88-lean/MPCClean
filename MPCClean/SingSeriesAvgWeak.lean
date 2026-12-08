@@ -5,9 +5,12 @@ import MPCClean.OddSqfree
 
 `SingSeriesAvgWeakStatement` (`SingSeriesAvg.lean`) asks for
 `|2 ∑_{1≤h<H} (H - h)(𝔖(h) - 1) + H log H| ≤ ε H log H + C(ε) H` for every `ε > 0` and all
-`H ≥ 1`. This file proves it (`singSeriesAvgWeak_holds`), so the conditional backbone needs one
-named input besides the open hypothesis `AvgPairHyp η`: `GoldstonMontgomeryStatement`
-(`fNearOne_of_avgPair_one`).
+`H ≥ 1`. This file proves it (`singSeriesAvgWeak_holds`). So the conditional backbone
+(`fNearOne_of_avgPair_one`) has one unproved named input, `GoldstonMontgomeryStatement`
+(Goldston–Montgomery 1987 in substance; this discrete, truncated form is unverified, and it carries
+the whole zeros-to-primes argument: explicit formula, Tauberian step, short windows), plus RH
+(inside `FNearOne`) and the open hypothesis `AvgPairHyp η`. The strong `O(H)` form
+`SingSeriesAvgStatement` is still unproved here but is no longer needed.
 
 Write `g = ssgD` (`g(d) = ∏_{p∣d} 1/(p - 2)` on odd squarefree `d`, else `0`), `C₂ = twinConst`,
 `D = ⌊(H - 1)/2⌋`, and `W(H, d) = H K - d K(K + 1)` with `K = ⌊(H - 1)/(2d)⌋` (`fejW`). The steps:
@@ -29,9 +32,11 @@ Write `g = ssgD` (`g(d) = ∏_{p∣d} 1/(p - 2)` on odd squarefree `d`, else `0`
    for `G = ∑_{d≤D} g(d)` (run 15), and `H ≤ 4D` for `H ≥ 3`, the quantity equals
    `-C₂H²T - H(2C₂G - log D) + 4C₂R + H + H(log H - log D)` exactly, and each piece is bounded.
 
-All of this is classical: the `O(H)` form (stronger than what is proved here) is due to Montgomery
-(1971, unpublished; see Montgomery–Soundararajan, arXiv math/0003234) and Goldston (1990). Nothing
-here is new mathematics, and nothing here bears on the open hypothesis `AvgPairHyp η`.
+All of this is classical and weaker than what is known: Montgomery–Soundararajan, "Beyond pair
+correlation" (arXiv math/0003234), credit the `O(H)` form to Montgomery (1971, unpublished) and
+prove `-H log H + A H + O(H^{1/2+ε})`; Montgomery–Soundararajan, "Primes in short intervals"
+(arXiv math/0409258, eq. (47)), credit that sharper form to Goldston (Glasgow Math. J. 32, 1990).
+Nothing here is new mathematics, and nothing here bears on the open hypothesis `AvgPairHyp η`.
 -/
 
 open Finset Filter
@@ -70,9 +75,8 @@ theorem two_mul_sum_Ico_sub (H : ℕ) (hH : 1 ≤ H) :
       = ∑ h ∈ Ico 1 H, (if 1 ∣ h then (H : ℝ) - h else 0) :=
     Finset.sum_congr rfl (fun h _ => (if_pos (one_dvd h)).symm)
   rw [hcongr, sum_Ico_dvd H 1 one_pos, Nat.div_one, Nat.cast_sub hH]
-  first
-    | (push_cast; ring)
-    | ring
+  push_cast
+  ring
 
 /-! ## 1. Reindexing the Fejér step over odd squarefree `d` -/
 
@@ -216,9 +220,8 @@ theorem fejW_sub_bounds {H d : ℕ} (hH : 1 ≤ H) (hd : 1 ≤ d) :
   have key : fejW H d - ((H : ℝ) ^ 2 / (4 * d) - H / 2)
       = ((r : ℝ) + 1) * (2 * d - ((r : ℝ) + 1)) / (4 * d) := by
     rw [hW, hHR]
-    first
-      | (field_simp; ring)
-      | field_simp
+    field_simp
+    ring
   rw [key]
   have hnum0 : 0 ≤ ((r : ℝ) + 1) * (2 * d - ((r : ℝ) + 1)) :=
     mul_nonneg (by positivity) (by linarith)
@@ -249,9 +252,7 @@ theorem sum_Ioc_zeta (M : ℕ) :
     intro m hm
     rw [Finset.mem_Ioc] at hm
     have hm0 : m ≠ 0 := by omega
-    first
-      | (simp [ArithmeticFunction.zeta_apply, hm0]; done)
-      | rw [ArithmeticFunction.natCoe_apply, ArithmeticFunction.zeta_apply_ne hm0, Nat.cast_one]
+    simp [ArithmeticFunction.zeta_apply, hm0]
   rw [Finset.sum_congr rfl h, Finset.sum_const, Nat.card_Ioc, nsmul_eq_mul, mul_one, Nat.sub_zero]
 
 /-- **The `O(D)` bound**: `∑_{0<d≤N} d g(d) ≤ (∑_e |k(e)|/e) N`. -/
@@ -306,14 +307,12 @@ theorem tail_abel_step {A F S a x B : ℝ} (hx : 1 ≤ x) (hS : 0 ≤ S) (hFle :
   have hx1 : x + 1 ≠ 0 := (by linarith : (0 : ℝ) < x + 1).ne'
   have e : A + a / (x + 1) - (F + (x + 1) * a) / (x + 1) ^ 2 + 2 * S / (x + 1)
       = A - F / (x + 1) ^ 2 + 2 * S / (x + 1) := by
-    first
-      | (field_simp; ring)
-      | field_simp
+    field_simp
+    ring
   have k : (2 * S / x - F / x ^ 2) - (2 * S / (x + 1) - F / (x + 1) ^ 2)
       = (2 * S * x * (x + 1) - F * (2 * x + 1)) / (x ^ 2 * (x + 1) ^ 2) := by
-    first
-      | (field_simp; ring)
-      | field_simp
+    field_simp
+    ring
   have knum : 0 ≤ 2 * S * x * (x + 1) - F * (2 * x + 1) := by
     nlinarith [mul_nonneg (sub_nonneg.mpr hFle) (by linarith : (0 : ℝ) ≤ 2 * x + 1),
       mul_nonneg hS (by linarith : (0 : ℝ) ≤ x)]
@@ -327,9 +326,7 @@ theorem div_sq_le_two_div {F S x : ℝ} (hx : 1 ≤ x) (hS : 0 ≤ S) (hF : F �
     F / x ^ 2 ≤ 2 * S / x := by
   have hx0 : x ≠ 0 := (by linarith : (0 : ℝ) < x).ne'
   have e : 2 * S / x - F / x ^ 2 = (2 * S * x - F) / x ^ 2 := by
-    first
-      | (field_simp; ring)
-      | field_simp
+    field_simp
   have h0 : 0 ≤ (2 * S * x - F) / x ^ 2 :=
     div_nonneg (by nlinarith [mul_nonneg hS (by linarith : (0 : ℝ) ≤ x)]) (sq_nonneg x)
   linarith
@@ -365,16 +362,14 @@ theorem tail_partial_aux {D : ℕ} (hD : 1 ≤ D) (m : ℕ) :
       congr 1
       unfold ssgDiv
       rw [show D + 1 + m = D + m + 1 by omega]
-      first
-        | (push_cast; ring)
-        | push_cast
+      push_cast
+      ring
     have eF : ∑ d ∈ range (D + (m + 1) + 1), (d : ℝ) * ssgD d
         = ∑ d ∈ range (D + m + 1), (d : ℝ) * ssgD d
           + (((D : ℝ) + m) + 1) * ssgD (D + m + 1) := by
       rw [show D + (m + 1) + 1 = D + m + 1 + 1 by omega, Finset.sum_range_succ]
-      first
-        | (push_cast; ring)
-        | push_cast
+      push_cast
+      ring
     have ex : ((D : ℝ) + ((m + 1 : ℕ) : ℝ)) = ((D : ℝ) + m) + 1 := by
       push_cast
       ring
@@ -428,7 +423,7 @@ theorem weak_avg_combine {c H D P G R T S ε C₁ LH LD : ℝ}
     (hε : 0 < ε) (hP : c * P = 1 - c * T) (hT0 : 0 ≤ T) (hT1 : T ≤ 2 * S / D)
     (hR0 : 0 ≤ R) (hR1 : R ≤ S * D / 4)
     (hG : |G - LD / (2 * c)| ≤ ε / (2 * c) * LD + C₁)
-    (hLD : 0 ≤ LD) (hLDH : LD ≤ LH) (hLH : LH ≤ LD + 3) :
+    (hLDH : LD ≤ LH) (hLH : LH ≤ LD + 3) :
     |2 * (2 * c * (H ^ 2 / 4 * P - H / 2 * G + R)) - H * (H - 1) + H * LH|
       ≤ ε * H * LH + (9 * c * S + 2 * c * |C₁| + 4) * H := by
   have hc0 : c ≠ 0 := hc.ne'
@@ -438,13 +433,9 @@ theorem weak_avg_combine {c H D P G R T S ε C₁ LH LD : ℝ}
   rw [hQ]
   have h2c : (0 : ℝ) < 2 * c := by linarith
   have hGm : 2 * c * (G - LD / (2 * c)) = 2 * c * G - LD := by
-    first
-      | (field_simp; ring)
-      | field_simp
+    field_simp
   have hεm : 2 * c * (ε / (2 * c) * LD + C₁) = ε * LD + 2 * c * C₁ := by
-    first
-      | (field_simp; ring)
-      | field_simp
+    field_simp
   have hG2 : |2 * c * G - LD| ≤ ε * LD + 2 * c * C₁ := by
     rw [← hGm, ← hεm, abs_mul, abs_of_pos h2c]
     exact mul_le_mul_of_nonneg_left hG h2c.le
@@ -466,9 +457,7 @@ theorem weak_avg_combine {c H D P G R T S ε C₁ LH LD : ℝ}
     linarith
   have hcHT : c * H ^ 2 * T ≤ 8 * c * S * H := by
     have := mul_le_mul_of_nonneg_left hHT (mul_pos hc hH).le
-    first
-      | linarith [this]
-      | nlinarith [this]
+    linarith [this]
   have hcHT0 : 0 ≤ c * H ^ 2 * T := mul_nonneg (mul_nonneg hc.le (sq_nonneg H)) hT0
   -- the fractional-part remainder
   have h4R : 4 * c * R ≤ c * S * H := by
@@ -483,12 +472,8 @@ theorem weak_avg_combine {c H D P G R T S ε C₁ LH LD : ℝ}
   have hL1 : H * (LH - LD) ≤ H * 3 := mul_le_mul_of_nonneg_left (by linarith) hH.le
   rw [abs_le]
   constructor
-  · first
-      | linarith [hHup, hHlo, hcHT, hcHT0, h4R, h4R0, hcSH, hL0, hL1]
-      | nlinarith [hHup, hHlo, hcHT, hcHT0, h4R, h4R0, hcSH, hL0, hL1]
-  · first
-      | linarith [hHup, hHlo, hcHT, hcHT0, h4R, h4R0, hcSH, hL0, hL1]
-      | nlinarith [hHup, hHlo, hcHT, hcHT0, h4R, h4R0, hcSH, hL0, hL1]
+  · linarith [hHup, hHlo, hcHT, hcHT0, h4R, h4R0, hcSH, hL0, hL1]
+  · linarith [hHup, hHlo, hcHT, hcHT0, h4R, h4R0, hcSH, hL0, hL1]
 
 /-- **`SingSeriesAvgWeakStatement` holds**: for every `ε > 0` there is `C` with
 `|2 ∑_{1≤h<H} (H - h)(𝔖(h) - 1) + H log H| ≤ ε H log H + C H` for all `H ≥ 1`. -/
@@ -524,10 +509,7 @@ theorem singSeriesAvgWeak_holds : SingSeriesAvgWeakStatement := by
     have hH2 : (H : ℝ) ≤ 2 := by exact_mod_cast (show H ≤ 2 by omega)
     have hH1 : (1 : ℝ) ≤ H := by exact_mod_cast hH
     have hlog1 : Real.log H ≤ 1 := by
-      have : Real.log H ≤ (H : ℝ) - 1 := by
-        first
-          | exact Real.log_le_sub_one_of_pos hHpos
-          | exact Real.log_le_sub_one_of_nonneg hHpos.le
+      have : Real.log H ≤ (H : ℝ) - 1 := Real.log_le_sub_one_of_pos hHpos
       linarith
     have hCnn : 0 ≤ (9 * twinConst * S + 2 * twinConst * |C₁|) * H := by
       have h1 : 0 ≤ 9 * twinConst * S := mul_nonneg (by linarith) hS0
@@ -542,12 +524,8 @@ theorem singSeriesAvgWeak_holds : SingSeriesAvgWeakStatement := by
     have e5 : 0 ≤ ε * H * Real.log H := mul_nonneg (mul_nonneg hε.le hHpos.le) hlogH
     rw [abs_le]
     constructor
-    · first
-        | linarith
-        | nlinarith
-    · first
-        | linarith
-        | nlinarith
+    · linarith
+    · linarith
   · -- `H ≥ 3`, so `D = ⌊(H - 1)/2⌋ ≥ 1` and `H ≤ 4D`
     obtain ⟨D, hDdef⟩ : ∃ D, D = (H - 1) / 2 := ⟨_, rfl⟩
     rw [← hDdef]
@@ -578,19 +556,15 @@ theorem singSeriesAvgWeak_holds : SingSeriesAvgWeakStatement := by
             have h1 := sum_mul_ssgD_le D
             rw [← hSdef, ← icc_one_eq_ioc_zero] at h1
             linarith
-    have hlogD0 : 0 ≤ Real.log D := Real.log_natCast_nonneg D
     have hlogDH : Real.log D ≤ Real.log H := Real.log_le_log hDpos hDHr
     have hlogHD : Real.log H ≤ Real.log D + 3 := by
       have h4 : Real.log (4 * (D : ℝ)) = Real.log 4 + Real.log D :=
         Real.log_mul (by norm_num) hDpos.ne'
-      have hl4 : Real.log (4 : ℝ) ≤ 4 - 1 := by
-        first
-          | exact Real.log_le_sub_one_of_pos (by norm_num)
-          | exact Real.log_le_sub_one_of_nonneg (by norm_num)
+      have hl4 : Real.log (4 : ℝ) ≤ 4 - 1 := Real.log_le_sub_one_of_pos (by norm_num)
       have hle : Real.log H ≤ Real.log (4 * (D : ℝ)) := Real.log_le_log hHpos hHDr
       linarith
     exact weak_avg_combine hC2 hHpos hDpos hHDr hDHr hS0 hε (twinConst_mul_partial D) hT0 hT1
-      hR0 hR1 (hC₁ D hD1) hlogD0 hlogDH hlogHD
+      hR0 hR1 (hC₁ D hD1) hlogDH hlogHD
 
 /-- **The backbone with one named input.** For `0 < η < 1`, RH (inside `FNearOne`), the open
 hypothesis `AvgPairHyp η` and `GoldstonMontgomeryStatement` give `F(α) = 1 + o(1)` uniformly on

@@ -4,8 +4,8 @@ import MPCClean.TwinConst
 /-!
 # Toward the singular-series average (run 14, angle 13 step 4)
 
-`SingSeriesAvgStatement` (`Backbone.lean`) is the last arithmetic input of the conditional
-backbone: `2 ∑_{1≤h<H} (H - h)(𝔖(h) - 1) = -H log H + O(H)`. This file does three things.
+`SingSeriesAvgStatement` (`Backbone.lean`) was the last arithmetic input of the conditional
+backbone (run 16 removes it: the weak form below is proved in `SingSeriesAvgWeak.lean`): `2 ∑_{1≤h<H} (H - h)(𝔖(h) - 1) = -H log H + O(H)`. This file does three things.
 
 1. **A weaker input suffices.** `SingSeriesAvgWeakStatement` asks only for an error
    `ε H log H + C(ε) H` for every `ε > 0`, i.e. `o(H log H)`. It follows from
@@ -26,8 +26,9 @@ backbone: `2 ∑_{1≤h<H} (H - h)(𝔖(h) - 1) = -H log H + O(H)`. This file do
 
 Run 15 (`OddSqfree.lean`) proves the Euler-product identity, the convolution identity
 `d g(d) = (1 ⋆ k)(d)` with the values of `k`, `∑ k(e)/e = 1/(2 C₂)`, and the weak form of the
-Mertens-type estimate (error `o(log y)`, `oddSqfreeMertensWeak_holds`); on paper the weak form
-suffices for `SingSeriesAvgWeakStatement`, but that assembly is not yet in Lean.
+Mertens-type estimate (error `o(log y)`, `oddSqfreeMertensWeak_holds`). Run 16
+(`SingSeriesAvgWeak.lean`) completes the assembly: `SingSeriesAvgWeakStatement` is proved
+(`singSeriesAvgWeak_holds`), so the backbone no longer needs `SingSeriesAvgStatement`.
 
 What is left here, stated as a `Prop` and not proved: the Mertens-type estimate
 `∑_{d≤y, d odd squarefree} g(d) = log y/(2 C₂) + O(1)` (`OddSqfreeMertensStatement`), and the

@@ -122,7 +122,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   the fractional-part range `0 ≤ W(H, d) - (H²/(4d) - H/2) ≤ d/4` (`fejW_sub_bounds`), the `O(D)`
   bound `∑_{d≤N} d g(d) ≤ S N` (`sum_mul_ssgD_le`), the tail `∑_{d>D} g(d)/d ≤ 2S/D` by an Abel-summation
   induction (`tail_ssgDiv_le`), and the assembly (`weak_avg_combine`). `fNearOne_of_avgPair_one` is the
-  backbone with one named input left (`GoldstonMontgomeryStatement`), plus RH and the open
+  backbone with one unproved named input left, `GoldstonMontgomeryStatement` (Goldston–Montgomery
+  1987 in substance; this discrete form is unverified), plus RH inside `FNearOne` and the open
   hypothesis `AvgPairHyp η`.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the

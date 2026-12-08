@@ -35,10 +35,10 @@ O(h^{1/2+ε})`, write `∑_d g(d) d^{-s} = ζ(s+1)(1 - 2^{-s-1})U(s)` with `U` a
 converging for `Re s > -1/2`; the elementary real-variable proofs here use no Mertens theorem on
 primes. The `O(1)` form `OddSqfreeMertensStatement` implies the weak form
 (`oddSqfreeMertensWeak_of_strong`); only the weak form is proved here. Nothing here is new
-mathematics, and nothing here bears on the open hypothesis `AvgPairHyp η`. What remains for
-`SingSeriesAvgWeakStatement` is the assembly: partial summation for the tail `∑_{d>D} g(d)/d`,
-an `O(D)` bound for `∑_{d≤D} g(d) d`, the reindexing of `sum_weighted_singSeries_eq` over odd
-squarefree `d`, and the fractional-part range in `fejer_closed_form`.
+mathematics, and nothing here bears on the open hypothesis `AvgPairHyp η`. The assembly into
+`SingSeriesAvgWeakStatement` (the tail `∑_{d>D} g(d)/d`, the `O(D)` bound for `∑_{d≤D} g(d) d`, the
+reindexing over odd squarefree `d` and the fractional-part range) is done in run 16,
+`SingSeriesAvgWeak.lean` (`singSeriesAvgWeak_holds`).
 -/
 
 open Finset Filter
