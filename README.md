@@ -107,6 +107,15 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`sum_weighted_singSeries_eq`) with its closed form (`fejer_closed_form`); and, as statements only,
   the Mertens-type estimate `∑_{d≤y, d odd squarefree} ∏_{p∣d} 1/(p - 2) = log y/(2 C₂) + O(1)`
   (`OddSqfreeMertensStatement`) and the route from it (`MertensToAvgStatement`).
+- `MPCClean/OddSqfree.lean`: run 15, toward `SingSeriesAvgWeakStatement`. With `g(d) = ∏_{p∣d} 1/(p - 2)`
+  on odd squarefree `d`: `g` is multiplicative (`ssgD_mul`); a general Euler product for functions
+  supported on cube-free numbers (`summable_norm_of_local`, `tsum_eq_tprod_local`, from Mathlib's
+  `EulerProduct`); the Euler-product identity `∑ g(d)/d = ∏_{p>2}(1 + 1/(p(p - 2)))`
+  (`tsum_ssgDiv`), so `C₂ ∑ g(d)/d = 1`; the convolution identity `∑_{e∣n} k(e) = n g(n)` with
+  `k = μ ⋆ (n g(n))` (`sum_divisors_kfun`) and the values of `k` at prime powers; the finite identity
+  `∑_{d≤N} g(d) = ∑_{e≤N} (k(e)/e) ∑_{m≤N/e} 1/m` (`sum_ssgD_Ioc`); `∑ k(e)/e = 1/(2 C₂)`
+  (`tsum_kDiv_eq_inv`); and the weak Mertens-type estimate
+  `∑_{d≤N} g(d) = log N/(2 C₂) + o(log N)` (`oddSqfreeMertensWeak_holds`).
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.
