@@ -10,13 +10,16 @@ they compose to it.
 
 The chain, for `0 < η' < η < 1`:
 
-1. `DiscreteToContStatement` (elementary; unproved here as a whole): the discrete, integer-`H`,
+1. `DiscreteToContStatement` (elementary given the prime number theorem, which Mathlib has;
+   unproved here as a whole): the discrete, integer-`H`,
    truncated variance asymptotic `VarianceAsymp η` gives the continuous fixed-`h` asymptotic
    `ContVarAsymp θ` for every `θ < η/(1+η)`:
    `J(X, h) = ∫₀^X (ψ(y + h) - ψ(y) - h)² dy = hX log(X/h) + o(hX log X)`,
    uniformly for real `h` with `(log X)⁻⁴ ≤ h ≤ X^θ`.
-2. `SaffariVaughanStatement` (known in substance: the Saffari–Vaughan passage between fixed `h` and
-   relative `δx`, as used by Goldston–Montgomery 1987; this exact form is unverified): `ContVarAsymp θ`
+2. `SaffariVaughanStatement` (a standard technique, unverified in this form: Goldston's notes cite
+   Saffari–Vaughan 1977 for the opposite passage, from relative `δx` to fixed `h`, eq. (9.1) to
+   (9.3); the fixed-`h` to `δx` direction used here is not stated in the sources checked):
+   `ContVarAsymp θ`
    with `1 - 1/A₂ < θ < 1/2` gives `RelVarAsymp A₂`, Goldston's eq. (9.1)
    `I(X, δ) = ∫₁^X (ψ((1 + δ)y) - ψ(y) - δy)² dy ~ ½ δ X² log(1/δ)`, uniformly for
    `X⁻¹ (log X)⁻³ ≤ δ ≤ X^{-1/A₂} (log X)³`.
@@ -88,7 +91,7 @@ theorem integral_eq_of_eqOn_Ioo {f : ℝ → ℝ} {a b c : ℝ} (hab : a ≤ b)
     (hf : ∀ y ∈ Set.Ioo a b, f y = c) : ∫ y in a..b, f y = (b - a) * c := by
   have hb : ∀ᵐ y ∂(MeasureTheory.volume : MeasureTheory.Measure ℝ), y ≠ b := by
     rw [MeasureTheory.ae_iff]
-    simp only [ne_eq, not_not, Set.setOf_eq_eq_singleton]
+    simp only [ne_eq, not_not, Set.ofPred_eq_eq_singleton]
     exact MeasureTheory.measure_singleton b
   have h1 : ∫ y in a..b, f y = ∫ _ in a..b, c := by
     apply intervalIntegral.integral_congr_ae
@@ -160,7 +163,6 @@ theorem contVar_aux (h : ℝ) (hh : 0 ≤ h) : ∀ X : ℕ,
   | 0 => by
     refine ⟨?_, ?_⟩
     · rw [Nat.cast_zero]
-      exact IntervalIntegrable.refl
     · simp
   | X + 1 => by
     obtain ⟨hi, he⟩ := contVar_aux h hh X
@@ -244,7 +246,8 @@ def RelVarAsymp (A₂ : ℝ) : Prop :=
     δ ≤ X ^ (-(1 / A₂)) * Real.log X ^ 3 →
     |relVar X δ - 1 / 2 * δ * X ^ 2 * Real.log (1 / δ)| ≤ ε * δ * X ^ 2 * Real.log (1 / δ)
 
-/-- STATEMENT, elementary (derived on paper in run 17; not proved here as a whole): the discrete
+/-- STATEMENT, elementary given the prime number theorem (derived on paper in run 17 and checked
+by review; not proved here as a whole): the discrete
 truncated integer-`H` asymptotic gives the continuous real-`h` one, for every `θ < η/(1+η)`.
 Ingredients: `contVar_natCast_natCast` plus an edge-window bound `O(H³ log² X)` (integer `h`),
 `contVar_interp` with `|ψ(X+H) - ψ(H) - X| = O(X)` and convexity of `t log t` (real `h ≥ 1`),
@@ -253,9 +256,12 @@ def DiscreteToContStatement : Prop :=
   ∀ η : ℝ, 0 < η → η < 1 → VarianceAsymp η →
     ∀ θ : ℝ, 0 < θ → θ < η / (1 + η) → ContVarAsymp θ
 
-/-- STATEMENT, known in substance (the Saffari–Vaughan passage from fixed `h` to relative `δy`,
-as used by Goldston–Montgomery 1987; Goldston's notes, §9); this exact form is unverified; not
-proved here. -/
+/-- STATEMENT of a standard step, unverified in this form; not proved here. It is the
+Saffari–Vaughan technique run from fixed `h` to relative `δy`: cut `[X/K, X]` into short blocks,
+compare `ψ(y + δy) - ψ(y) - δy` with a fixed window `δU` on each block, bound the difference by
+averages of `J`, and bound `y ≤ X/K` trivially. Goldston's notes (§9) cite Saffari–Vaughan 1977
+only for the opposite direction (eq. 9.1 to eq. 9.3). The bound `θ < 1/2` is not needed by the
+argument; it only matches the range where `DiscreteToContStatement` is used. -/
 def SaffariVaughanStatement : Prop :=
   ∀ θ : ℝ, 0 < θ → θ < 1 / 2 → ∀ A₂ : ℝ, 1 ≤ A₂ → 1 - 1 / A₂ < θ →
     ContVarAsymp θ → RelVarAsymp A₂
@@ -282,7 +288,7 @@ theorem goldstonMontgomery_of_split (h1 : DiscreteToContStatement)
   have hu1 : 1 / (1 + η') < 1 := (div_lt_one hp).mpr (by linarith)
   have hv2 : 1 / 2 < 1 / (1 + η) := one_div_lt_one_div_of_lt hq (by linarith)
   have e : η / (1 + η) = 1 - 1 / (1 + η) := by
-    rw [eq_sub_iff_add_eq, div_add_div_same, add_comm η 1, div_self hq.ne']
+    rw [eq_sub_iff_add_eq, ← add_div, add_comm η 1, div_self hq.ne']
   have hθ0 : 0 < 1 - (1 / (1 + η') + 1 / (1 + η)) / 2 := by linarith
   have hθ1 : 1 - (1 / (1 + η') + 1 / (1 + η)) / 2 < η / (1 + η) := by rw [e]; linarith
   have hθ2 : 1 - (1 / (1 + η') + 1 / (1 + η)) / 2 < 1 / 2 := by linarith
