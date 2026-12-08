@@ -15,7 +15,8 @@ backbone: `2 ∑_{1≤h<H} (H - h)(𝔖(h) - 1) = -H log H + O(H)`. This file do
 2. **The product identity.** `C₂ ∏_{p>2} (1 + 1/(p(p - 2))) = 1` (`twinConst_mul_twinDual`), since
    each factor `(1 - 1/(p - 1)²)(1 + 1/(p(p - 2)))` is exactly `1` (`twin_factor_mul`). The infinite
    sum `∑ g(d)/d` over odd squarefree `d`, with `g(d) = ∏_{p∣d} 1/(p - 2)`, equals the second
-   product (an Euler-product identity, classical, not proved here), so this identity is what makes
+   product (the Euler-product identity, proved in run 15 as `tsum_ssgDiv` in `OddSqfree.lean`), so
+   this identity is what makes
    the main term of the average exactly `H²/2`. It also gives `C₂ > 0` (`twinConst_pos`).
 3. **The exact Fejér step.** For every `H`,
    `∑_{1≤h<H} (H - h) 𝔖(h) = 2 C₂ ∑_{t ⊆ Q_H} (∏_{p∈t} g(p)) (H K_t - d_t K_t (K_t + 1))`
@@ -23,7 +24,12 @@ backbone: `2 ∑_{1≤h<H} (H - h)(𝔖(h) - 1) = -H log H + O(H)`. This file do
    `d_t = ∏_{p∈t} p` and `K_t = ⌊(H - 1)/(2 d_t)⌋`. Here `H K - d K(K + 1)`
    `= H²/(4d) - H/2 + d φ(1 - φ)` with `φ = H/(2d) - K` (`fejer_closed_form`).
 
-What is left, stated as a `Prop` and not proved here: the Mertens-type estimate
+Run 15 (`OddSqfree.lean`) proves the Euler-product identity, the convolution identity
+`d g(d) = (1 ⋆ k)(d)` with the values of `k`, `∑ k(e)/e = 1/(2 C₂)`, and the weak form of the
+Mertens-type estimate (error `o(log y)`, `oddSqfreeMertensWeak_holds`); on paper the weak form
+suffices for `SingSeriesAvgWeakStatement`, but that assembly is not yet in Lean.
+
+What is left here, stated as a `Prop` and not proved: the Mertens-type estimate
 `∑_{d≤y, d odd squarefree} g(d) = log y/(2 C₂) + O(1)` (`OddSqfreeMertensStatement`), and the
 derivation from it, the identities above and an `O(H)` bound for `∑_{d≤H/2} g(d) d` to
 `SingSeriesAvgStatement` (`MertensToAvgStatement`). The estimate does not need Mertens' theorems
@@ -263,8 +269,8 @@ theorem fNearOne_of_avgPair_weak (hGM : GoldstonMontgomeryStatement)
 
 /-! ## 2. The product identity `C₂ ∏_{p>2} (1 + 1/(p(p - 2))) = 1` -/
 
-/-- `∏_{p > 2} (1 + 1/(p(p - 2)))`. Classically (not proved here) this is the sum of `g(d)/d` over
-odd squarefree `d`, by the Euler product. -/
+/-- `∏_{p > 2} (1 + 1/(p(p - 2)))`. By the Euler product this is the sum of `g(d)/d` over odd
+squarefree `d` (`tsum_ssgDiv`, `OddSqfree.lean`). -/
 noncomputable def twinDual : ℝ :=
   ∏' p : {p : ℕ // p.Prime ∧ 2 < p}, (1 + 1 / ((p.1 : ℝ) * ((p.1 : ℝ) - 2)))
 
@@ -565,7 +571,9 @@ noncomputable def ssgD (d : ℕ) : ℝ :=
 `∑_{d≤y, d odd squarefree} g(d) = log y/(2 C₂) + O(1)`. Numerically the difference tends to
 `(γ + log 2)/(2 C₂) ≈ 0.9621`. It follows from `d g(d) = (1 ⋆ k)(d)` for a multiplicative `k`
 with `∑ |k(e)| e^{-σ} < ∞` for `σ > 1/2` and `∑_e k(e)/e = 1/(2 C₂)`, plus
-`∑_{m≤z} 1/m = log z + O(1)`; it does not need Mertens' theorems on primes. -/
+`∑_{m≤z} 1/m = log z + O(1)`; it does not need Mertens' theorems on primes. The weaker form with
+error `o(log y)` is proved in `OddSqfree.lean` (`oddSqfreeMertensWeak_holds`); this `O(1)` form is
+not. -/
 def OddSqfreeMertensStatement : Prop :=
   ∃ C : ℝ, ∀ y : ℕ, 1 ≤ y →
     |∑ d ∈ Icc 1 y, ssgD d - Real.log y / (2 * twinConst)| ≤ C
@@ -574,7 +582,7 @@ def OddSqfreeMertensStatement : Prop :=
 estimate one gets `SingSeriesAvgStatement`, using `sum_weighted_singSeries_eq`, the reindexing of
 `t ⊆ Q_H` with `d_t ≤ (H - 1)/2` as odd squarefree `d ≤ (H - 1)/2` (terms with larger `d_t`
 vanish), `fejer_closed_form`, the Euler-product identity `∑_d g(d)/d = ∏_{p>2}(1 + 1/(p(p - 2)))`
-with `twinConst_mul_twinDual`, the tail `∑_{d>D} g(d)/d = 1/(2 C₂ D) + O(1/D)` by partial summation,
+(proved in run 15, `tsum_ssgDiv`) with `twinConst_mul_twinDual`, the tail `∑_{d>D} g(d)/d = 1/(2 C₂ D) + O(1/D)` by partial summation,
 and `∑_{d≤D} g(d) d = O(D)`. Caveat: both sides are true, so as a `Prop` this follows from
 `SingSeriesAvgStatement` alone; it records the intended route, and only a proof through these
 steps means anything. -/

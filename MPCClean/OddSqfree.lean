@@ -9,16 +9,19 @@ Write `g(d) = ∏_{p∣d} 1/(p - 2)` for odd squarefree `d` and `g(d) = 0` other
 
 1. `g` is multiplicative on coprime arguments, with `g(1) = 1`, `g(2) = 0`, `g(p) = 1/(p - 2)` for
    odd primes and `g(p^j) = 0` for `j ≥ 2` (`ssgD_mul` and the value lemmas).
-2. A general Euler product for real functions `f` that are multiplicative on coprime arguments and
-   vanish on `p^j` for `j ≥ 3`: if `|f(p)| + |f(p²)| ≤ c/p²` then `∑ |f| < ∞`
-   (`summable_norm_of_local`), and `∑ f = ∏_p (1 + f(p) + f(p²))` (`tsum_eq_tprod_local`), from
-   Mathlib's `EulerProduct`.
+2. A general Euler product for real functions `f` with `f(0) = 0`, `f(1) = 1`, multiplicative on
+   coprime arguments and vanishing on `p^j` for `j ≥ 3`: if `|f(p)| + |f(p²)| ≤ c/p²` with `c ≥ 0`
+   then `∑ |f| < ∞` (`summable_norm_of_local`), and `∑ f = ∏_p (1 + f(p) + f(p²))`
+   (`tsum_eq_tprod_local`), from Mathlib's `EulerProduct`.
 3. **The Euler-product identity** `∑_d g(d)/d = ∏_{p>2} (1 + 1/(p(p - 2)))` (`tsum_ssgDiv`), hence
    `C₂ ∑_d g(d)/d = 1` (`twinConst_mul_tsum_ssgDiv`).
-4. **The convolution identity.** With `F(n) = n g(n)` and `k = μ ⋆ F` (Dirichlet convolution with
-   the Möbius function), `∑_{e∣n} k(e) = n g(n)` for every `n` (`sum_divisors_kfun`); `k` is
-   multiplicative, `k(2) = -1`, `k(2^j) = 0` for `j ≥ 2`, and for odd `p`, `k(p) = 2/(p - 2)`,
-   `k(p²) = -p/(p - 2)`, `k(p^j) = 0` for `j ≥ 3`.
+4. **The convolution identity.** With `F(n) = n g(n)`, `k` is *defined* as `μ ⋆ F` (Dirichlet
+   convolution with the Möbius function), so `∑_{e∣n} k(e) = n g(n)` (`sum_divisors_kfun`) is
+   Möbius inversion and holds by construction. The content is in the values: `k` is
+   multiplicative, `k(p) = p g(p) - 1` and `k(p²) = -p g(p)` for every prime (`kfun_prime`,
+   `kfun_prime_sq`), so `k(2) = -1`, `k(4) = 0`, and for odd `p`, `k(p) = 2/(p - 2)`,
+   `k(p²) = -p/(p - 2)` (stated for `k(e)/e` in `kDiv_prime_eq`, `kDiv_prime_sq_eq`); and
+   `k(p^j) = 0` for `j ≥ 3` (`kfun_prime_pow_high`).
 5. **The finite identity** `∑_{d≤N} g(d) = ∑_{e≤N} (k(e)/e) ∑_{m≤N/e} 1/m` (`sum_ssgD_Ioc`).
 6. `∑_e |k(e)|/e < ∞` and `∑_e k(e)/e = (1/2) ∏_{p>2}(1 + 1/(p(p - 2))) = 1/(2 C₂)`
    (`summable_kDiv`, `tsum_kDiv`, `tsum_kDiv_eq_inv`).
@@ -26,10 +29,13 @@ Write `g(d) = ∏_{p∣d} 1/(p - 2)` for odd squarefree `d` and `g(d) = 0` other
    (`oddSqfreeMertensWeak_holds`), from 5, 6 and `log(M + 1) ≤ ∑_{m≤M} 1/m ≤ 1 + log M`
    (Mathlib's `log_add_one_le_harmonic`, `harmonic_le_one_add_log`).
 
-All of this is classical (the Dirichlet-series form is in Montgomery–Soundararajan, "Beyond pair
-correlation", arXiv math/0003234, through `∑ g(d) d^{-s} = ζ(s+1)(1 - 2^{-s-1})U(s)`); the proofs
-here are elementary and use no Mertens theorem on primes. Nothing here is new mathematics, and
-nothing here bears on the open hypothesis `AvgPairHyp η`. What remains for
+All of this is classical. Montgomery–Soundararajan, "Beyond pair correlation" (arXiv
+math/0003234), in the proof of their theorem `∑_{k≤h} (h - k)𝔖(k) = h²/2 - (h/2) log h + Ah +
+O(h^{1/2+ε})`, write `∑_d g(d) d^{-s} = ζ(s+1)(1 - 2^{-s-1})U(s)` with `U` an Euler product
+converging for `Re s > -1/2`; the elementary real-variable proofs here use no Mertens theorem on
+primes. The `O(1)` form `OddSqfreeMertensStatement` implies the weak form
+(`oddSqfreeMertensWeak_of_strong`); only the weak form is proved here. Nothing here is new
+mathematics, and nothing here bears on the open hypothesis `AvgPairHyp η`. What remains for
 `SingSeriesAvgWeakStatement` is the assembly: partial summation for the tail `∑_{d>D} g(d)/d`,
 an `O(D)` bound for `∑_{d≤D} g(d) d`, the reindexing of `sum_weighted_singSeries_eq` over odd
 squarefree `d`, and the fractional-part range in `fejer_closed_form`.
@@ -316,7 +322,9 @@ theorem zeta_mul_kfun : (ArithmeticFunction.zeta : ArithmeticFunction ℝ) * kfu
   unfold kfun
   rw [← mul_assoc, ArithmeticFunction.coe_zeta_mul_coe_moebius, one_mul]
 
-/-- **The convolution identity**: `∑_{e∣n} k(e) = n g(n)` for every `n`. -/
+/-- **The convolution identity** `∑_{e∣n} k(e) = n g(n)` for every `n`. Since `k = μ ⋆ F`, this
+is Möbius inversion (`ζ ⋆ μ = 1`) and holds by construction; the arithmetic content is in the
+prime-power values below. -/
 theorem sum_divisors_kfun (n : ℕ) : ∑ e ∈ n.divisors, kfun e = (n : ℝ) * ssgD n := by
   have h : ((ArithmeticFunction.zeta : ArithmeticFunction ℝ) * kfun) n
       = ∑ e ∈ n.divisors, kfun e := ArithmeticFunction.coe_zeta_mul_apply
@@ -428,18 +436,15 @@ theorem kDiv_prime_eq {p : ℕ} (hp : p.Prime) (h2 : 2 < p) : kDiv p = 2 * (ssg 
   unfold ssg
   have hp0 : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
   have hp2 : (p : ℝ) - 2 ≠ 0 := (sub_two_pos h2).ne'
-  first
-    | (field_simp; ring)
-    | field_simp
+  field_simp
+  ring
 
 theorem kDiv_prime_sq_eq {p : ℕ} (hp : p.Prime) (h2 : 2 < p) :
     kDiv (p ^ 2) = -(ssg p / p) := by
   unfold kDiv
   rw [kfun_prime_sq hp, ssgD_prime hp h2, Nat.cast_pow]
   have hp0 : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
-  first
-    | (field_simp; ring)
-    | field_simp
+  field_simp
 
 theorem kDiv_local_bound {p : ℕ} (hp : p.Prime) :
     |kDiv p| + |kDiv (p ^ 2)| ≤ 9 * (1 / (p : ℝ) ^ 2) := by
@@ -581,6 +586,16 @@ Proved below (`oddSqfreeMertensWeak_holds`). -/
 def OddSqfreeMertensWeakStatement : Prop :=
   ∀ ε > 0, ∃ C : ℝ, ∀ N : ℕ, 1 ≤ N →
     |∑ d ∈ Icc 1 N, ssgD d - Real.log N / (2 * twinConst)| ≤ ε * Real.log N + C
+
+/-- The `O(1)` form implies the weak form. -/
+theorem oddSqfreeMertensWeak_of_strong (h : OddSqfreeMertensStatement) :
+    OddSqfreeMertensWeakStatement := by
+  intro ε hε
+  obtain ⟨C, hC⟩ := h
+  refine ⟨C, fun N hN => ?_⟩
+  have h1 := hC N hN
+  have h2 : 0 ≤ ε * Real.log N := mul_nonneg hε.le (Real.log_natCast_nonneg N)
+  linarith
 
 /-- **The weak Mertens-type estimate holds.** Proof: by the finite identity,
 `∑_{d≤N} g(d) - A log N = ∑_{e≤N} (k(e)/e)(∑_{m≤N/e} 1/m - log N) - (∑_{e>N} k(e)/e) log N` with
@@ -762,3 +777,17 @@ end MPCClean
 #print axioms MPCClean.sumInv_eq_harmonic
 #print axioms MPCClean.sumInv_div_sub_log
 #print axioms MPCClean.oddSqfreeMertensWeak_holds
+#print axioms MPCClean.ssgDiv_zero
+#print axioms MPCClean.ssgDiv_one
+#print axioms MPCClean.ssgDiv_two
+#print axioms MPCClean.ssgDiv_prime_pow
+#print axioms MPCClean.ssgDiv_loc
+#print axioms MPCClean.kfun_one
+#print axioms MPCClean.kDiv_zero
+#print axioms MPCClean.kDiv_one
+#print axioms MPCClean.kDiv_mul
+#print axioms MPCClean.kDiv_loc
+#print axioms MPCClean.kDiv_two
+#print axioms MPCClean.kDiv_two_sq
+#print axioms MPCClean.kDiv_prime_add
+#print axioms MPCClean.oddSqfreeMertensWeak_of_strong
