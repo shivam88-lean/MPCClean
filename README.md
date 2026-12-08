@@ -125,6 +125,15 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   backbone with one unproved named input left, `GoldstonMontgomeryStatement` (Goldston–Montgomery
   1987 in substance; this discrete form is unverified), plus RH inside `FNearOne` and the open
   hypothesis `AvgPairHyp η`.
+- `MPCClean/GMSplit.lean`: run 17, `GoldstonMontgomeryStatement` split into three named inputs along
+  Goldston's notes §9: `DiscreteToContStatement` (discrete integer-`H` variance to the continuous
+  `J(X, h) = ∫₀^X (ψ(y+h) - ψ(y) - h)² dy`, elementary), `SaffariVaughanStatement` (fixed `h` to
+  relative `δy`, known in substance) and `GMConverseStatement` (Theorem 7's converse with `A₁ = 1`,
+  known). `goldstonMontgomery_of_split` proves that they compose to `GoldstonMontgomeryStatement`, and
+  `fNearOne_of_avgPair_split` is the backbone with them. Toward the first: the exact step-function
+  identity `J(X, h) = ∑_{n<X} ((1-f)(ψ(n+H) - ψ(n) - h)² + f(ψ(n+H+1) - ψ(n) - h)²)`, `H = ⌊h⌋`,
+  `f = h - H` (`contVar_natCast_eq`), its integer case (`contVar_natCast_natCast`), the interpolation
+  between integer windows (`contVar_interp`) and the closed form for `h < 1` (`contVar_small`).
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.
