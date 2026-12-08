@@ -21,3 +21,4 @@ import MPCClean.SingSeriesMean
 import MPCClean.MeanValue
 import MPCClean.SingSeriesAvg
 import MPCClean.OddSqfree
+import MPCClean.SingSeriesAvgWeak

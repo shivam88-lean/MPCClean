@@ -116,6 +116,14 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `∑_{d≤N} g(d) = ∑_{e≤N} (k(e)/e) ∑_{m≤N/e} 1/m` (`sum_ssgD_Ioc`); `∑ k(e)/e = 1/(2 C₂)`
   (`tsum_kDiv_eq_inv`); and the weak Mertens-type estimate
   `∑_{d≤N} g(d) = log N/(2 C₂) + o(log N)` (`oddSqfreeMertensWeak_holds`).
+- `MPCClean/SingSeriesAvgWeak.lean`: run 16, a proof of `SingSeriesAvgWeakStatement`
+  (`singSeriesAvgWeak_holds`): `|2 ∑_{1≤h<H} (H - h)(𝔖(h) - 1) + H log H| ≤ ε H log H + C(ε) H`. Steps:
+  the Fejér step reindexed over odd squarefree `d ≤ (H - 1)/2` (`sum_weighted_singSeries_eq_Icc`),
+  the fractional-part range `0 ≤ W(H, d) - (H²/(4d) - H/2) ≤ d/4` (`fejW_sub_bounds`), the `O(D)`
+  bound `∑_{d≤N} d g(d) ≤ S N` (`sum_mul_ssgD_le`), the tail `∑_{d>D} g(d)/d ≤ 2S/D` by an Abel-summation
+  induction (`tail_ssgDiv_le`), and the assembly (`weak_avg_combine`). `fNearOne_of_avgPair_one` is the
+  backbone with one named input left (`GoldstonMontgomeryStatement`), plus RH and the open
+  hypothesis `AvgPairHyp η`.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.
