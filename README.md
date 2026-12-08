@@ -134,6 +134,10 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   identity `J(X, h) = ∑_{n<X} ((1-f)(ψ(n+H) - ψ(n) - h)² + f(ψ(n+H+1) - ψ(n) - h)²)`, `H = ⌊h⌋`,
   `f = h - H` (`contVar_natCast_eq`), its integer case (`contVar_natCast_natCast`), the interpolation
   between integer windows (`contVar_interp`) and the closed form for `h < 1` (`contVar_small`).
+- `MPCClean/EdgeWindows.lean`: run 17, the integer-window step: for `1 ≤ H ≤ x`,
+  `|primeVar x H - J(x, H)| ≤ 3H (H (log(x + H) + 1))²` (`abs_primeVar_sub_contVar_le`), which is
+  `o(H x log x)` for `H ≤ x^θ`, `θ < 1/2`; windows inside `[1, x]` see no truncation
+  (`window_primeDev_mid`).
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.

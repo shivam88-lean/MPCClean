@@ -58,7 +58,8 @@ The inputs, as stated below, and where they come from:
   `O(H³ log² x) = o(H x log x)`. Two further routine steps are needed: windows shorter than 1
   (`δX < 1`, diagonal terms only, so the prime number theorem suffices) and interpolation from
   integer `H` to real `h`. The exact restricted-range discrete form is not stated in that source
-  and is unverified as written.
+  and is unverified as written. Run 17 splits it into three named inputs and Lean-checks that they
+  compose to it (`goldstonMontgomery_of_split` in `GMSplit.lean`).
 -/
 
 open Finset Filter

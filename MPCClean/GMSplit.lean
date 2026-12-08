@@ -45,8 +45,9 @@ Proved here toward step 1 (exact identities, no hypotheses beyond those displaye
 * `contVar_small`: for `0 ≤ h < 1`, `J(X, h) = h ∑_{m≤X} Λ(m)² - 2h² ψ(X) + Xh²` (in range-sum form),
   the windows shorter than 1, where the prime number theorem alone gives `J ~ hX log X`.
 
-Not proved here: the edge-window bound `|primeVar X H - J(X, H)| ≪ H³ log² X`, the convexity and
-uniformity bookkeeping that finish step 1, and steps 2 and 3. Nothing here is new mathematics,
+Not proved here: the convexity and uniformity bookkeeping that finish step 1, and steps 2 and 3.
+The edge-window bound `|primeVar X H - J(X, H)| ≤ 3H (H (log(X + H) + 1))²` for `1 ≤ H ≤ X` is
+proved in `EdgeWindows.lean` (`abs_primeVar_sub_contVar_le`). Nothing here is new mathematics,
 and nothing here bears on whether `AvgPairHyp η` (the core barrier) holds.
 -/
 
