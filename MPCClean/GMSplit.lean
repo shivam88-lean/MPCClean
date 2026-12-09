@@ -11,14 +11,15 @@ they compose to it.
 The chain, for `0 < η' < η < 1`:
 
 1. `DiscreteToContStatement` (elementary given the prime number theorem, which Mathlib has;
-   unproved here as a whole): the discrete, integer-`H`,
+   proved in run 18, `discreteToCont_holds` in `DiscreteToCont.lean`): the discrete, integer-`H`,
    truncated variance asymptotic `VarianceAsymp η` gives the continuous fixed-`h` asymptotic
    `ContVarAsymp θ` for every `θ < η/(1+η)`:
    `J(X, h) = ∫₀^X (ψ(y + h) - ψ(y) - h)² dy = hX log(X/h) + o(hX log X)`,
    uniformly for real `h` with `(log X)⁻⁴ ≤ h ≤ X^θ`.
-2. `SaffariVaughanStatement` (a standard technique, unverified in this form: Goldston's notes cite
-   Saffari–Vaughan 1977 for the opposite passage, from relative `δx` to fixed `h`, eq. (9.1) to
-   (9.3); the fixed-`h` to `δx` direction used here is not stated in the sources checked):
+2. `SaffariVaughanStatement` (a standard method, unverified in this form; not proved here): the
+   fixed-`h` to `δx` direction is Chan's Theorem 2.1 (arXiv math/0206292), under RH and with
+   secondary terms for `X^ε ≤ h ≤ X^{1-ε}`, by "the method of Saffari and Vaughan employed in
+   Goldston and Montgomery"; run 18 derived the leading-order form used here without RH, on paper:
    `ContVarAsymp θ`
    with `1 - 1/A₂ < θ < 1/2` gives `RelVarAsymp A₂`, Goldston's eq. (9.1)
    `I(X, δ) = ∫₁^X (ψ((1 + δ)y) - ψ(y) - δy)² dy ~ ½ δ X² log(1/δ)`, uniformly for
@@ -45,7 +46,8 @@ Proved here toward step 1 (exact identities, no hypotheses beyond those displaye
 * `contVar_small`: for `0 ≤ h < 1`, `J(X, h) = h ∑_{m≤X} Λ(m)² - 2h² ψ(X) + Xh²` (in range-sum form),
   the windows shorter than 1, where the prime number theorem alone gives `J ~ hX log X`.
 
-Not proved here: the convexity and uniformity bookkeeping that finish step 1, and steps 2 and 3.
+Not proved here: steps 2 and 3. Step 1 is finished in `ContVarSmall.lean` (windows shorter than 1)
+and `DiscreteToCont.lean` (`discreteToCont_holds`).
 The edge-window bound `|primeVar X H - J(X, H)| ≤ 3H (H (log(X + H) + 1))²` for `1 ≤ H ≤ X` is
 proved in `EdgeWindows.lean` (`abs_primeVar_sub_contVar_le`). Nothing here is new mathematics,
 and nothing here bears on whether `AvgPairHyp η` (the core barrier) holds.
@@ -247,22 +249,26 @@ def RelVarAsymp (A₂ : ℝ) : Prop :=
     δ ≤ X ^ (-(1 / A₂)) * Real.log X ^ 3 →
     |relVar X δ - 1 / 2 * δ * X ^ 2 * Real.log (1 / δ)| ≤ ε * δ * X ^ 2 * Real.log (1 / δ)
 
-/-- STATEMENT, elementary given the prime number theorem (derived on paper in run 17 and checked
-by review; not proved here as a whole): the discrete
+/-- STATEMENT, elementary given the prime number theorem; proved in run 18
+(`discreteToCont_holds` in `DiscreteToCont.lean`): the discrete
 truncated integer-`H` asymptotic gives the continuous real-`h` one, for every `θ < η/(1+η)`.
-Ingredients: `contVar_natCast_natCast` plus an edge-window bound `O(H³ log² X)` (integer `h`),
-`contVar_interp` with `|ψ(X+H) - ψ(H) - X| = O(X)` and convexity of `t log t` (real `h ≥ 1`),
-`contVar_small` with `∑ Λ² ~ X log X` (`h < 1`), and monotonicity of `J` in `X`. -/
+Ingredients: `contVar_natCast_natCast` plus the edge-window bound `O(H³ log² X)` (integer `h`),
+`contVar_interp` with `|ψ(X+H) - ψ(H) - X| = O(X)` and the bound
+`(t + 1) log(t + 1) - t log t ≤ log(t + 1) + 1` (real `h ≥ 1`), `contVar_small` with
+`∑ Λ² ~ X log X` (`h < 1`), and monotonicity of `J` in `X`. -/
 def DiscreteToContStatement : Prop :=
   ∀ η : ℝ, 0 < η → η < 1 → VarianceAsymp η →
     ∀ θ : ℝ, 0 < θ → θ < η / (1 + η) → ContVarAsymp θ
 
 /-- STATEMENT of a standard step, unverified in this form; not proved here. It is the
-Saffari–Vaughan technique run from fixed `h` to relative `δy`: cut `[X/K, X]` into short blocks,
-compare `ψ(y + δy) - ψ(y) - δy` with a fixed window `δU` on each block, bound the difference by
-averages of `J`, and bound `y ≤ X/K` trivially. Goldston's notes (§9) cite Saffari–Vaughan 1977
-only for the opposite direction (eq. 9.1 to eq. 9.3). The bound `θ < 1/2` is not needed by the
-argument; it only matches the range where `DiscreteToContStatement` is used. -/
+Saffari–Vaughan method run from fixed `h` to relative `δy`, as in Chan's Theorem 2.1
+(arXiv math/0206292), which assumes RH and works with secondary terms for `X^ε ≤ h ≤ X^{1-ε}`.
+Run 18 derived this leading-order form on paper without RH, and an independent review found no
+error: average `δ` over `[0, Δ]` on dyadic blocks `[Y/2, Y]`, substitute `h = δy` and integrate
+by parts against `J`, unsmooth in `δ` by Cauchy–Schwarz, and sum the blocks. Goldston's notes
+(§9) cite Saffari–Vaughan 1977 for the opposite direction (eq. 9.1 to eq. 9.3). The bound
+`θ < 1/2` is not needed by the argument; it only matches the range where
+`DiscreteToContStatement` is used. -/
 def SaffariVaughanStatement : Prop :=
   ∀ θ : ℝ, 0 < θ → θ < 1 / 2 → ∀ A₂ : ℝ, 1 ≤ A₂ → 1 - 1 / A₂ < θ →
     ContVarAsymp θ → RelVarAsymp A₂

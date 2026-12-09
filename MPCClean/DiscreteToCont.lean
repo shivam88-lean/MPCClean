@@ -53,10 +53,8 @@ theorem succ_mul_log_sub_le {t : ℝ} (ht : 0 < t) :
   have h1 := log_le_sub_one_of_pos' (show 0 < (t + 1) / t by positivity)
   rw [Real.log_div (show t + 1 ≠ 0 by positivity) ht.ne'] at h1
   have h2 : t * ((t + 1) / t - 1) = 1 := by
-    first
-      | (field_simp; ring)
-      | field_simp
-      | (rw [mul_sub, mul_div_cancel₀ _ ht.ne']; ring)
+    field_simp
+    ring
   have h3 : t * (Real.log (t + 1) - Real.log t) ≤ t * ((t + 1) / t - 1) :=
     mul_le_mul_of_nonneg_left h1 ht.le
   linarith
@@ -202,10 +200,8 @@ theorem contVar_nat_bound_of_int {δ : ℝ} (N : ℕ) (h : ℝ) (hh : 1 ≤ h)
 
 /-- `log x = o(x^r)` for `r > 0`. -/
 theorem isLittleO_log_rpow' {r : ℝ} (hr : 0 < r) :
-    (fun x : ℝ => Real.log x) =o[atTop] (fun x : ℝ => x ^ r) := by
-  first
-    | exact isLittleO_log_rpow_atTop hr
-    | exact Real.isLittleO_log_rpow_atTop hr
+    (fun x : ℝ => Real.log x) =o[atTop] (fun x : ℝ => x ^ r) :=
+  isLittleO_log_rpow_atTop hr
 
 /-- **Integer windows**: from `VarianceAsymp η` and the edge-window bound, for natural
 `N ≥ N₁(δ)` and integer `1 ≤ H ≤ N^{η/(1+η)}`, `|J(N, H) - HN log(N/H)| ≤ 2δ HN log N`. -/
@@ -245,9 +241,7 @@ theorem contVar_int_bound {η : ℝ} (hη0 : 0 < η) (hη1 : η < 1) (hV : Varia
   have hH1 : (1 : ℝ) ≤ H := by exact_mod_cast hH
   have hβN : (N : ℝ) ^ β ≤ N := by
     have h1 : (N : ℝ) ^ β ≤ (N : ℝ) ^ (1 : ℝ) := by
-      first
-        | exact Real.rpow_le_rpow_of_exponent_le hN1r (by linarith)
-        | exact Real.monotone_rpow_of_base_ge_one hN1r (by linarith)
+      exact Real.rpow_le_rpow_of_exponent_le hN1r (by linarith)
     rwa [Real.rpow_one] at h1
   have hHN' : H ≤ N := by exact_mod_cast le_trans hHN hβN
   have hHNr : (H : ℝ) ≤ N := le_trans hHN hβN
@@ -304,9 +298,7 @@ theorem range_aux {θ β : ℝ} (hθ0 : 0 < θ) (hθβ : θ < β) (hβ1 : β ≤
     ring
   have h2β : (2 : ℝ) ^ β ≤ 2 := by
     have h1 : (2 : ℝ) ^ β ≤ (2 : ℝ) ^ (1 : ℝ) := by
-      first
-        | exact Real.rpow_le_rpow_of_exponent_le (by norm_num) hβ1
-        | exact Real.monotone_rpow_of_base_ge_one (by norm_num) hβ1
+      exact Real.rpow_le_rpow_of_exponent_le (by norm_num) hβ1
     rwa [Real.rpow_one] at h1
   have h2β0 : 0 < (2 : ℝ) ^ β := by positivity
   rw [Real.div_rpow hX0.le (by norm_num : (0 : ℝ) ≤ 2), le_div_iff₀ h2β0, hsplit]
@@ -367,9 +359,7 @@ theorem contVarAsymp_large {η : ℝ} (hη0 : 0 < η) (hη1 : η < 1) (hV : Vari
     linarith
   have hNβ : (N : ℝ) ^ (η / (1 + η)) ≤ N := by
     have h1 : (N : ℝ) ^ (η / (1 + η)) ≤ (N : ℝ) ^ (1 : ℝ) := by
-      first
-        | exact Real.rpow_le_rpow_of_exponent_le hNpos hβ1
-        | exact Real.monotone_rpow_of_base_ge_one hNpos hβ1
+      exact Real.rpow_le_rpow_of_exponent_le hNpos hβ1
     rwa [Real.rpow_one] at h1
   have hHN : ⌊h⌋₊ + 1 ≤ N := by
     have : ((⌊h⌋₊ + 1 : ℕ) : ℝ) ≤ N := by push_cast; linarith

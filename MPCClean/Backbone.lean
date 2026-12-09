@@ -59,7 +59,10 @@ The inputs, as stated below, and where they come from:
   (`δX < 1`, diagonal terms only, so the prime number theorem suffices) and interpolation from
   integer `H` to real `h`. The exact restricted-range discrete form is not stated in that source
   and is unverified as written. Run 17 splits it into three named inputs and Lean-checks that they
-  compose to it (`goldstonMontgomery_of_split` in `GMSplit.lean`).
+  compose to it (`goldstonMontgomery_of_split` in `GMSplit.lean`). Run 18 proves the first,
+  `DiscreteToContStatement` (`discreteToCont_holds` in `DiscreteToCont.lean`), which covers the
+  edge windows, the windows shorter than 1 and the interpolation; `fNearOne_of_avgPair_two_split`
+  there needs only `SaffariVaughanStatement` and `GMConverseStatement`.
 -/
 
 open Finset Filter
