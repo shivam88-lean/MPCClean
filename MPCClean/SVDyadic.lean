@@ -258,10 +258,7 @@ theorem block_lower_cond {X δ : ℝ} {k K : ℕ} (hk : k ≤ K) (hX : 0 < X)
       ≤ δ * (X / 2 ^ k) * Real.log (X / 2 ^ k) ^ 4 := mul_le_mul_of_nonneg_left hpow hδX
   have s2 : δ * (X / 2 ^ k) * (Real.log X / 2) ^ 4
       = (δ * X * Real.log X ^ 3) * (Real.log X / (16 * 2 ^ k)) := by
-    first
-      | ring1
-      | (field_simp; ring1)
-      | field_simp
+    ring
   have s3 : 1 ≤ Real.log X / (16 * 2 ^ k) := by
     rw [le_div_iff₀ (by positivity)]
     linarith
@@ -270,8 +267,8 @@ theorem block_lower_cond {X δ : ℝ} {k K : ℕ} (hk : k ≤ K) (hX : 0 < X)
   linarith
 
 /-- The upper condition, for every `0 < Y ≤ X`: if `δ ≤ X^{-1/A₂} (log X)³` and
-`(log X)³ ≤ X^c/4` with `c = θ - (1 - 1/A₂)`, then `2δY ≤ (Y/2)^θ` (`0 < θ < 1`, `δ ≥ 0`). -/
-theorem upper_cond {θ A₂ c X δ Y : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hc : c = θ - (1 - 1 / A₂))
+`(log X)³ ≤ X^c/4` with `c = θ - (1 - 1/A₂)`, then `2δY ≤ (Y/2)^θ` (`θ < 1`, `δ ≥ 0`). -/
+theorem upper_cond {θ A₂ c X δ Y : ℝ} (hθ1 : θ < 1) (hc : c = θ - (1 - 1 / A₂))
     (hX : 0 < X) (hY : 0 < Y) (hYX : Y ≤ X) (hδ0 : 0 ≤ δ)
     (hδ : δ ≤ X ^ (-(1 / A₂)) * Real.log X ^ 3) (hlog : Real.log X ^ 3 ≤ X ^ c / 4) :
     2 * (δ * Y) ≤ (Y / 2) ^ θ := by
@@ -494,7 +491,7 @@ theorem svDyadic_holds : SVDyadicStatement := by
     have hYle : X / 2 ^ k ≤ X := div_le_self hX0.le (one_le_pow₀ (by norm_num))
     have hKk : X / 2 ^ K ≤ X / 2 ^ k := div_le_div_of_nonneg_left hX0.le h2k h2kK
     have hlow := block_lower_cond hkK hX0 hL16 hL2K hδ0 hδX
-    have hupc := upper_cond hθ0 hθ1 hcdef hX0 hYpos hYle hδ0.le hδhi hE3
+    have hupc := upper_cond hθ1 hcdef hX0 hYpos hYle hδ0.le hδhi hE3
     have h := hY₀a (X / 2 ^ k) (le_trans hZa hKk) δ hlow hupc
     have hlogle : Real.log (X / 2 ^ k) ≤ Real.log X := Real.log_le_log hYpos hYle
     have hnn : 0 ≤ ε₁ * δ * (X / 2 ^ k) ^ 2 := by positivity
@@ -525,7 +522,7 @@ theorem svDyadic_holds : SVDyadicStatement := by
   have hBt : ∀ Y, Y₁ ≤ Y → Y ≤ X → svB Y δ ≤ C * δ * Y ^ 2 * Real.log Y := by
     intro Y hY1 hYX
     have hYpos : 0 < Y := by linarith
-    have hupc := upper_cond hθ0 hθ1 hcdef hX0 hYpos hYX hδ0.le hδhi hE3
+    have hupc := upper_cond hθ1 hcdef hX0 hYpos hYX hδ0.le hδhi hE3
     have h := hup Y (le_trans hY₁u hY1) δ hδ0.le hupc
     have hT : 0 ≤ δ * Y ^ 2 * Real.log Y := by
       have := Real.log_nonneg (show (1 : ℝ) ≤ Y by linarith)
