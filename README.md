@@ -138,6 +138,12 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `|primeVar x H - J(x, H)| ≤ 3H (H (log(x + H) + 1))²` (`abs_primeVar_sub_contVar_le`), which is
   `o(H x log x)` for `H ≤ x^θ`, `θ < 1/2`; windows inside `[1, x]` see no truncation
   (`window_primeDev_mid`).
+- `MPCClean/ContVarSmall.lean`: run 18, the windows shorter than 1 in `DiscreteToContStatement`,
+  unconditionally (from Mathlib's prime number theorem): for every `ε > 0` and all large real `X`,
+  `|J(X, h) - hX log(X/h)| ≤ ε hX log X` for `(log X)⁻⁴ ≤ h < 1` (`contVarAsymp_small`). Steps: the
+  natural-`N` bound `|J(N, h) - h ∑_{m≤N} Λ(m)²| ≤ h (2(log 4 + 4) + 1) N` (`contVar_small_sub_le`),
+  two-sided bounds from `∑ Λ² ~ N log N` (`contVar_nat_small_bounds`), and the sandwich
+  `J(⌊X⌋, h) ≤ J(X, h) ≤ J(⌊X⌋ + 1, h)` for every `h ≥ 0` (`contVar_floor_sandwich`).
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.
