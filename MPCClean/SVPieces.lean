@@ -108,7 +108,7 @@ theorem quad_step {a x k : ℝ} (ha : 0 ≤ a) (hx : 0 ≤ x) (hk : 0 ≤ k)
     have E1 : k ^ 2 * Real.sqrt (a + x) ^ 2 = k ^ 2 * (a + x) := by rw [hqq]
     have E2 : k ^ 2 * Real.sqrt (2 * a) ^ 2 = k ^ 2 * (2 * a) := by rw [hss]
     by_contra hcon
-    push_neg at hcon
+    rw [not_le] at hcon
     have hm : 0 ≤ k * Real.sqrt (2 * a) := mul_nonneg hk hs
     have P1 : 0 < (x - a) * (x - a - (k * Real.sqrt (2 * a) + k ^ 2)) :=
       mul_pos (by linarith) (by linarith)
@@ -171,8 +171,11 @@ theorem integral_div_eq_of_primitive {g J : ℝ → ℝ} {a b : ℝ} (ha : 0 < a
     exact Set.Icc_subset_Icc ha.le le_rfl
   -- `J` is continuous on `[a, b]`.
   have hJc : ContinuousOn J (Set.Icc a b) := by
+    have hI : MeasureTheory.IntegrableOn g (Set.uIcc 0 b) MeasureTheory.volume := by
+      rw [Set.uIcc_of_le hb.le]
+      exact (intervalIntegrable_iff_integrableOn_Icc_of_le hb.le).mp hint
     have h0 : ContinuousOn (fun x => ∫ t in (0 : ℝ)..x, g t) (Set.uIcc 0 b) :=
-      intervalIntegral.continuousOn_primitive_interval (intervalIntegrable_iff'.mp hint)
+      intervalIntegral.continuousOn_primitive_interval hI
     rw [Set.uIcc_of_le hb.le] at h0
     rw [hJf]
     exact h0.mono (Set.Icc_subset_Icc ha.le le_rfl)
