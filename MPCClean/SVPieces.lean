@@ -31,7 +31,8 @@ Proved here (exact statements, no hypotheses beyond those displayed):
   `∫_a^b f(y, h)² dy/y = J(b, h)/b - J(a, h)/a + ∫_a^b J(t, h) t⁻² dt`. The inputs are that `ψ` is
   measurable and right-continuous (it is a step function in `⌊y⌋`).
 
-Stated here as `Prop`s (not proved), with the ranges the run 18 review asked for:
+Stated here as `Prop`s, with the ranges the run 18 review asked for (the first two are not proved;
+`SVDyadicStatement` is proved in run 20, `svDyadic_holds` in `SVDyadic.lean`):
 
 * `SVAvgStatement`: `ContVarAsymp θ` gives `AvgBlockAsymp θ`, the averaged asymptotic
   `A(Y, Δ) = (3/16)Δ²Y² log(1/Δ) + o(Δ²Y² log Y)` for `(log Y)⁻⁴ ≤ ΔY ≤ (Y/2)^θ`, plus the
@@ -44,8 +45,8 @@ Stated here as `Prop`s (not proved), with the ranges the run 18 review asked for
   `δ ∈ [Δ, Δ(1 + η)]`; the shifted term is exactly `A((1 + Δ)Y, ηΔ/(1 + Δ))`; then
   `sq_sub_le_of_abs_sqrt_sub_le`.)
 * `SVDyadicStatement`: `BlockAsymp θ` gives `RelVarAsymp A₂` when `1 - 1/A₂ < θ`. (Sum the blocks
-  `Y = X/2^k`, `k < K`; the rest is `O(4^{-K} δX² log X)` by the upper bound, plus `O(δ)` from
-  `y ≤ Y₀`.)
+  `Y = X/2^k`, `k < K`; the rest is `O(4^{-K} δX² log X)` by the upper bound, plus a constant
+  `M(Y₁)` from `y ≤ 2Y₁`, which `δX² log(1/δ) ≥ X/(log X)³` absorbs.)
 
 `saffariVaughan_of_split` Lean-checks that the three compose to `SaffariVaughanStatement`, and
 `fNearOne_of_avgPair_sv_split` is the backbone with these inputs in its place.
@@ -355,7 +356,8 @@ def SVUnsmoothStatement : Prop :=
 /-- STATEMENT, proved in run 20 (`svDyadic_holds` in `SVDyadic.lean`; run 18 derivation, step 4):
 `I(X, δ) = ∑_{k<K} B(X/2^k, δ)
 + ∫₁^{X/2^K} f(y, δy)² dy`; the blocks give `½(1 - 4^{-K}) δX² log(1/δ) + o(δX² log X)`, the
-rest is `O(4^{-K} δX² log X) + O_{Y₀}(δ)`, and `log X = O(log(1/δ))` on the range of
+rest is `O(4^{-K} δX² log X) + M(Y₁)` with `M(Y₁)` independent of `δ` and `X` (absorbed since
+`δX² log(1/δ) ≥ X/(log X)³`), and `log X = O(log(1/δ))` on the range of
 `RelVarAsymp A₂`. `K` is fixed from `ε` before `X₀` is chosen, so that `δY ≥ (log Y)⁻⁴` holds for
 the blocks `k < K` at the bottom of the `δ`-range. `1 - 1/A₂ < θ` makes `2δY ≤ (Y/2)^θ` hold for
 every `Y ≤ X` once `X` is large. -/

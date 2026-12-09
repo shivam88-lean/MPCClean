@@ -31,7 +31,9 @@ Proved here:
 So `SaffariVaughanStatement` now rests on two unproved steps, `SVAvgStatement` and
 `SVUnsmoothStatement` (`fNearOne_of_avgPair_sv_two`).
 
-This is the dyadic summation in Chan's proof of Theorem 2.1 (arXiv math/0206292), at leading order.
+This is a variant of the dyadic summation in Chan's proof of Theorem 2.1 (arXiv math/0206292), at
+leading order: here the blocks are unsmoothed before they are summed, `K` is fixed rather than of
+size `log log X`, and the rest uses the upper bound in `BlockAsymp θ` instead of RH.
 Nothing here is new mathematics, and nothing here bears on whether `AvgPairHyp η` (the core
 barrier) holds.
 -/

@@ -164,8 +164,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`SVDyadicStatement`); `saffariVaughan_of_split` checks that they compose to
   `SaffariVaughanStatement`, and `fNearOne_of_avgPair_sv_split` is the backbone with them.
 - `MPCClean/SVDyadic.lean`: run 20, `SVDyadicStatement` proved (`svDyadic_holds`): `BlockAsymp θ`
-  gives `RelVarAsymp A₂` for `1 - 1/A₂ < θ`. Steps: `g_δ(y) = f(y, δy)²` is interval integrable on
-  `[0, ∞)` (`relSq_intervalIntegrable`); the exact dyadic decomposition
+  gives `RelVarAsymp A₂` for `1 - 1/A₂ < θ`. Steps: `g_δ(y) = f(y, δy)²` is interval integrable on every
+  bounded interval in `[0, ∞)` (`relSq_intervalIntegrable`); the exact dyadic decomposition
   `I(X, δ) = ∑_{k<K} B(X/2^k, δ) + ∫₁^{X/2^K} g_δ` (`relSq_integral_dyadic`); the rest is at most
   `2Y₁(ψ(4Y₁) + 2Y₁)² + (4/3) C δ Z² log Z` from the block upper bound (`relSq_integral_le_blocks`); the
   blocks `X/2^k`, `k ≤ K`, meet both hypotheses of `BlockAsymp θ` on the range of `RelVarAsymp A₂`
