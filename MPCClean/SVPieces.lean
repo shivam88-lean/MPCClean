@@ -352,7 +352,8 @@ Cauchy–Schwarz with `η = (log 1/Δ)⁻⁴` and secondary terms), at leading o
 def SVUnsmoothStatement : Prop :=
   ∀ θ : ℝ, 0 < θ → θ < 1 → AvgBlockAsymp θ → BlockAsymp θ
 
-/-- STATEMENT, not proved here (run 18 derivation, step 4): `I(X, δ) = ∑_{k<K} B(X/2^k, δ)
+/-- STATEMENT, proved in run 20 (`svDyadic_holds` in `SVDyadic.lean`; run 18 derivation, step 4):
+`I(X, δ) = ∑_{k<K} B(X/2^k, δ)
 + ∫₁^{X/2^K} f(y, δy)² dy`; the blocks give `½(1 - 4^{-K}) δX² log(1/δ) + o(δX² log X)`, the
 rest is `O(4^{-K} δX² log X) + O_{Y₀}(δ)`, and `log X = O(log(1/δ))` on the range of
 `RelVarAsymp A₂`. `K` is fixed from `ε` before `X₀` is chosen, so that `δY ≥ (log Y)⁻⁴` holds for
