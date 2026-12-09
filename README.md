@@ -144,6 +144,14 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   natural-`N` bound `|J(N, h) - h ∑_{m≤N} Λ(m)²| ≤ h (2(log 4 + 4) + 1) N` (`contVar_small_sub_le`),
   two-sided bounds from `∑ Λ² ~ N log N` (`contVar_nat_small_bounds`), and the sandwich
   `J(⌊X⌋, h) ≤ J(X, h) ≤ J(⌊X⌋ + 1, h)` for every `h ≥ 0` (`contVar_floor_sandwich`).
+- `MPCClean/DiscreteToCont.lean`: run 18, `DiscreteToContStatement` proved (`discreteToCont_holds`).
+  The part `1 ≤ h ≤ X^θ` (`contVarAsymp_large`) comes from `VarianceAsymp η` through integer windows
+  (`contVar_int_bound`: the edge-window bound is `o(HN log N)` because `H² ≤ N^{2β}` and
+  `log N = o(N^{1-2β})`), the interpolation `contVar_interp` with an `O(N)` remainder
+  (`interp_rem_bound`, Chebyshev) and the interpolation defect of `t log t` (`interp_mul_log_bound`),
+  and the floor sandwich. `fNearOne_of_avgPair_two_split` is the backbone with two unproved named
+  inputs left, `SaffariVaughanStatement` and `GMConverseStatement`, plus RH inside `FNearOne` and the
+  open hypothesis `AvgPairHyp η`.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.

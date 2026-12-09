@@ -165,11 +165,8 @@ theorem log_le_sub_one_of_pos' {x : ℝ} (hx : 0 < x) : Real.log x ≤ x - 1 := 
 
 /-- `log log X = o(log X)`. -/
 theorem isLittleO_log_log_log :
-    (fun x : ℝ => Real.log (Real.log x)) =o[atTop] (fun x => Real.log x) := by
-  first
-    | exact Real.isLittleO_log_id_atTop.comp_tendsto Real.tendsto_log_atTop
-    | exact ((isLittleO_log_rpow_atTop one_pos).comp_tendsto Real.tendsto_log_atTop).congr
-        (fun _ => rfl) (fun x => Real.rpow_one (Real.log x))
+    (fun x : ℝ => Real.log (Real.log x)) =o[atTop] (fun x => Real.log x) :=
+  Real.isLittleO_log_id_atTop.comp_tendsto Real.tendsto_log_atTop
 
 /-- **Windows shorter than 1** (the `h < 1` part of `ContVarAsymp θ`, for every `θ`; no
 hypothesis beyond the prime number theorem, which Mathlib proves): for every `ε > 0` and all large

@@ -25,3 +25,4 @@ import MPCClean.SingSeriesAvgWeak
 import MPCClean.GMSplit
 import MPCClean.EdgeWindows
 import MPCClean.ContVarSmall
+import MPCClean.DiscreteToCont
