@@ -152,6 +152,17 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   and the floor sandwich. `fNearOne_of_avgPair_two_split` is the backbone with two unproved named
   inputs left, `SaffariVaughanStatement` and `GMConverseStatement`, plus RH inside `FNearOne` and the
   open hypothesis `AvgPairHyp η`.
+- `MPCClean/SVPieces.lean`: run 19, the exact pieces of the Saffari–Vaughan passage
+  (`SaffariVaughanStatement`). Proved: the window identity
+  `f(y, δy) - f(y, Δy) = f(y(1 + Δ), (δ - Δ)y)` (`winDev_shift`), `I(X, δ) = ∫₁^X f(y, δy)² dy`
+  (`relVar_eq`), the quadratic step and the Minkowski unsmoothing step on reals (`quad_step`,
+  `sq_sub_le_of_abs_sqrt_sub_le`), and integration by parts against the primitive,
+  `∫_a^b f(y, h)² dy/y = J(b, h)/b - J(a, h)/a + ∫_a^b J(t, h) t⁻² dt`
+  (`winSq_integral_div_eq`, from the general `integral_div_eq_of_primitive` and the measurability
+  and right-continuity of `ψ`). Stated as `Prop`s: the averaged block asymptotic
+  (`SVAvgStatement`), unsmoothing (`SVUnsmoothStatement`) and the dyadic sum
+  (`SVDyadicStatement`); `saffariVaughan_of_split` checks that they compose to
+  `SaffariVaughanStatement`, and `fNearOne_of_avgPair_sv_split` is the backbone with them.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.
