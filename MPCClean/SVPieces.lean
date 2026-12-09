@@ -20,7 +20,8 @@ Proved here (exact statements, no hypotheses beyond those displayed):
 * `winDev_shift`: the window identity `f(y, δy) - f(y, Δy) = f(y(1 + Δ), (δ - Δ)y)`, which drives
   the unsmoothing step.
 * `relVar_eq`: `I(X, δ) = ∫₁^X f(y, δy)² dy`, i.e. the integrand of `relVar` is `winSq (δy) y`.
-* `quad_step`: `|a - x| ≤ k √(a + x)` gives `|a - x| ≤ k √(2a) + k²` (for `a, x, k ≥ 0`).
+* `quad_step`: `|a - x| ≤ k √(a + x)` gives `|a - x| ≤ k √(2a) + k²` (for `a, x, k ≥ 0`); an
+  alternative to the next lemma for the unsmoothing step, not used by the statements below.
 * `sq_sub_le_of_abs_sqrt_sub_le`: `|√x - √a| ≤ √b` gives `|x - a| ≤ 2√a√b + b`; with
   Minkowski's inequality in `L²` this is the unsmoothing estimate `|B - a| ≤ 2√(ab) + b`.
 * `integral_div_eq_of_primitive`: for `g` integrable on `[0, b]`, measurable and right-continuous
@@ -33,7 +34,7 @@ Proved here (exact statements, no hypotheses beyond those displayed):
 Stated here as `Prop`s (not proved), with the ranges the run 18 review asked for:
 
 * `SVAvgStatement`: `ContVarAsymp θ` gives `AvgBlockAsymp θ`, the averaged asymptotic
-  `A(Y, Δ) = (3/8)Y²(½Δ² log(1/Δ) + ¾Δ²) + o(Δ²Y² log Y)` for `(log Y)⁻⁴ ≤ ΔY ≤ (Y/2)^θ`, plus the
+  `A(Y, Δ) = (3/16)Δ²Y² log(1/Δ) + o(Δ²Y² log Y)` for `(log Y)⁻⁴ ≤ ΔY ≤ (Y/2)^θ`, plus the
   upper bound `A(Y, Δ) ≤ C Δ²Y² log Y` for all `0 ≤ ΔY ≤ (Y/2)^θ`. (Tonelli with `h = δy`, then
   `winSq_integral_div_eq`; windows shorter than `(log Y)⁻⁴` use the unconditional bounds of
   `ContVarSmall.lean`.)
@@ -301,16 +302,20 @@ theorem winSq_integral_div_eq (h : ℝ) (hh : 0 ≤ h) {a b : ℝ} (ha : 0 < a) 
 /-- `B(Y, δ) = ∫_{Y/2}^{Y} f(y, δy)² dy`, one dyadic block of `I(X, δ)`. -/
 noncomputable def svB (Y δ : ℝ) : ℝ := ∫ y in (Y / 2)..Y, winSq (δ * y) y
 
-/-- `A(Y, Δ) = ∫₀^Δ B(Y, δ) dδ`. (`δ ↦ B(Y, δ)` is continuous, by dominated convergence, so this
-is a genuine integral.) -/
+/-- `A(Y, Δ) = ∫₀^Δ B(Y, δ) dδ`. `δ ↦ B(Y, δ)` is continuous (for fixed `δ₀` the map
+`δ ↦ f(y, δy)` is discontinuous at `δ₀` for only finitely many `y ∈ [Y/2, Y]`; bounded convergence),
+so this is a genuine integral. That continuity, and the joint measurability needed for Tonelli and
+for Minkowski in `L²`, are NOT proved here; a proof of `SVAvgStatement` or `SVUnsmoothStatement`
+must supply them, or `svA` could be Mathlib's junk value `0`. -/
 noncomputable def svA (Y Δ : ℝ) : ℝ := ∫ δ in (0 : ℝ)..Δ, svB Y δ
 
 /-- The averaged block asymptotic:
-`A(Y, Δ) = (3/8) Y² (½ Δ² log(1/Δ) + ¾ Δ²) + o(Δ² Y² log Y)` uniformly for
-`(log Y)⁻⁴ ≤ ΔY ≤ (Y/2)^θ`, and `A(Y, Δ) ≤ C Δ² Y² log Y` for all `0 ≤ Δ`, `ΔY ≤ (Y/2)^θ`. -/
+`A(Y, Δ) = (3/16) Δ² Y² log(1/Δ) + o(Δ² Y² log Y)` uniformly for
+`(log Y)⁻⁴ ≤ ΔY ≤ (Y/2)^θ`, and `A(Y, Δ) ≤ C Δ² Y² log Y` for all `0 ≤ Δ`, `ΔY ≤ (Y/2)^θ`.
+(The main term is `(3/8) Y² · ½ Δ² log(1/Δ)`; terms of size `O(Δ² Y²)` are below the error.) -/
 def AvgBlockAsymp (θ : ℝ) : Prop :=
   (∀ ε > 0, ∃ Y₀ : ℝ, ∀ Y ≥ Y₀, ∀ Δ : ℝ, (Real.log Y)⁻¹ ^ 4 ≤ Δ * Y → Δ * Y ≤ (Y / 2) ^ θ →
-    |svA Y Δ - 3 / 8 * Y ^ 2 * (1 / 2 * Δ ^ 2 * Real.log (1 / Δ) + 3 / 4 * Δ ^ 2)|
+    |svA Y Δ - 3 / 16 * Δ ^ 2 * Y ^ 2 * Real.log (1 / Δ)|
       ≤ ε * Δ ^ 2 * Y ^ 2 * Real.log Y) ∧
   (∃ C Y₀ : ℝ, ∀ Y ≥ Y₀, ∀ Δ : ℝ, 0 ≤ Δ → Δ * Y ≤ (Y / 2) ^ θ →
     svA Y Δ ≤ C * Δ ^ 2 * Y ^ 2 * Real.log Y)
@@ -325,15 +330,21 @@ def BlockAsymp (θ : ℝ) : Prop :=
   (∃ C Y₀ : ℝ, ∀ Y ≥ Y₀, ∀ Δ : ℝ, 0 ≤ Δ → 2 * (Δ * Y) ≤ (Y / 2) ^ θ →
     svB Y Δ ≤ C * Δ * Y ^ 2 * Real.log Y)
 
-/-- STATEMENT, not proved here (run 18 derivation, steps 1–2): averaging over `δ` and
-substituting `h = δy` (Tonelli) gives
+/-- STATEMENT, not proved here: the averaging step of Chan's proof of his Theorem 2.1
+(arXiv math/0206292, under RH there), at leading order and without RH (run 18 derivation,
+steps 1–2). Averaging over `δ` and substituting `h = δy` (Tonelli) gives
 `A(Y, Δ) = ∫₀^{ΔY} ∫_{max(Y/2, h/Δ)}^{Y} f(y, h)² dy/y dh`; `winSq_integral_div_eq` turns the
-inner integral into values of `J(·, h)`, where `ContVarAsymp θ` applies for
-`(log t)⁻⁴ ≤ h ≤ t^θ` and the unconditional bounds of `ContVarSmall.lean` for smaller `h`. -/
+inner integral into values of `J(·, h)`. `ContVarAsymp θ` applies for `(log t)⁻⁴ ≤ h ≤ t^θ`.
+Smaller `h` need the two-sided bounds `contVar_nat_small_bounds` with `contVar_floor_sandwich`
+(`ContVarSmall.lean`), which hold for every `0 ≤ h < 1`, plus the main-term mismatch
+`h t log(1/h)`, which is `O((log Y)⁻⁸ log log Y)` after integrating in `h`; `contVarAsymp_small`
+alone does not suffice, since it stops at `h = (log X)⁻⁴`. -/
 def SVAvgStatement : Prop :=
   ∀ θ : ℝ, 0 < θ → θ < 1 → ContVarAsymp θ → AvgBlockAsymp θ
 
-/-- STATEMENT, not proved here (run 18 derivation, step 3): for `δ ∈ [Δ, Δ(1 + η)]`,
+/-- STATEMENT, not proved here: the unsmoothing step of Chan's proof of Theorem 2.1 (there by
+Cauchy–Schwarz with `η = (log 1/Δ)⁻⁴` and secondary terms), at leading order and without RH
+(run 18 derivation, step 3): for `δ ∈ [Δ, Δ(1 + η)]`,
 `winDev_shift` writes `f(y, Δy) = u - v` with `u = f(y, δy)`, `v = f(y(1 + Δ), (δ - Δ)y)`; over
 `[Y/2, Y] × [Δ, Δ(1 + η)]`, `‖u‖² = A(Y, Δ(1 + η)) - A(Y, Δ)` and, by the substitution
 `w = (1 + Δ)y`, `‖v‖² = A((1 + Δ)Y, ηΔ/(1 + Δ))` exactly; Minkowski and
@@ -344,8 +355,9 @@ def SVUnsmoothStatement : Prop :=
 /-- STATEMENT, not proved here (run 18 derivation, step 4): `I(X, δ) = ∑_{k<K} B(X/2^k, δ)
 + ∫₁^{X/2^K} f(y, δy)² dy`; the blocks give `½(1 - 4^{-K}) δX² log(1/δ) + o(δX² log X)`, the
 rest is `O(4^{-K} δX² log X) + O_{Y₀}(δ)`, and `log X = O(log(1/δ))` on the range of
-`RelVarAsymp A₂`. `1 - 1/A₂ < θ` makes `2δY ≤ (Y/2)^θ` hold for every `Y ≤ X` once `X` is
-large. -/
+`RelVarAsymp A₂`. `K` is fixed from `ε` before `X₀` is chosen, so that `δY ≥ (log Y)⁻⁴` holds for
+the blocks `k < K` at the bottom of the `δ`-range. `1 - 1/A₂ < θ` makes `2δY ≤ (Y/2)^θ` hold for
+every `Y ≤ X` once `X` is large. -/
 def SVDyadicStatement : Prop :=
   ∀ θ : ℝ, 0 < θ → θ < 1 → ∀ A₂ : ℝ, 1 ≤ A₂ → 1 - 1 / A₂ < θ → BlockAsymp θ → RelVarAsymp A₂
 
