@@ -30,3 +30,4 @@ import MPCClean.SVPieces
 import MPCClean.SVDyadic
 import MPCClean.SVUnsmooth
 import MPCClean.SVAvgReduce
+import MPCClean.SVAvgModel
