@@ -31,3 +31,5 @@ import MPCClean.SVDyadic
 import MPCClean.SVUnsmooth
 import MPCClean.SVAvgReduce
 import MPCClean.SVAvgModel
+import MPCClean.SVAvgGeneral
+import MPCClean.SVAvgMain
