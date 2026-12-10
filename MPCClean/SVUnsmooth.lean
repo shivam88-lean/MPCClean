@@ -648,6 +648,10 @@ theorem svUnsmooth_holds : SVUnsmoothStatement := by
           ≤ C * (Δ * (1 + 1)) ^ 2 * Y ^ 2 * Real.log Y :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
           (mul_le_mul_of_nonneg_right hC₀C (sq_nonneg _)) (sq_nonneg _)) hlY0
+      -- name the shifted term, so that `linarith` sees no division inside an atom
+      obtain ⟨V, hVdef⟩ : ∃ V, V = svA ((1 + Δ) * Y) (1 * Δ / (1 + Δ)) := ⟨_, rfl⟩
+      rw [← hVdef] at s1 hS
+      clear hVdef
       have hkey : Δ * svB Y Δ ≤ Δ * (12 * C * Δ * Y ^ 2 * Real.log Y) := by
         linarith
       nlinarith [hkey, hpos]
