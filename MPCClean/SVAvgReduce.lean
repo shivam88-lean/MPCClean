@@ -3,7 +3,8 @@ import MPCClean.SVUnsmooth
 /-!
 # Angle 13 step 12 (run 22): the exact reduction of `A(Y, Δ)` and the upper clause
 
-`SVAvgStatement` (`SVPieces.lean`) is the last unproved step of `SaffariVaughanStatement`: it
+`SVAvgStatement` (`SVPieces.lean`) was the last unproved step of `SaffariVaughanStatement` (run 23
+proves it: `svAvg_holds` in `SVAvgMain.lean`): it
 asks that `ContVarAsymp θ`, the fixed-`h` asymptotic for
 `J(X, h) = ∫₀^X (ψ(y + h) - ψ(y) - h)² dy`, give `AvgBlockAsymp θ`, the asymptotic and the upper
 bound for `A(Y, Δ) = ∫₀^Δ B(Y, δ) dδ`, `B(Y, δ) = ∫_{Y/2}^Y f(y, δy)² dy`,
@@ -30,8 +31,8 @@ Proved here:
   `A(Y, Δ) ≤ K Δ²Y² log Y` for all `Δ ≥ 0` with `ΔY ≤ (Y/2)^θ` and all large `Y`. The proof bounds
   `∫_{Y/2}^Y K(y, h) dy ≤ (2/Y) J(Y, h) ≤ 2K h log Y` and integrates in `h`.
 
-Stated here, not proved: `SVAvgMainStatement`, the asymptotic clause alone
-(`AvgBlockMain θ`). `svAvg_of_main` proves `SVAvgMainStatement → SVAvgStatement`, and
+Stated here: `SVAvgMainStatement`, the asymptotic clause alone (`AvgBlockMain θ`), proved in
+run 23 (`svAvgMain_holds` in `SVAvgMain.lean`). `svAvg_of_main` proves `SVAvgMainStatement → SVAvgStatement`, and
 `fNearOne_of_avgPair_svMain` is the backbone with it.
 
 This formalizes the averaging step of Chan's proof of his Theorem 2.1 (arXiv math/0206292, eqs.
@@ -514,7 +515,8 @@ def AvgBlockMain (θ : ℝ) : Prop :=
     |svA Y Δ - 3 / 16 * Δ ^ 2 * Y ^ 2 * Real.log (1 / Δ)|
       ≤ ε * Δ ^ 2 * Y ^ 2 * Real.log Y
 
-/-- STATEMENT, not proved here: `ContVarAsymp θ` gives the asymptotic clause `AvgBlockMain θ`.
+/-- STATEMENT, proved in run 23 (`svAvgMain_holds` in `SVAvgMain.lean`, which uses the small-`h`
+bounds for every `h < 1`): `ContVarAsymp θ` gives the asymptotic clause `AvgBlockMain θ`.
 Route (run 22 plan): `svA_eq_contVar` writes `A(Y, Δ)` through `J(t, h)` for `t ∈ [Y/2, Y]`;
 replace `J(t, h)` by `ht log(t/h)` with error `ε ht log t` where `ContVarAsymp θ` applies
 (`(log t)⁻⁴ ≤ h ≤ t^θ`), and by `ht log t` with error `δ ht log t + O(ht)` below that

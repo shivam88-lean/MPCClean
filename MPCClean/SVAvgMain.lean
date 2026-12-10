@@ -24,7 +24,10 @@ The assembly of the pieces in `SVAvgGeneral.lean`.
 
 This is Chan's averaging step (arXiv math/0206292, eqs. (7)–(8), under RH there) at leading order
 and without RH, and with the Saffari–Vaughan passage as a whole it is known mathematics in
-substance. Nothing here bears on whether `AvgPairHyp η` (the core barrier) holds.
+substance. It is an implication: its hypothesis `ContVarAsymp θ` is itself open (it follows from
+`AvgPairHyp η` for `θ < η/(1 + η)` through Lean-checked steps, `discreteToCont_holds`), so it is
+not an unconditional advance on Chan's theorem. `goldstonMontgomery_of_gmConverse` records that
+`GoldstonMontgomeryStatement` now follows from `GMConverseStatement` alone. Nothing here bears on whether `AvgPairHyp η` (the core barrier) holds.
 -/
 
 open Filter Set
@@ -231,6 +234,12 @@ theorem fNearOne_of_avgPair_gmc (h4 : GMConverseStatement) {η : ℝ} (hη0 : 0 
     ∀ η' ∈ Set.Ioo 0 η, FNearOne 1 (1 + η') :=
   fNearOne_of_avgPair_two_split saffariVaughan_holds h4 hη0 hη1 hP
 
+/-- **`GoldstonMontgomeryStatement` from `GMConverseStatement` alone**: the other two inputs of
+`goldstonMontgomery_of_split` are theorems (`discreteToCont_holds`, `saffariVaughan_holds`). -/
+theorem goldstonMontgomery_of_gmConverse (h : GMConverseStatement) :
+    GoldstonMontgomeryStatement :=
+  goldstonMontgomery_of_split discreteToCont_holds saffariVaughan_holds h
+
 end MPCClean
 
 #print axioms MPCClean.svModel_split
@@ -239,3 +248,4 @@ end MPCClean
 #print axioms MPCClean.svAvg_holds
 #print axioms MPCClean.saffariVaughan_holds
 #print axioms MPCClean.fNearOne_of_avgPair_gmc
+#print axioms MPCClean.goldstonMontgomery_of_gmConverse

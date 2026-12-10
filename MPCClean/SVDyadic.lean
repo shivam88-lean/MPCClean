@@ -30,7 +30,7 @@ Proved here:
 
 So `SaffariVaughanStatement` rested on two unproved steps, `SVAvgStatement` and
 `SVUnsmoothStatement` (`fNearOne_of_avgPair_sv_two`); run 21 proves the second
-(`svUnsmooth_holds` in `SVUnsmooth.lean`), leaving `SVAvgStatement` (`fNearOne_of_avgPair_sv_one`).
+(`svUnsmooth_holds` in `SVUnsmooth.lean`), leaving `SVAvgStatement` (`fNearOne_of_avgPair_sv_one`), which run 23 proves (`svAvg_holds`).
 
 This is a variant of the dyadic summation in Chan's proof of Theorem 2.1 (arXiv math/0206292), at
 leading order: here the blocks are unsmoothed before they are summed, `K` is fixed rather than of

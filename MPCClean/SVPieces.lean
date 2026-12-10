@@ -3,8 +3,9 @@ import MPCClean.DiscreteToCont
 /-!
 # Angle 13 step 9 (run 19): the exact pieces of the Saffari–Vaughan passage
 
-`SaffariVaughanStatement` (`GMSplit.lean`) is one of the two unproved named inputs left in the
-backbone `fNearOne_of_avgPair_two_split` (`DiscreteToCont.lean`). It asks that the fixed-`h`
+`SaffariVaughanStatement` (`GMSplit.lean`) was one of the two unproved named inputs left in the
+backbone `fNearOne_of_avgPair_two_split` (`DiscreteToCont.lean`); run 23 proves it
+(`saffariVaughan_holds` in `SVAvgMain.lean`). It asks that the fixed-`h`
 asymptotic `ContVarAsymp θ`,
 `J(X, h) = ∫₀^X (ψ(y + h) - ψ(y) - h)² dy = hX log(X/h) + o(hX log X)`,
 give Goldston's relative-`δ` asymptotic `RelVarAsymp A₂` (notes, arXiv math/0412313, eq. 9.1) when
@@ -31,7 +32,8 @@ Proved here (exact statements, no hypotheses beyond those displayed):
   `∫_a^b f(y, h)² dy/y = J(b, h)/b - J(a, h)/a + ∫_a^b J(t, h) t⁻² dt`. The inputs are that `ψ` is
   measurable and right-continuous (it is a step function in `⌊y⌋`).
 
-Stated here as `Prop`s, with the ranges the run 18 review asked for (the first is not proved;
+Stated here as `Prop`s, with the ranges the run 18 review asked for (`SVAvgStatement` is proved in run 23,
+`svAvg_holds` in `SVAvgMain.lean`;
 `SVUnsmoothStatement` is proved in run 21, `svUnsmooth_holds` in `SVUnsmooth.lean`, and
 `SVDyadicStatement` in run 20, `svDyadic_holds` in `SVDyadic.lean`):
 
@@ -332,7 +334,8 @@ def BlockAsymp (θ : ℝ) : Prop :=
   (∃ C Y₀ : ℝ, ∀ Y ≥ Y₀, ∀ Δ : ℝ, 0 ≤ Δ → 2 * (Δ * Y) ≤ (Y / 2) ^ θ →
     svB Y Δ ≤ C * Δ * Y ^ 2 * Real.log Y)
 
-/-- STATEMENT, not proved here: the averaging step of Chan's proof of his Theorem 2.1
+/-- STATEMENT, proved in run 23 (`svAvg_holds` in `SVAvgMain.lean`): the averaging step of Chan's
+proof of his Theorem 2.1
 (arXiv math/0206292, under RH there), at leading order and without RH (run 18 derivation,
 steps 1–2). Run 22 (`SVAvgReduce.lean`) proves the exact reduction below (`svA_eq_reduced`,
 `svA_eq_contVar`) and the upper clause (`avgBlock_upper`), and reduces this statement to its

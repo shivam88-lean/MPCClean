@@ -62,7 +62,9 @@ The inputs, as stated below, and where they come from:
   compose to it (`goldstonMontgomery_of_split` in `GMSplit.lean`). Run 18 proves the first,
   `DiscreteToContStatement` (`discreteToCont_holds` in `DiscreteToCont.lean`), which covers the
   edge windows, the windows shorter than 1 and the interpolation; `fNearOne_of_avgPair_two_split`
-  there needs only `SaffariVaughanStatement` and `GMConverseStatement`.
+  there needs only `SaffariVaughanStatement` and `GMConverseStatement`. Run 23 proves the first
+  (`saffariVaughan_holds` in `SVAvgMain.lean`), so `GoldstonMontgomeryStatement` follows from
+  `GMConverseStatement` alone (`goldstonMontgomery_of_gmConverse`).
 -/
 
 open Finset Filter

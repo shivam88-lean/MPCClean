@@ -128,7 +128,7 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
 - `MPCClean/GMSplit.lean`: run 17, `GoldstonMontgomeryStatement` split into three named inputs along
   Goldston's notes §9: `DiscreteToContStatement` (discrete integer-`H` variance to the continuous
   `J(X, h) = ∫₀^X (ψ(y+h) - ψ(y) - h)² dy`, elementary), `SaffariVaughanStatement` (fixed `h` to
-  relative `δy`, known in substance) and `GMConverseStatement` (Theorem 7's converse with `A₁ = 1`,
+  relative `δy`, known in substance; proved in run 23) and `GMConverseStatement` (Theorem 7's converse with `A₁ = 1`,
   known). `goldstonMontgomery_of_split` proves that they compose to `GoldstonMontgomeryStatement`, and
   `fNearOne_of_avgPair_split` is the backbone with them. Toward the first: the exact step-function
   identity `J(X, h) = ∑_{n<X} ((1-f)(ψ(n+H) - ψ(n) - h)² + f(ψ(n+H+1) - ψ(n) - h)²)`, `H = ⌊h⌋`,
@@ -149,8 +149,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`contVar_int_bound`: the edge-window bound is `o(HN log N)` because `H² ≤ N^{2β}` and
   `log N = o(N^{1-2β})`), the interpolation `contVar_interp` with an `O(N)` remainder
   (`interp_rem_bound`, Chebyshev) and the interpolation defect of `t log t` (`interp_mul_log_bound`),
-  and the floor sandwich. `fNearOne_of_avgPair_two_split` is the backbone with two unproved named
-  inputs left, `SaffariVaughanStatement` and `GMConverseStatement`, plus RH inside `FNearOne` and the
+  and the floor sandwich. `fNearOne_of_avgPair_two_split` is the backbone with two named inputs,
+  `SaffariVaughanStatement` (proved in run 23) and `GMConverseStatement`, plus RH inside `FNearOne` and the
   open hypothesis `AvgPairHyp η`.
 - `MPCClean/SVPieces.lean`: run 19, the exact pieces of the Saffari–Vaughan passage
   (`SaffariVaughanStatement`). Proved: the window identity
@@ -160,7 +160,7 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `∫_a^b f(y, h)² dy/y = J(b, h)/b - J(a, h)/a + ∫_a^b J(t, h) t⁻² dt`
   (`winSq_integral_div_eq`, from the general `integral_div_eq_of_primitive` and the measurability
   and right-continuity of `ψ`). Stated as `Prop`s: the averaged block asymptotic
-  (`SVAvgStatement`), unsmoothing (`SVUnsmoothStatement`, proved in run 21) and the dyadic sum
+  (`SVAvgStatement`, proved in run 23), unsmoothing (`SVUnsmoothStatement`, proved in run 21) and the dyadic sum
   (`SVDyadicStatement`, proved in run 20); `saffariVaughan_of_split` checks that they compose to
   `SaffariVaughanStatement`, and `fNearOne_of_avgPair_sv_split` is the backbone with them.
 - `MPCClean/SVDyadic.lean`: run 20, `SVDyadicStatement` proved (`svDyadic_holds`): `BlockAsymp θ`
@@ -170,7 +170,7 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `2Y₁(ψ(4Y₁) + 2Y₁)² + (4/3) C δ Z² log Z` from the block upper bound (`relSq_integral_le_blocks`); the
   blocks `X/2^k`, `k ≤ K`, meet both hypotheses of `BlockAsymp θ` on the range of `RelVarAsymp A₂`
   (`block_lower_cond`, `upper_cond`). `fNearOne_of_avgPair_sv_two` is the backbone with two
-  Saffari–Vaughan steps left (`SVAvgStatement`, `SVUnsmoothStatement`) plus `GMConverseStatement`,
+  Saffari–Vaughan steps as hypotheses (`SVAvgStatement`, `SVUnsmoothStatement`; both now proved) plus `GMConverseStatement`,
   RH inside `FNearOne` and the open hypothesis `AvgPairHyp η`.
 - `MPCClean/SVUnsmooth.lean`: run 21, `SVUnsmoothStatement` proved (`svUnsmooth_holds`):
   `AvgBlockAsymp θ` gives `BlockAsymp θ`. Steps: `δ ↦ B(Y, δ)` is measurable and interval integrable
@@ -180,7 +180,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   with `f(y, Δy) = u - v` (`winDev_shift`), integrated over `y ∈ [Y/2, Y]` and
   `δ ∈ [Δ, Δ(1 + t²)]` (`block_sandwich`, `avg_sandwich`); and the bookkeeping with
   `t = ε/(ε + 5 + 12C)` (`unsmooth_combine`, `main_term_bound`, `shifted_upper`).
-  `fNearOne_of_avgPair_sv_one` is the backbone with one Saffari–Vaughan step left (`SVAvgStatement`)
+  `fNearOne_of_avgPair_sv_one` is the backbone with one Saffari–Vaughan step as a hypothesis
+  (`SVAvgStatement`, proved in run 23)
   plus `GMConverseStatement`, RH inside `FNearOne` and the open hypothesis `AvgPairHyp η`.
 - `MPCClean/SVAvgReduce.lean`: run 22, toward `SVAvgStatement`. Fubini–Tonelli on a rectangle for
   bounded measurable functions (`intervalIntegral_swap_of_bound`); the substitution `h = δy`
@@ -188,8 +189,27 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `A(Y, Δ) = ∫₀^{ΔY} ∫_{max(Y/2, h/Δ)}^Y f(y, h)² dy/y dh` for `Y ≥ 2`, `Δ > 0` (`svA_eq_reduced`)
   and its form through `J` (`svA_eq_contVar`); `J(Y, h) ≤ K hY log Y` for `0 ≤ h ≤ Y^θ` from
   `ContVarAsymp θ` (`contVar_upper`); and the upper clause of `AvgBlockAsymp θ`
-  (`avgBlock_upper`). The asymptotic clause is stated as `SVAvgMainStatement`;
+  (`avgBlock_upper`). The asymptotic clause is stated as `SVAvgMainStatement` (proved in run 23);
   `svAvg_of_main` and `fNearOne_of_avgPair_svMain` reduce the backbone to it.
+- `MPCClean/SVAvgModel.lean`: run 22, the model density `m(y, h) = h(log(y/h) + 1)` (`svModel`) and
+  its average `∫₀^Δ ∫_{Y/2}^Y m(y, δy) dy dδ = (3/16) Δ²Y² log(1/Δ) + (9/32) Δ²Y²` (`svModel_avg`).
+- `MPCClean/SVAvgGeneral.lean`: run 23, the pieces of `SVAvgMainStatement`. The reduction for a
+  general bounded measurable integrand,
+  `∫₀^Δ ∫_{Y/2}^Y g(y, δy) dy dδ = ∫₀^{ΔY} ∫_{max(Y/2, h/Δ)}^Y g(y, h)/y dy dh` (`genAvg_eq_reduced`);
+  `|m(y, h)| ≤ y + D² + D` (`svModel_abs_le`); integration by parts for the model and for `f² - m`
+  against `J_M(t, h) = ht log(t/h)` and `E = J - J_M` (`svModel_integral_div_eq`,
+  `winSq_sub_model_integral_div_eq`); `|∫_a^b (f² - m)/y| ≤ 3β` when `|E(t, h)| ≤ βt` on `[a, b]`,
+  `b ≤ 2a` (`abs_integral_sub_model_le`); the unconditional small-window bound
+  `|J(X, h) - hX log X| ≤ δ hX log X + (4 + 2·smallC) hX` for all `0 ≤ h < 1` (`contVar_small_real`);
+  and the pointwise error `|E(t, h)| ≤ (ε h log Y + (4 + 2·smallC) h + 4h log log Y + H) t` from
+  `ContVarAsymp θ` (`svE_bound`).
+- `MPCClean/SVAvgMain.lean`: run 23, `SVAvgMainStatement` proved (`svAvgMain_holds`), hence
+  `SVAvgStatement` (`svAvg_holds`) and `SaffariVaughanStatement` (`saffariVaughan_holds`).
+  `goldstonMontgomery_of_gmConverse` derives `GoldstonMontgomeryStatement` from `GMConverseStatement`
+  alone, and `fNearOne_of_avgPair_gmc` is the backbone with one unproved named input left,
+  `GMConverseStatement` (Goldston–Montgomery 1987, converse direction), plus RH inside `FNearOne`
+  and the open hypothesis `AvgPairHyp η`. These are implications: `ContVarAsymp θ` and
+  `AvgPairHyp η` are open, and nothing here bears on the core barrier.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.

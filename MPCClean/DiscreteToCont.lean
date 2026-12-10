@@ -29,8 +29,9 @@ proves the part `1 ≤ h ≤ X^θ` from `VarianceAsymp η` (`contVarAsymp_large`
    (`contVar_floor_sandwich`), and `⌊h⌋ + 1 ≤ X^θ + 1 ≤ (X/2)^β ≤ ⌊X⌋^β` for large `X`
    (`range_aux`, since `θ < β`).
 
-Consequences: `fNearOne_of_avgPair_two_split` is the backbone with two unproved named inputs,
-`SaffariVaughanStatement` and `GMConverseStatement`, besides RH (inside `FNearOne`) and the open
+Consequences: `fNearOne_of_avgPair_two_split` is the backbone with two named inputs,
+`SaffariVaughanStatement` (proved in run 23, `saffariVaughan_holds`) and `GMConverseStatement`,
+besides RH (inside `FNearOne`) and the open
 hypothesis `AvgPairHyp η`. Nothing here is new mathematics, and nothing here bears on whether
 `AvgPairHyp η` (the core barrier) holds.
 -/
@@ -451,7 +452,8 @@ theorem discreteToCont_holds : DiscreteToContStatement := by
   · exact hX₁ X (le_trans (le_max_left _ _) hX) h hlo h1
   · exact hX₂ X (le_trans (le_max_right _ _) hX) h (not_lt.mp h1) hhi
 
-/-- **The backbone with two unproved named inputs**: under RH (inside `FNearOne`), the open
+/-- **The backbone with two named inputs** (run 23 proves `SaffariVaughanStatement`; the backbone
+without it is `fNearOne_of_avgPair_gmc` in `SVAvgMain.lean`): under RH (inside `FNearOne`), the open
 hypothesis `AvgPairHyp η`, `SaffariVaughanStatement` and `GMConverseStatement` give
 `F(α) = 1 + o(1)` uniformly on `[1, 1 + η']` for every `η' ∈ (0, η)`. -/
 theorem fNearOne_of_avgPair_two_split (h2 : SaffariVaughanStatement)

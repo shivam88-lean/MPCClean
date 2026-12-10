@@ -32,8 +32,10 @@ Proved here (no arithmetic hypothesis unless named):
   `h log(1/h) ≤ 4h log log Y + (log Y)⁻⁴`, from `log(ℓ/h) ≤ ℓ/h - 1` with `ℓ = (log Y)⁻⁴ ≤ H`.
 
 This formalizes the averaging step of Chan's proof of his Theorem 2.1 (arXiv math/0206292, eqs.
-(7)–(8), under RH there and for `X^ε ≤ h`) at leading order, reaching down to `h = 0` through the
-unconditional small-`h` bounds. Nothing here is new mathematics, and nothing here bears on whether
+(7)–(8), under RH there and for `X^ε ≤ h`) at leading order. Windows `h < 1` use unconditional
+bounds (the prime number theorem); windows `1 ≤ h ≤ (Y/2)^θ` use the hypothesis `ContVarAsymp θ`,
+where Chan uses RH for the small ones. `ContVarAsymp θ` is itself open: it follows from
+`AvgPairHyp η` for `θ < η/(1 + η)` through Lean-checked steps. Nothing here is new mathematics, and nothing here bears on whether
 `AvgPairHyp η` (the core barrier) holds.
 -/
 

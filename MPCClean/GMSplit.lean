@@ -16,7 +16,8 @@ The chain, for `0 < η' < η < 1`:
    `ContVarAsymp θ` for every `θ < η/(1+η)`:
    `J(X, h) = ∫₀^X (ψ(y + h) - ψ(y) - h)² dy = hX log(X/h) + o(hX log X)`,
    uniformly for real `h` with `(log X)⁻⁴ ≤ h ≤ X^θ`.
-2. `SaffariVaughanStatement` (a standard method, unverified in this form; not proved here): the
+2. `SaffariVaughanStatement` (a standard method; proved in run 23, `saffariVaughan_holds` in
+   `SVAvgMain.lean`): the
    fixed-`h` to `δx` direction is Chan's Theorem 2.1 (arXiv math/0206292), under RH and with
    secondary terms for `X^ε ≤ h ≤ X^{1-ε}`, by "the method of Saffari and Vaughan employed in
    Goldston and Montgomery"; run 18 derived the leading-order form used here without RH, on paper:
@@ -46,7 +47,8 @@ Proved here toward step 1 (exact identities, no hypotheses beyond those displaye
 * `contVar_small`: for `0 ≤ h < 1`, `J(X, h) = h ∑_{m≤X} Λ(m)² - 2h² ψ(X) + Xh²` (in range-sum form),
   the windows shorter than 1, where the prime number theorem alone gives `J ~ hX log X`.
 
-Not proved here: steps 2 and 3. Step 1 is finished in `ContVarSmall.lean` (windows shorter than 1)
+Not proved here: step 3 (`GMConverseStatement`). Step 2 is proved in run 23
+(`saffariVaughan_holds` in `SVAvgMain.lean`). Step 1 is finished in `ContVarSmall.lean` (windows shorter than 1)
 and `DiscreteToCont.lean` (`discreteToCont_holds`).
 The edge-window bound `|primeVar X H - J(X, H)| ≤ 3H (H (log(X + H) + 1))²` for `1 ≤ H ≤ X` is
 proved in `EdgeWindows.lean` (`abs_primeVar_sub_contVar_le`). Nothing here is new mathematics,
@@ -260,7 +262,8 @@ def DiscreteToContStatement : Prop :=
   ∀ η : ℝ, 0 < η → η < 1 → VarianceAsymp η →
     ∀ θ : ℝ, 0 < θ → θ < η / (1 + η) → ContVarAsymp θ
 
-/-- STATEMENT of a standard step, unverified in this form; not proved here. It is the
+/-- STATEMENT of a standard step, proved in run 23 (`saffariVaughan_holds` in `SVAvgMain.lean`),
+from `ContVarAsymp θ` alone and without RH. It is the
 Saffari–Vaughan method run from fixed `h` to relative `δy`, as in Chan's Theorem 2.1
 (arXiv math/0206292), which assumes RH and works with secondary terms for `X^ε ≤ h ≤ X^{1-ε}`.
 Run 18 derived this leading-order form on paper without RH, and an independent review found no

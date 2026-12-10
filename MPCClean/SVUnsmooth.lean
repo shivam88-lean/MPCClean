@@ -34,7 +34,7 @@ Proved here:
   `12 max(C, 0)` (from `η = t = 1`).
 
 `fNearOne_of_avgPair_sv_one` is the backbone with one Saffari–Vaughan step left
-(`SVAvgStatement`), plus `GMConverseStatement`, RH inside `FNearOne` and the open hypothesis
+(`SVAvgStatement`, proved in run 23: `svAvg_holds` in `SVAvgMain.lean`), plus `GMConverseStatement`, RH inside `FNearOne` and the open hypothesis
 `AvgPairHyp η`.
 
 This is the unsmoothing step of Chan's proof of his Theorem 2.1 (arXiv math/0206292, under RH
@@ -661,7 +661,8 @@ theorem svUnsmooth_holds : SVUnsmoothStatement := by
 
 /-- **The backbone with one Saffari–Vaughan step left**: under RH (inside `FNearOne`), the open
 hypothesis `AvgPairHyp η`, `SVAvgStatement` and `GMConverseStatement` give `F(α) = 1 + o(1)`
-uniformly on `[1, 1 + η']` for every `η' ∈ (0, η)`. -/
+uniformly on `[1, 1 + η']` for every `η' ∈ (0, η)`. (Run 23 proves `SVAvgStatement`; the backbone
+without it is `fNearOne_of_avgPair_gmc` in `SVAvgMain.lean`.) -/
 theorem fNearOne_of_avgPair_sv_one (h1 : SVAvgStatement) (h4 : GMConverseStatement) {η : ℝ}
     (hη0 : 0 < η) (hη1 : η < 1) (hP : AvgPairHyp η) :
     ∀ η' ∈ Set.Ioo 0 η, FNearOne 1 (1 + η') :=
