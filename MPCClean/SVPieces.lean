@@ -334,7 +334,9 @@ def BlockAsymp (θ : ℝ) : Prop :=
 
 /-- STATEMENT, not proved here: the averaging step of Chan's proof of his Theorem 2.1
 (arXiv math/0206292, under RH there), at leading order and without RH (run 18 derivation,
-steps 1–2). Averaging over `δ` and substituting `h = δy` (Tonelli) gives
+steps 1–2). Run 22 (`SVAvgReduce.lean`) proves the exact reduction below (`svA_eq_reduced`,
+`svA_eq_contVar`) and the upper clause (`avgBlock_upper`), and reduces this statement to its
+asymptotic clause (`svAvg_of_main : SVAvgMainStatement → SVAvgStatement`). Averaging over `δ` and substituting `h = δy` (Tonelli) gives
 `A(Y, Δ) = ∫₀^{ΔY} ∫_{max(Y/2, h/Δ)}^{Y} f(y, h)² dy/y dh`; `winSq_integral_div_eq` turns the
 inner integral into values of `J(·, h)`. `ContVarAsymp θ` applies for `(log t)⁻⁴ ≤ h ≤ t^θ`.
 Smaller `h` need the two-sided bounds `contVar_nat_small_bounds` with `contVar_floor_sandwich`

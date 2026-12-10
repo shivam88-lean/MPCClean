@@ -34,8 +34,10 @@ Stated here, not proved: `SVAvgMainStatement`, the asymptotic clause alone
 (`AvgBlockMain θ`). `svAvg_of_main` proves `SVAvgMainStatement → SVAvgStatement`, and
 `fNearOne_of_avgPair_svMain` is the backbone with it.
 
-This formalizes the averaging step of Chan's proof of his Theorem 2.1 (arXiv math/0206292, under
-RH there) at leading order; the reduction is exact and needs no hypothesis. Nothing here is new
+This formalizes the averaging step of Chan's proof of his Theorem 2.1 (arXiv math/0206292, eqs.
+(7)–(8), under RH there and for `X^ε ≤ h`) at leading order; the reduction is exact and needs no
+hypothesis, and the upper clause reaches down to `h = 0` through the unconditional small-`h`
+bounds instead of Chan's RH bound. Nothing here is new
 mathematics, and nothing here bears on whether `AvgPairHyp η` (the core barrier) holds.
 -/
 
