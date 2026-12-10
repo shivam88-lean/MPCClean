@@ -55,9 +55,7 @@ theorem intervalIntegral_swap_of_bound {F : ℝ → ℝ → ℝ} {a b c d M : �
   have hfin : ((MeasureTheory.volume : MeasureTheory.Measure ℝ).prod
       (MeasureTheory.volume : MeasureTheory.Measure ℝ)) (Set.Ioc a b ×ˢ Set.Ioc c d) ≠ ⊤ := by
     rw [MeasureTheory.Measure.prod_prod]
-    first
-    | exact ENNReal.mul_ne_top measure_Ioc_lt_top.ne measure_Ioc_lt_top.ne
-    | (rw [Real.volume_Ioc, Real.volume_Ioc]; exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top)
+    exact ENNReal.mul_ne_top measure_Ioc_lt_top.ne measure_Ioc_lt_top.ne
   have hint : MeasureTheory.Integrable (Function.uncurry F)
       ((MeasureTheory.volume.restrict (Set.Ioc a b)).prod
         (MeasureTheory.volume.restrict (Set.Ioc c d))) := by
@@ -84,7 +82,7 @@ theorem measurable_uncurry_winSq : Measurable (fun p : ℝ × ℝ => winSq p.2 p
     (measurable_psi.comp measurable_fst)).sub measurable_snd).pow_const 2
 
 /-- For `0 ≤ h ≤ D` and `0 ≤ y ≤ W`: `f(y, h)² ≤ (ψ(W + D) + D)²`. -/
-theorem winSq_le_of_le {h D y W : ℝ} (hh0 : 0 ≤ h) (hhD : h ≤ D) (hy0 : 0 ≤ y) (hyW : y ≤ W) :
+theorem winSq_le_of_le {h D y W : ℝ} (hh0 : 0 ≤ h) (hhD : h ≤ D) (_hy0 : 0 ≤ y) (hyW : y ≤ W) :
     winSq h y ≤ (Chebyshev.psi (W + D) + D) ^ 2 := by
   have hm1 : Chebyshev.psi y ≤ Chebyshev.psi (y + h) := Chebyshev.psi_mono (by linarith)
   have hm2 : Chebyshev.psi (y + h) ≤ Chebyshev.psi (W + D) := Chebyshev.psi_mono (by linarith)
@@ -169,24 +167,15 @@ theorem measurable_uncurry_svK (Δ : ℝ) : Measurable (Function.uncurry (svK Δ
   rw [e]
   have hs : MeasurableSet {p : ℝ × ℝ | p.2 ≤ Δ * p.1} :=
     measurableSet_le measurable_snd (measurable_fst.const_mul Δ)
-  have hw : Measurable fun p : ℝ × ℝ => winSq p.2 p.1 / p.1 := by
-    first
-    | exact measurable_uncurry_winSq.div measurable_fst
-    | fun_prop
-    | measurability
+  have hw : Measurable fun p : ℝ × ℝ => winSq p.2 p.1 / p.1 :=
+    measurable_uncurry_winSq.div measurable_fst
   exact Measurable.ite hs hw measurable_const
 
-theorem measurable_svK_h (Δ y : ℝ) : Measurable (svK Δ y) := by
-  first
-  | exact (measurable_uncurry_svK Δ).of_uncurry_left
-  | exact (measurable_uncurry_svK Δ).comp (measurable_const.prodMk measurable_id)
-  | exact (measurable_uncurry_svK Δ).comp (measurable_const.prod_mk measurable_id)
+theorem measurable_svK_h (Δ y : ℝ) : Measurable (svK Δ y) :=
+  (measurable_uncurry_svK Δ).of_uncurry_left
 
-theorem measurable_svK_y (Δ h : ℝ) : Measurable fun y => svK Δ y h := by
-  first
-  | exact (measurable_uncurry_svK Δ).of_uncurry_right
-  | exact (measurable_uncurry_svK Δ).comp (measurable_id.prodMk measurable_const)
-  | exact (measurable_uncurry_svK Δ).comp (measurable_id.prod_mk measurable_const)
+theorem measurable_svK_y (Δ h : ℝ) : Measurable fun y => svK Δ y h :=
+  (measurable_uncurry_svK Δ).of_uncurry_right
 
 /-- `h ↦ K(y, h)` is interval integrable on `[0, ΔY]` (`Δ ≥ 0`, `1 ≤ y ≤ Y`). -/
 theorem svK_h_intervalIntegrable {Δ y Y : ℝ} (hΔ : 0 ≤ Δ) (hy1 : 1 ≤ y) (hyY : y ≤ Y) :
@@ -507,7 +496,7 @@ theorem avgBlock_upper {θ : ℝ} (hθ0 : 0 < θ) (hC : ContVarAsymp θ) :
   have hmono : ∫ h in (0 : ℝ)..(Δ * Y), ∫ y in (Y / 2)..Y, svK Δ y h
       ≤ ∫ h in (0 : ℝ)..(Δ * Y), 2 * K * Real.log Y * h :=
     intervalIntegral.integral_mono_on hb0 hGint
-      ((continuous_mul_left (2 * K * Real.log Y)).intervalIntegrable _ _) hpt
+      ((by fun_prop : Continuous fun h : ℝ => 2 * K * Real.log Y * h).intervalIntegrable _ _) hpt
   have hcalc : ∫ h in (0 : ℝ)..(Δ * Y), 2 * K * Real.log Y * h
       = K * Δ ^ 2 * Y ^ 2 * Real.log Y := by
     rw [intervalIntegral.integral_const_mul, integral_id]
