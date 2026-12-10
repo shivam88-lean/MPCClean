@@ -39,8 +39,11 @@ Proved here:
 
 This is the unsmoothing step of Chan's proof of his Theorem 2.1 (arXiv math/0206292, under RH
 there, by Cauchy–Schwarz), at leading order and without RH; here the elementary inequality
-`2|uv| ≤ tu² + v²/t` replaces Cauchy–Schwarz. Nothing here is new mathematics, and nothing here
-bears on whether `AvgPairHyp η` (the core barrier) holds.
+`2|uv| ≤ tu² + v²/t` replaces Cauchy–Schwarz. "Without RH" describes the implication only: the
+bound on the shifted term at small scales, which Chan takes from RH-type estimates, is here the
+upper-bound clause of `AvgBlockAsymp θ`, which `SVAvgStatement` must supply (RH sits inside
+`FNearOne` in the backbone anyway). Nothing here is new mathematics, and nothing here bears on
+whether `AvgPairHyp η` (the core barrier) holds.
 -/
 
 open Filter Set

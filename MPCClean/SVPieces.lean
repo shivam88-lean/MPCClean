@@ -31,8 +31,9 @@ Proved here (exact statements, no hypotheses beyond those displayed):
   `∫_a^b f(y, h)² dy/y = J(b, h)/b - J(a, h)/a + ∫_a^b J(t, h) t⁻² dt`. The inputs are that `ψ` is
   measurable and right-continuous (it is a step function in `⌊y⌋`).
 
-Stated here as `Prop`s, with the ranges the run 18 review asked for (the first two are not proved;
-`SVDyadicStatement` is proved in run 20, `svDyadic_holds` in `SVDyadic.lean`):
+Stated here as `Prop`s, with the ranges the run 18 review asked for (the first is not proved;
+`SVUnsmoothStatement` is proved in run 21, `svUnsmooth_holds` in `SVUnsmooth.lean`, and
+`SVDyadicStatement` in run 20, `svDyadic_holds` in `SVDyadic.lean`):
 
 * `SVAvgStatement`: `ContVarAsymp θ` gives `AvgBlockAsymp θ`, the averaged asymptotic
   `A(Y, Δ) = (3/16)Δ²Y² log(1/Δ) + o(Δ²Y² log Y)` for `(log Y)⁻⁴ ≤ ΔY ≤ (Y/2)^θ`, plus the
@@ -303,11 +304,11 @@ theorem winSq_integral_div_eq (h : ℝ) (hh : 0 ≤ h) {a b : ℝ} (ha : 0 < a) 
 /-- `B(Y, δ) = ∫_{Y/2}^{Y} f(y, δy)² dy`, one dyadic block of `I(X, δ)`. -/
 noncomputable def svB (Y δ : ℝ) : ℝ := ∫ y in (Y / 2)..Y, winSq (δ * y) y
 
-/-- `A(Y, Δ) = ∫₀^Δ B(Y, δ) dδ`. `δ ↦ B(Y, δ)` is continuous (for fixed `δ₀` the map
-`δ ↦ f(y, δy)` is discontinuous at `δ₀` for only finitely many `y ∈ [Y/2, Y]`; bounded convergence),
-so this is a genuine integral. That continuity, and the joint measurability needed for Tonelli and
-for Minkowski in `L²`, are NOT proved here; a proof of `SVAvgStatement` or `SVUnsmoothStatement`
-must supply them, or `svA` could be Mathlib's junk value `0`. -/
+/-- `A(Y, Δ) = ∫₀^Δ B(Y, δ) dδ`. For `Y ≥ 0`, `δ ↦ B(Y, δ)` is measurable and bounded on every
+`[a, b] ⊆ [0, ∞)`, hence interval integrable there (run 21: `measurable_svB`,
+`svB_intervalIntegrable` in `SVUnsmooth.lean`), so for `Y, Δ ≥ 0` this is a genuine integral and not
+Mathlib's junk value `0`. (`δ ↦ B(Y, δ)` is also continuous, by bounded convergence, but that is not
+proved and not needed.) -/
 noncomputable def svA (Y Δ : ℝ) : ℝ := ∫ δ in (0 : ℝ)..Δ, svB Y δ
 
 /-- The averaged block asymptotic:
@@ -343,13 +344,14 @@ alone does not suffice, since it stops at `h = (log X)⁻⁴`. -/
 def SVAvgStatement : Prop :=
   ∀ θ : ℝ, 0 < θ → θ < 1 → ContVarAsymp θ → AvgBlockAsymp θ
 
-/-- STATEMENT, not proved here: the unsmoothing step of Chan's proof of Theorem 2.1 (there by
-Cauchy–Schwarz with `η = (log 1/Δ)⁻⁴` and secondary terms), at leading order and without RH
-(run 18 derivation, step 3): for `δ ∈ [Δ, Δ(1 + η)]`,
-`winDev_shift` writes `f(y, Δy) = u - v` with `u = f(y, δy)`, `v = f(y(1 + Δ), (δ - Δ)y)`; over
+/-- STATEMENT, proved in run 21 (`svUnsmooth_holds` in `SVUnsmooth.lean`): the unsmoothing step of
+Chan's proof of Theorem 2.1 (there under RH, by Cauchy–Schwarz with `η = (log 1/Δ)⁻⁴` and secondary
+terms), at leading order and without RH: for `δ ∈ [Δ, Δ(1 + η)]`, `winDev_shift` writes
+`f(y, Δy) = u - v` with `u = f(y, δy)`, `v = f(y(1 + Δ), (δ - Δ)y)`; over
 `[Y/2, Y] × [Δ, Δ(1 + η)]`, `‖u‖² = A(Y, Δ(1 + η)) - A(Y, Δ)` and, by the substitution
-`w = (1 + Δ)y`, `‖v‖² = A((1 + Δ)Y, ηΔ/(1 + Δ))` exactly; Minkowski and
-`sq_sub_le_of_abs_sqrt_sub_le` give `B = (3/8)ΔY² log(1/Δ) + O((√η + ε/η)ΔY² log Y + ΔY²)`. -/
+`w = (1 + Δ)y`, `‖v‖² = A((1 + Δ)Y, ηΔ/(1 + Δ))` exactly. The proof uses the pointwise bounds
+`t(u - v)² ≤ t(1 + t)u² + (1 + t)v²` and `t(1 - t)u² - (1 - t)v² ≤ t(u - v)²` with `η = t²`, not
+Minkowski. -/
 def SVUnsmoothStatement : Prop :=
   ∀ θ : ℝ, 0 < θ → θ < 1 → AvgBlockAsymp θ → BlockAsymp θ
 

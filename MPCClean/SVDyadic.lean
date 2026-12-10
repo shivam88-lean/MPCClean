@@ -28,8 +28,9 @@ Proved here:
   `M(Y₁) + (4/3) C 4^{-K} δX² log X`; `log X ≤ 2A₂ log(1/δ)` on the range; and
   `δX² log(1/δ) ≥ X/(log X)³ → ∞` absorbs `M(Y₁)`. `K` is chosen from `ε` before `X₀`.
 
-So `SaffariVaughanStatement` now rests on two unproved steps, `SVAvgStatement` and
-`SVUnsmoothStatement` (`fNearOne_of_avgPair_sv_two`).
+So `SaffariVaughanStatement` rested on two unproved steps, `SVAvgStatement` and
+`SVUnsmoothStatement` (`fNearOne_of_avgPair_sv_two`); run 21 proves the second
+(`svUnsmooth_holds` in `SVUnsmooth.lean`), leaving `SVAvgStatement` (`fNearOne_of_avgPair_sv_one`).
 
 This is a variant of the dyadic summation in Chan's proof of Theorem 2.1 (arXiv math/0206292), at
 leading order: here the blocks are unsmoothed before they are summed, `K` is fixed rather than of

@@ -160,8 +160,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `∫_a^b f(y, h)² dy/y = J(b, h)/b - J(a, h)/a + ∫_a^b J(t, h) t⁻² dt`
   (`winSq_integral_div_eq`, from the general `integral_div_eq_of_primitive` and the measurability
   and right-continuity of `ψ`). Stated as `Prop`s: the averaged block asymptotic
-  (`SVAvgStatement`), unsmoothing (`SVUnsmoothStatement`) and the dyadic sum
-  (`SVDyadicStatement`); `saffariVaughan_of_split` checks that they compose to
+  (`SVAvgStatement`), unsmoothing (`SVUnsmoothStatement`, proved in run 21) and the dyadic sum
+  (`SVDyadicStatement`, proved in run 20); `saffariVaughan_of_split` checks that they compose to
   `SaffariVaughanStatement`, and `fNearOne_of_avgPair_sv_split` is the backbone with them.
 - `MPCClean/SVDyadic.lean`: run 20, `SVDyadicStatement` proved (`svDyadic_holds`): `BlockAsymp θ`
   gives `RelVarAsymp A₂` for `1 - 1/A₂ < θ`. Steps: `g_δ(y) = f(y, δy)²` is interval integrable on every
@@ -172,6 +172,16 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`block_lower_cond`, `upper_cond`). `fNearOne_of_avgPair_sv_two` is the backbone with two
   Saffari–Vaughan steps left (`SVAvgStatement`, `SVUnsmoothStatement`) plus `GMConverseStatement`,
   RH inside `FNearOne` and the open hypothesis `AvgPairHyp η`.
+- `MPCClean/SVUnsmooth.lean`: run 21, `SVUnsmoothStatement` proved (`svUnsmooth_holds`):
+  `AvgBlockAsymp θ` gives `BlockAsymp θ`. Steps: `δ ↦ B(Y, δ)` is measurable and interval integrable
+  on every `[a, b] ⊆ [0, ∞)` (`measurable_svB`, `svB_intervalIntegrable`), so `svA` is a genuine
+  integral; the exact substitutions for the shifted term (`shift_term_eq`, `shift_avg_eq`); the
+  pointwise bounds `t(u - v)² ≤ t(1 + t)u² + (1 + t)v²` and `t(1 - t)u² - (1 - t)v² ≤ t(u - v)²`
+  with `f(y, Δy) = u - v` (`winDev_shift`), integrated over `y ∈ [Y/2, Y]` and
+  `δ ∈ [Δ, Δ(1 + t²)]` (`block_sandwich`, `avg_sandwich`); and the bookkeeping with
+  `t = ε/(ε + 5 + 12C)` (`unsmooth_combine`, `main_term_bound`, `shifted_upper`).
+  `fNearOne_of_avgPair_sv_one` is the backbone with one Saffari–Vaughan step left (`SVAvgStatement`)
+  plus `GMConverseStatement`, RH inside `FNearOne` and the open hypothesis `AvgPairHyp η`.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.
