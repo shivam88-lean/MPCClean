@@ -182,6 +182,14 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `t = ε/(ε + 5 + 12C)` (`unsmooth_combine`, `main_term_bound`, `shifted_upper`).
   `fNearOne_of_avgPair_sv_one` is the backbone with one Saffari–Vaughan step left (`SVAvgStatement`)
   plus `GMConverseStatement`, RH inside `FNearOne` and the open hypothesis `AvgPairHyp η`.
+- `MPCClean/SVAvgReduce.lean`: run 22, toward `SVAvgStatement`. Fubini–Tonelli on a rectangle for
+  bounded measurable functions (`intervalIntegral_swap_of_bound`); the substitution `h = δy`
+  (`relSq_integral_subst`); the exact reduction
+  `A(Y, Δ) = ∫₀^{ΔY} ∫_{max(Y/2, h/Δ)}^Y f(y, h)² dy/y dh` for `Y ≥ 2`, `Δ > 0` (`svA_eq_reduced`)
+  and its form through `J` (`svA_eq_contVar`); `J(Y, h) ≤ K hY log Y` for `0 ≤ h ≤ Y^θ` from
+  `ContVarAsymp θ` (`contVar_upper`); and the upper clause of `AvgBlockAsymp θ`
+  (`avgBlock_upper`). The asymptotic clause is stated as `SVAvgMainStatement`;
+  `svAvg_of_main` and `fNearOne_of_avgPair_svMain` reduce the backbone to it.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.
