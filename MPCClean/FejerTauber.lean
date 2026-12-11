@@ -111,21 +111,16 @@ def ConvReprStatement : Prop :=
 theorem sin_sq_le_sq_self (x : ℝ) : Real.sin x ^ 2 ≤ x ^ 2 := by
   have key : ∀ y : ℝ, 0 ≤ y → Real.sin y ^ 2 ≤ y ^ 2 := by
     intro y hy
-    have h1 : Real.sin y ≤ y := by
-      first
-        | exact Real.sin_le hy
-        | (rcases eq_or_lt_of_le hy with h | h
-           · rw [← h, Real.sin_zero]
-           · exact (Real.sin_lt h).le)
+    have h1 : Real.sin y ≤ y := Real.sin_le hy
     have h2 : -y ≤ Real.sin y := by
-      rcases le_or_lt y π with h | h
+      rcases le_or_gt y π with h | h
       · have := Real.sin_nonneg_of_nonneg_of_le_pi hy h
         linarith
       · have := Real.neg_one_le_sin y
         have := Real.pi_gt_three
         linarith
     exact sq_le_sq' h2 h1
-  rcases le_or_lt 0 x with hx | hx
+  rcases le_or_gt 0 x with hx | hx
   · exact key x hx
   · have := key (-x) (by linarith)
     rwa [Real.sin_neg, neg_sq, neg_sq] at this
@@ -158,10 +153,7 @@ theorem fejerKer_le_inv_sq (κ t : ℝ) : fejerKer κ t ≤ 1 / t ^ 2 := by
 theorem fejerKer_lower {κ t : ℝ} (ht : 0 < t) (hκ : 0 ≤ κ) (h : κ * t ≤ π / 2) :
     (2 / π * κ) ^ 2 ≤ fejerKer κ t := by
   unfold fejerKer
-  have hs : 2 / π * (κ * t) ≤ Real.sin (κ * t) := by
-    first
-      | exact Real.mul_le_sin (by positivity) h
-      | exact Real.two_div_pi_mul_le_sin (by positivity) h
+  have hs : 2 / π * (κ * t) ≤ Real.sin (κ * t) := Real.mul_le_sin (by positivity) h
   have h1 : 2 / π * κ ≤ Real.sin (κ * t) / t := by
     rw [le_div_iff₀ ht]
     calc 2 / π * κ * t = 2 / π * (κ * t) := by ring
@@ -189,11 +181,7 @@ theorem logSqBounded_C_nonneg {C₀ : ℝ} {f : ℝ → ℝ} (hf : LogSqBounded 
 /-- `log²(t + 2) ≤ 36 t^(1/2)` for `t ≥ 1`. -/
 theorem log_add_two_sq_le {t : ℝ} (ht : 1 ≤ t) : Real.log (t + 2) ^ 2 ≤ 36 * t ^ (1 / 2 : ℝ) := by
   have ht0 : 0 < t := by linarith
-  have hq : 1 ≤ t ^ (1 / 4 : ℝ) := by
-    first
-      | exact Real.one_le_rpow ht (by norm_num)
-      | (have h := Real.rpow_le_rpow zero_le_one ht (by norm_num : (0 : ℝ) ≤ 1 / 4)
-         rwa [Real.one_rpow] at h)
+  have hq : 1 ≤ t ^ (1 / 4 : ℝ) := Real.one_le_rpow ht (by norm_num)
   have hlt : Real.log t ≤ 4 * t ^ (1 / 4 : ℝ) := by
     have hpos : 0 < t ^ (1 / 4 : ℝ) := Real.rpow_pos_of_pos ht0 _
     have h1 : Real.log (t ^ (1 / 4 : ℝ)) ≤ t ^ (1 / 4 : ℝ) - 1 := Real.log_le_sub_one_of_pos hpos
@@ -318,10 +306,11 @@ theorem fejer_apriori {C₀ : ℝ} {f : ℝ → ℝ} (hf : LogSqBounded C₀ f) 
     _ = π ^ 2 / 4 * U ^ 2 * ∫ t in Ioc 0 U, fejerKer U⁻¹ t * f t := integral_const_mul _ _
     _ ≤ π ^ 2 / 4 * U ^ 2 * fejerInt f U⁻¹ := by
         apply mul_le_mul_of_nonneg_left _ hc.le
-        exact setIntegral_mono_set hI
-          ((ae_restrict_iff' measurableSet_Ioi).mpr (ae_of_all _
-            (fun t ht => mul_nonneg (fejerKer_nonneg _ _) (hfb t (le_of_lt ht)).1)))
-          Ioc_subset_Ioi_self.eventuallyLE
+        have hnn : 0 ≤ᵐ[volume.restrict (Ioi (0 : ℝ))] fun t => fejerKer U⁻¹ t * f t := by
+          filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+          exact mul_nonneg (fejerKer_nonneg _ _) (hfb t (le_of_lt ht)).1
+        have hsub : Ioc (0 : ℝ) U ≤ᵐ[volume] Ioi (0 : ℝ) := Ioc_subset_Ioi_self.eventuallyLE
+        exact setIntegral_mono_set hI hnn hsub
 
 /-- **A priori bound on the window**: if `κ = 1/U` meets G3's window hypothesis with error `ε`
 and `U ≥ 1`, then `∫₀ᵁ f ≤ (π²/4)(π/2 + ε) U log U`. -/
@@ -370,21 +359,35 @@ theorem hasDerivAt_kfun (N s x : ℝ) : HasDerivAt (fun l => kfun N s l) (kder N
 theorem hasDerivAt_kder (N s x : ℝ) : HasDerivAt (fun l => kder N s l) (kder2 N s x) x := by
   have h0 : HasDerivAt (fun y : ℝ => 2 * (y * s)) (2 * s) x :=
     (hasDerivAt_mul_const s).const_mul 2
-  have hc := (Real.hasDerivAt_cos (2 * (x * s))).comp x h0
-  have hs := (Real.hasDerivAt_sin (2 * (x * s))).comp x h0
+  have hc : HasDerivAt (fun y : ℝ => Real.cos (2 * (y * s)))
+      (-Real.sin (2 * (x * s)) * (2 * s)) x := (Real.hasDerivAt_cos (2 * (x * s))).comp x h0
+  have hs : HasDerivAt (fun y : ℝ => Real.sin (2 * (y * s)))
+      (Real.cos (2 * (x * s)) * (2 * s)) x := (Real.hasDerivAt_sin (2 * (x * s))).comp x h0
+  have hs2 : HasDerivAt (fun y : ℝ => 2 * s * Real.sin (2 * (y * s)))
+      (2 * s * (Real.cos (2 * (x * s)) * (2 * s))) x := hs.const_mul (2 * s)
   have hl : HasDerivAt (fun y : ℝ => N - y) (-1) x := (hasDerivAt_id' x).const_sub N
-  have hp := hc.neg.sub (hl.mul (hs.const_mul (2 * s)))
-  show HasDerivAt
-    (fun l => -Real.cos (2 * (l * s)) - (N - l) * (2 * s * Real.sin (2 * (l * s)))) _ x
-  refine hp.congr_deriv ?_
-  simp only [kder2, Function.comp_apply]
-  ring
+  have hm : HasDerivAt (fun y : ℝ => (N - y) * (2 * s * Real.sin (2 * (y * s))))
+      (-1 * (2 * s * Real.sin (2 * (x * s)))
+        + (N - x) * (2 * s * (Real.cos (2 * (x * s)) * (2 * s)))) x := hl.mul hs2
+  have hn : HasDerivAt (fun y : ℝ => -Real.cos (2 * (y * s)))
+      (-(-Real.sin (2 * (x * s)) * (2 * s))) x := hc.neg
+  have hp : HasDerivAt
+      (fun y : ℝ => -Real.cos (2 * (y * s)) - (N - y) * (2 * s * Real.sin (2 * (y * s))))
+      (-(-Real.sin (2 * (x * s)) * (2 * s)) - (-1 * (2 * s * Real.sin (2 * (x * s)))
+        + (N - x) * (2 * s * (Real.cos (2 * (x * s)) * (2 * s))))) x := hn.sub hm
+  have e : -(-Real.sin (2 * (x * s)) * (2 * s)) - (-1 * (2 * s * Real.sin (2 * (x * s)))
+        + (N - x) * (2 * s * (Real.cos (2 * (x * s)) * (2 * s)))) = kder2 N s x := by
+    unfold kder2
+    ring
+  rw [e] at hp
+  exact hp
 
 /-- `G(λ) = (sin λu / u)²` has derivative `sin(2λu)/u` (`u ≠ 0`). -/
 theorem hasDerivAt_fejerKer_fst {u : ℝ} (hu : u ≠ 0) (x : ℝ) :
     HasDerivAt (fun l => fejerKer l u) (Real.sin (2 * (x * u)) / u) x := by
+  have h0 : HasDerivAt (fun y : ℝ => y * u) u x := hasDerivAt_mul_const u
   have h1 : HasDerivAt (fun y : ℝ => Real.sin (y * u)) (Real.cos (x * u) * u) x :=
-    (Real.hasDerivAt_sin (x * u)).comp x (hasDerivAt_mul_const u)
+    (Real.hasDerivAt_sin (x * u)).comp x h0
   have h2 := h1.div_const u
   have h3 := h2.mul h2
   have e : (fun l => fejerKer l u) = fun y => Real.sin (y * u) / u * (Real.sin (y * u) / u) := by
@@ -405,9 +408,7 @@ theorem hasDerivAt_sin_two_div {u : ℝ} (hu : u ≠ 0) (x : ℝ) :
     (hasDerivAt_mul_const u).const_mul 2
   have h1 := ((Real.hasDerivAt_sin (2 * (x * u))).comp x h0).div_const u
   refine h1.congr_deriv ?_
-  first
-    | (field_simp; ring)
-    | field_simp
+  field_simp
 
 /-- **The integration-by-parts identity** behind `ConvReprStatement`: for `u ≠ 0`,
 `∫₀ᴺ (N - λ) cos(2λs) cos(2λu) dλ
