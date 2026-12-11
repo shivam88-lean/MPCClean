@@ -309,7 +309,11 @@ theorem fejer_apriori {C₀ : ℝ} {f : ℝ → ℝ} (hf : LogSqBounded C₀ f) 
         have hnn : 0 ≤ᵐ[volume.restrict (Ioi (0 : ℝ))] fun t => fejerKer U⁻¹ t * f t := by
           filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
           exact mul_nonneg (fejerKer_nonneg _ _) (hfb t (le_of_lt ht)).1
-        have hsub : Ioc (0 : ℝ) U ≤ᵐ[volume] Ioi (0 : ℝ) := Ioc_subset_Ioi_self.eventuallyLE
+        have hsub : Ioc (0 : ℝ) U ≤ᵐ[volume] Ioi (0 : ℝ) := by
+          first
+            | exact Filter.Eventually.of_forall (fun t ht => Ioc_subset_Ioi_self ht)
+            | exact LE.le.eventuallyLE (Ioc_subset_Ioi_self : Ioc (0 : ℝ) U ≤ Ioi 0)
+            | exact ae_of_all _ Ioc_subset_Ioi_self
         exact setIntegral_mono_set hI hnn hsub
 
 /-- **A priori bound on the window**: if `κ = 1/U` meets G3's window hypothesis with error `ε`
@@ -359,35 +363,21 @@ theorem hasDerivAt_kfun (N s x : ℝ) : HasDerivAt (fun l => kfun N s l) (kder N
 theorem hasDerivAt_kder (N s x : ℝ) : HasDerivAt (fun l => kder N s l) (kder2 N s x) x := by
   have h0 : HasDerivAt (fun y : ℝ => 2 * (y * s)) (2 * s) x :=
     (hasDerivAt_mul_const s).const_mul 2
-  have hc : HasDerivAt (fun y : ℝ => Real.cos (2 * (y * s)))
-      (-Real.sin (2 * (x * s)) * (2 * s)) x := (Real.hasDerivAt_cos (2 * (x * s))).comp x h0
-  have hs : HasDerivAt (fun y : ℝ => Real.sin (2 * (y * s)))
-      (Real.cos (2 * (x * s)) * (2 * s)) x := (Real.hasDerivAt_sin (2 * (x * s))).comp x h0
-  have hs2 : HasDerivAt (fun y : ℝ => 2 * s * Real.sin (2 * (y * s)))
-      (2 * s * (Real.cos (2 * (x * s)) * (2 * s))) x := hs.const_mul (2 * s)
+  have hc := h0.cos
+  have hs := h0.sin
   have hl : HasDerivAt (fun y : ℝ => N - y) (-1) x := (hasDerivAt_id' x).const_sub N
-  have hm : HasDerivAt (fun y : ℝ => (N - y) * (2 * s * Real.sin (2 * (y * s))))
-      (-1 * (2 * s * Real.sin (2 * (x * s)))
-        + (N - x) * (2 * s * (Real.cos (2 * (x * s)) * (2 * s)))) x := hl.mul hs2
-  have hn : HasDerivAt (fun y : ℝ => -Real.cos (2 * (y * s)))
-      (-(-Real.sin (2 * (x * s)) * (2 * s))) x := hc.neg
-  have hp : HasDerivAt
-      (fun y : ℝ => -Real.cos (2 * (y * s)) - (N - y) * (2 * s * Real.sin (2 * (y * s))))
-      (-(-Real.sin (2 * (x * s)) * (2 * s)) - (-1 * (2 * s * Real.sin (2 * (x * s)))
-        + (N - x) * (2 * s * (Real.cos (2 * (x * s)) * (2 * s))))) x := hn.sub hm
-  have e : -(-Real.sin (2 * (x * s)) * (2 * s)) - (-1 * (2 * s * Real.sin (2 * (x * s)))
-        + (N - x) * (2 * s * (Real.cos (2 * (x * s)) * (2 * s)))) = kder2 N s x := by
-    unfold kder2
-    ring
-  rw [e] at hp
-  exact hp
+  have hp := hc.neg.sub (hl.mul (hs.const_mul (2 * s)))
+  show HasDerivAt
+    (fun l => -Real.cos (2 * (l * s)) - (N - l) * (2 * s * Real.sin (2 * (l * s)))) _ x
+  refine hp.congr_deriv ?_
+  simp only [kder2]
+  ring
 
 /-- `G(λ) = (sin λu / u)²` has derivative `sin(2λu)/u` (`u ≠ 0`). -/
 theorem hasDerivAt_fejerKer_fst {u : ℝ} (hu : u ≠ 0) (x : ℝ) :
     HasDerivAt (fun l => fejerKer l u) (Real.sin (2 * (x * u)) / u) x := by
   have h0 : HasDerivAt (fun y : ℝ => y * u) u x := hasDerivAt_mul_const u
-  have h1 : HasDerivAt (fun y : ℝ => Real.sin (y * u)) (Real.cos (x * u) * u) x :=
-    (Real.hasDerivAt_sin (x * u)).comp x h0
+  have h1 : HasDerivAt (fun y : ℝ => Real.sin (y * u)) (Real.cos (x * u) * u) x := h0.sin
   have h2 := h1.div_const u
   have h3 := h2.mul h2
   have e : (fun l => fejerKer l u) = fun y => Real.sin (y * u) / u * (Real.sin (y * u) / u) := by
