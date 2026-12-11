@@ -32,7 +32,8 @@ with explicit errors). This file states G3 and proves its first pieces.
   Fejér kernels `(sin λu/u)²`, `λ ∈ [0, N]` (`ConvReprStatement`, stated, not proved).
 * `logSqBounded_log`: `f(t) = log(t + 2)` meets the growth condition with `C₀ = 2`. Numerically
   (run 24, Python) its Fejér integral is `(π/2)κ log(1/κ) + c₁κ + o(κ)` with
-  `c₁ = (π/2)(1 - γ - log 2)`, so the window hypothesis holds for all large `T`: G3 is not vacuous.
+  `c₁ = (π/2)(1 - γ - log 2)`, so the window hypothesis holds for all large `T` and G3 is not
+  vacuous. This is numerical evidence only; it is not proved in Lean.
 
 Stated as `Prop`s, not proved: `FejerKernelIntegralStatement` (`∫_{t>0} (sin κt/t)² dt = πκ/2`),
 `FejerCrudeBoundStatement` (the bound used for the part of `κ` below the window) and
@@ -40,8 +41,12 @@ Stated as `Prop`s, not proved: `FejerKernelIntegralStatement` (`∫_{t>0} (sin �
 doc) also needs the majorant and minorant built from `φ_{N,a}` and the assembly; none of that is
 in Lean yet.
 
-This is known mathematics (a leading-order form of Goldston–Montgomery's Lemma 4). Nothing here
-bears on whether `AvgPairHyp η` (the core barrier) holds.
+This is known mathematics: G3 is a leading-order form of Goldston–Montgomery's Lemma 4 (Chan's
+Lemma 3.5 has a wider window and secondary terms). GM use a cutoff compactly supported in `t`,
+so their Fejér mixture runs over all frequencies; run 24's route is the dual one, a band-limited
+majorant and minorant of the indicator (the standard Fourier–Tauberian method of Beurling–Selberg
+type; Graham–Vaaler, Trans. AMS 265 (1981)), so only `κ ≤ N/T` is used. Nothing here bears on
+whether `AvgPairHyp η` (the core barrier) holds.
 -/
 
 open MeasureTheory Set
@@ -58,8 +63,9 @@ noncomputable def fejerKer (κ t : ℝ) : ℝ := (Real.sin (κ * t) / t) ^ 2
 /-- The Fejér integral `I_f(κ) = ∫_{t > 0} (sin κt / t)² f(t) dt`. -/
 noncomputable def fejerInt (f : ℝ → ℝ) (κ : ℝ) : ℝ := ∫ t in Ioi (0 : ℝ), fejerKer κ t * f t
 
-/-- The growth condition of G3: `f` is measurable and `0 ≤ f(t) ≤ C₀ log²(t + 2)` for `t ≥ 0`
-(Chan's Lemma 3.7 gives it for `f_X(t) = 4|S_X(t)|²` under RH). -/
+/-- The growth condition of G3: `f` is measurable and `0 ≤ f(t) ≤ C₀ log²(t + 2)` for `t ≥ 0`.
+For `f_X(t) = 4|S_X(t)|²` it follows under RH from Chan's Lemma 3.7,
+`∑_γ 1/(1 + (t - γ)²) ≪ log(t + 2)` (Davenport, p. 98). -/
 def LogSqBounded (C₀ : ℝ) (f : ℝ → ℝ) : Prop :=
   Measurable f ∧ ∀ t : ℝ, 0 ≤ t → 0 ≤ f t ∧ f t ≤ C₀ * Real.log (t + 2) ^ 2
 
@@ -81,7 +87,9 @@ def FejerKernelIntegralStatement : Prop :=
 /-- STATEMENT of the crude bound for `κ` below the window: with `L = log(1/κ + 2)`,
 `I_f(κ) ≤ C₀ (κ L² + κ (L² + 2L + 2))`. Split at `t = 1/κ`: `(sin κt/t)² ≤ κ²` below, `≤ t⁻²` above,
 `log(t + 2) ≤ L + log(κt)` for `t ≥ 1/κ`, and `∫_A^∞ (L + log(t/A))² t⁻² dt = (L² + 2L + 2)/A`.
-Not proved here; checked numerically in run 24 (ratio at most 0.71 for `f = log²(t + 2)`). -/
+Not proved here; checked numerically in run 24: for `f = log²(t + 2)` the ratio of the two sides
+rises from 0.39 at `κ = 1` to 0.71 at `κ = 10⁻⁶` and tends to `π/4` as `κ → 0`. Chan's proof of his
+Lemma 3.5 uses the same bound in the form `I(κ) ≪ κ log²(2 + 1/κ)`. -/
 def FejerCrudeBoundStatement : Prop :=
   ∀ C₀ : ℝ, ∀ f : ℝ → ℝ, LogSqBounded C₀ f → ∀ κ : ℝ, 0 < κ →
     fejerInt f κ ≤ C₀ * (κ * Real.log (1 / κ + 2) ^ 2
@@ -99,8 +107,10 @@ noncomputable def convDensity (N a l : ℝ) : ℝ :=
 /-- STATEMENT of the representation step: for `N > 0`, `a > 0` and `u ≠ 0`,
 `φ_{N,a}(u) = sin(2Na)/(πN²) · (sin Nu/u)² + ∫₀ᴺ w_{N,a}(λ) (sin λu/u)² dλ`.
 It follows from `fejer_ibp` integrated over `s ∈ [-a, a]`, the cosine form
-`(sin Nv/v)² = 2∫₀ᴺ (N - λ) cos(2λv) dλ` and Fubini on a box. Not proved here; checked numerically in
-run 24 (agreement to `10⁻¹⁶`). -/
+`(sin Nv/v)² = 2∫₀ᴺ (N - λ) cos(2λv) dλ` and Fubini on a box. It is Goldston–Montgomery's Lemma 3
+(Chan's Lemma 3.3, `K̂(t) = ∫₀^∞ K''(x) (sin πtx/πt)² dx`) on the Fourier side, extended to a
+transform `φ̂` whose derivative jumps at `2N`; the jump gives the atom. Not proved here; checked
+numerically in run 24 (agreement to `10⁻¹⁶`, confirmed by the reviewer). -/
 def ConvReprStatement : Prop :=
   ∀ N a u : ℝ, 0 < N → 0 < a → u ≠ 0 →
     convCut N a u = Real.sin (2 * (N * a)) / (π * N ^ 2) * fejerKer N u
@@ -292,7 +302,6 @@ theorem fejer_apriori {C₀ : ℝ} {f : ℝ → ℝ} (hf : LogSqBounded C₀ f) 
     have hU0 : U ≠ 0 := hU.ne'
     have e : π ^ 2 / 4 * U ^ 2 * (2 / π * U⁻¹) ^ 2 = 1 := by
       field_simp
-      try ring
     have hk' : 1 ≤ π ^ 2 / 4 * U ^ 2 * fejerKer U⁻¹ t := by
       calc (1 : ℝ) = π ^ 2 / 4 * U ^ 2 * (2 / π * U⁻¹) ^ 2 := e.symm
         _ ≤ π ^ 2 / 4 * U ^ 2 * fejerKer U⁻¹ t := mul_le_mul_of_nonneg_left hk hc.le
@@ -309,11 +318,8 @@ theorem fejer_apriori {C₀ : ℝ} {f : ℝ → ℝ} (hf : LogSqBounded C₀ f) 
         have hnn : 0 ≤ᵐ[volume.restrict (Ioi (0 : ℝ))] fun t => fejerKer U⁻¹ t * f t := by
           filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
           exact mul_nonneg (fejerKer_nonneg _ _) (hfb t (le_of_lt ht)).1
-        have hsub : Ioc (0 : ℝ) U ≤ᵐ[volume] Ioi (0 : ℝ) := by
-          first
-            | exact Filter.Eventually.of_forall (fun t ht => Ioc_subset_Ioi_self ht)
-            | exact LE.le.eventuallyLE (Ioc_subset_Ioi_self : Ioc (0 : ℝ) U ≤ Ioi 0)
-            | exact ae_of_all _ Ioc_subset_Ioi_self
+        have hsub : Ioc (0 : ℝ) U ≤ᵐ[volume] Ioi (0 : ℝ) :=
+          Filter.Eventually.of_forall (fun t ht => Ioc_subset_Ioi_self ht)
         exact setIntegral_mono_set hI hnn hsub
 
 /-- **A priori bound on the window**: if `κ = 1/U` meets G3's window hypothesis with error `ε`
@@ -339,17 +345,18 @@ theorem fejer_apriori_window {C₀ ε U : ℝ} {f : ℝ → ℝ} (hf : LogSqBoun
 /-! ## The representation step: two integrations by parts in `λ` -/
 
 /-- `k(λ) = (N - λ) cos(2λs)`. -/
-noncomputable def kfun (N s l : ℝ) : ℝ := (N - l) * Real.cos (2 * (l * s))
+noncomputable def fejKfun (N s l : ℝ) : ℝ := (N - l) * Real.cos (2 * (l * s))
 
 /-- `k'(λ) = -cos(2λs) - (N - λ) · 2s sin(2λs)`. -/
-noncomputable def kder (N s l : ℝ) : ℝ :=
+noncomputable def fejKder (N s l : ℝ) : ℝ :=
   -Real.cos (2 * (l * s)) - (N - l) * (2 * s * Real.sin (2 * (l * s)))
 
 /-- `k''(λ) = 4s sin(2λs) - 4s²(N - λ) cos(2λs)`. -/
-noncomputable def kder2 (N s l : ℝ) : ℝ :=
+noncomputable def fejKder2 (N s l : ℝ) : ℝ :=
   4 * s * Real.sin (2 * (l * s)) - 4 * s ^ 2 * (N - l) * Real.cos (2 * (l * s))
 
-theorem hasDerivAt_kfun (N s x : ℝ) : HasDerivAt (fun l => kfun N s l) (kder N s x) x := by
+theorem hasDerivAt_fejKfun (N s x : ℝ) :
+    HasDerivAt (fun l => fejKfun N s l) (fejKder N s x) x := by
   have h0 : HasDerivAt (fun y : ℝ => 2 * (y * s)) (2 * s) x :=
     (hasDerivAt_mul_const s).const_mul 2
   have hc := (Real.hasDerivAt_cos (2 * (x * s))).comp x h0
@@ -357,10 +364,11 @@ theorem hasDerivAt_kfun (N s x : ℝ) : HasDerivAt (fun l => kfun N s l) (kder N
   have hp := hl.mul hc
   show HasDerivAt (fun l => (N - l) * Real.cos (2 * (l * s))) _ x
   refine hp.congr_deriv ?_
-  simp only [kder, Function.comp_apply]
+  simp only [fejKder, Function.comp_apply]
   ring
 
-theorem hasDerivAt_kder (N s x : ℝ) : HasDerivAt (fun l => kder N s l) (kder2 N s x) x := by
+theorem hasDerivAt_fejKder (N s x : ℝ) :
+    HasDerivAt (fun l => fejKder N s l) (fejKder2 N s x) x := by
   have h0 : HasDerivAt (fun y : ℝ => 2 * (y * s)) (2 * s) x :=
     (hasDerivAt_mul_const s).const_mul 2
   have hc := h0.cos
@@ -370,7 +378,7 @@ theorem hasDerivAt_kder (N s x : ℝ) : HasDerivAt (fun l => kder N s l) (kder2 
   show HasDerivAt
     (fun l => -Real.cos (2 * (l * s)) - (N - l) * (2 * s * Real.sin (2 * (l * s)))) _ x
   refine hp.congr_deriv ?_
-  simp only [kder2]
+  simp only [fejKder2]
   ring
 
 /-- `G(λ) = (sin λu / u)²` has derivative `sin(2λu)/u` (`u ≠ 0`). -/
@@ -387,9 +395,8 @@ theorem hasDerivAt_fejerKer_fst {u : ℝ} (hu : u ≠ 0) (x : ℝ) :
   rw [e]
   refine h3.congr_deriv ?_
   rw [Real.sin_two_mul]
-  first
-    | (field_simp; ring)
-    | field_simp
+  field_simp
+  ring
 
 /-- `G'(λ) = sin(2λu)/u` has derivative `2 cos(2λu)` (`u ≠ 0`). -/
 theorem hasDerivAt_sin_two_div {u : ℝ} (hu : u ≠ 0) (x : ℝ) :
@@ -410,51 +417,51 @@ theorem fejer_ibp {u : ℝ} (hu : u ≠ 0) (N s : ℝ) :
       Real.cos (2 * (N * s)) / 2 * fejerKer N u
         + 2 * ∫ l in (0 : ℝ)..N,
             (s * Real.sin (2 * (l * s)) - s ^ 2 * (N - l) * Real.cos (2 * (l * s))) * fejerKer l u := by
-  have hk : ∀ x ∈ uIcc (0 : ℝ) N, HasDerivAt (fun l => kfun N s l) (kder N s x) x :=
-    fun x _ => hasDerivAt_kfun N s x
-  have hk' : ∀ x ∈ uIcc (0 : ℝ) N, HasDerivAt (fun l => kder N s l) (kder2 N s x) x :=
-    fun x _ => hasDerivAt_kder N s x
+  have hk : ∀ x ∈ uIcc (0 : ℝ) N, HasDerivAt (fun l => fejKfun N s l) (fejKder N s x) x :=
+    fun x _ => hasDerivAt_fejKfun N s x
+  have hk' : ∀ x ∈ uIcc (0 : ℝ) N, HasDerivAt (fun l => fejKder N s l) (fejKder2 N s x) x :=
+    fun x _ => hasDerivAt_fejKder N s x
   have hG : ∀ x ∈ uIcc (0 : ℝ) N,
       HasDerivAt (fun l => fejerKer l u) (Real.sin (2 * (x * u)) / u) x :=
     fun x _ => hasDerivAt_fejerKer_fst hu x
   have hG1 : ∀ x ∈ uIcc (0 : ℝ) N,
       HasDerivAt (fun l => Real.sin (2 * (l * u)) / u) (2 * Real.cos (2 * (x * u))) x :=
     fun x _ => hasDerivAt_sin_two_div hu x
-  have i1 : IntervalIntegrable (fun x => kder N s x) volume 0 N := by
+  have i1 : IntervalIntegrable (fun x => fejKder N s x) volume 0 N := by
     apply Continuous.intervalIntegrable
-    unfold kder
+    unfold fejKder
     fun_prop
   have i2 : IntervalIntegrable (fun x => 2 * Real.cos (2 * (x * u))) volume 0 N := by
     apply Continuous.intervalIntegrable
     fun_prop
-  have i3 : IntervalIntegrable (fun x => kder2 N s x) volume 0 N := by
+  have i3 : IntervalIntegrable (fun x => fejKder2 N s x) volume 0 N := by
     apply Continuous.intervalIntegrable
-    unfold kder2
+    unfold fejKder2
     fun_prop
   have i4 : IntervalIntegrable (fun x => Real.sin (2 * (x * u)) / u) volume 0 N := by
     apply Continuous.intervalIntegrable
     fun_prop
   have e1 := intervalIntegral.integral_mul_deriv_eq_deriv_mul hk hG1 i1 i2
   have e2 := intervalIntegral.integral_mul_deriv_eq_deriv_mul hk' hG i3 i4
-  have v1 : kfun N s N = 0 := by simp [kfun]
+  have v1 : fejKfun N s N = 0 := by simp [fejKfun]
   have v3 : fejerKer 0 u = 0 := by simp [fejerKer]
-  have v4 : kder N s N = -Real.cos (2 * (N * s)) := by simp [kder]
+  have v4 : fejKder N s N = -Real.cos (2 * (N * s)) := by simp [fejKder]
   simp only [v1, v3, v4, zero_mul, mul_zero, Real.sin_zero, zero_div, sub_zero, zero_sub]
     at e1 e2
   have L : ∫ l in (0 : ℝ)..N, (N - l) * Real.cos (2 * (l * s)) * Real.cos (2 * (l * u))
-      = 1 / 2 * ∫ l in (0 : ℝ)..N, kfun N s l * (2 * Real.cos (2 * (l * u))) := by
+      = 1 / 2 * ∫ l in (0 : ℝ)..N, fejKfun N s l * (2 * Real.cos (2 * (l * u))) := by
     rw [← intervalIntegral.integral_const_mul]
     congr 1
     funext l
-    unfold kfun
+    unfold fejKfun
     ring
   have R : ∫ l in (0 : ℝ)..N,
       (s * Real.sin (2 * (l * s)) - s ^ 2 * (N - l) * Real.cos (2 * (l * s))) * fejerKer l u
-      = 1 / 4 * ∫ l in (0 : ℝ)..N, kder2 N s l * fejerKer l u := by
+      = 1 / 4 * ∫ l in (0 : ℝ)..N, fejKder2 N s l * fejerKer l u := by
     rw [← intervalIntegral.integral_const_mul]
     congr 1
     funext l
-    unfold kder2
+    unfold fejKder2
     ring
   rw [L, R]
   linear_combination (1 / 2 : ℝ) * e1 - (1 / 2 : ℝ) * e2
@@ -474,8 +481,8 @@ end MPCClean
 #print axioms MPCClean.logSqBounded_log
 #print axioms MPCClean.fejer_apriori
 #print axioms MPCClean.fejer_apriori_window
-#print axioms MPCClean.hasDerivAt_kfun
-#print axioms MPCClean.hasDerivAt_kder
+#print axioms MPCClean.hasDerivAt_fejKfun
+#print axioms MPCClean.hasDerivAt_fejKder
 #print axioms MPCClean.hasDerivAt_fejerKer_fst
 #print axioms MPCClean.hasDerivAt_sin_two_div
 #print axioms MPCClean.fejer_ibp

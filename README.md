@@ -210,6 +210,16 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `GMConverseStatement` (Goldston–Montgomery 1987, converse direction), plus RH inside `FNearOne`
   and the open hypothesis `AvgPairHyp η`. These are implications: `ContVarAsymp θ` and
   `AvgPairHyp η` are open, and nothing here bears on the core barrier.
+- `MPCClean/FejerTauber.lean`: run 24, angle 13 step 14, toward G3, the Tauberian step inside
+  `GMConverseStatement` (Goldston–Montgomery 1987, Lemma 4; Chan's Lemma 3.5). States G3 as
+  `FejerTauberStatement` (not proved). Proved: the Fejér kernel bounds
+  `0 ≤ (sin κt/t)² ≤ min(κ², t⁻²)` and Jordan's lower bound (`fejerKer_lower`); the Fejér integral
+  `I_f(κ) = ∫_{t>0} (sin κt/t)² f(t) dt` is a genuine integral when `0 ≤ f ≤ C₀ log²(t + 2)`
+  (`fejer_integrableOn`); the a priori bound `∫₀ᵁ f ≤ (π²/4) U² I_f(1/U)` (`fejer_apriori`,
+  `fejer_apriori_window`); and the integration-by-parts identity `fejer_ibp` behind the
+  representation of the smoothed indicator `φ_{N,a}` as a Fejér mixture. Stated as `Prop`s, not
+  proved: `FejerKernelIntegralStatement` (`∫_{t>0} (sin κt/t)² dt = πκ/2`, not in Mathlib),
+  `FejerCrudeBoundStatement` and `ConvReprStatement`.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.
