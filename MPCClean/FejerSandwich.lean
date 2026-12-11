@@ -36,7 +36,7 @@ theorem fejerKer_neg (N v : ℝ) : fejerKer N (-v) = fejerKer N v := by
 /-- Scaling: `K(λ, t/T) = T² K(λ/T, t)` (for `T = 0` both sides are `0`). -/
 theorem fejerKer_div_scale (T l t : ℝ) : fejerKer l (t / T) = T ^ 2 * fejerKer (l / T) t := by
   unfold fejerKer
-  rw [show l * (t / T) = l / T * t by ring]
+  rw [show l * (t / T) = l / T * t by ring, div_div_eq_mul_div]
   ring
 
 theorem intervalIntegrable_fejerKer (N a b : ℝ) : IntervalIntegrable (fejerKer N) volume a b := by
@@ -53,7 +53,8 @@ theorem sand_hasDerivAt_neg_inv {v : ℝ} (hv : v ≠ 0) :
   rw [neg_neg, one_div]
 
 theorem sand_tendsto_neg_inv : Tendsto (fun x : ℝ => -x⁻¹) atTop (𝓝 0) := by
-  have h := tendsto_inv_atTop_zero.neg
+  have h0 : Tendsto (fun x : ℝ => x⁻¹) atTop (𝓝 0) := tendsto_inv_atTop_zero
+  have h := h0.neg
   rwa [neg_zero] at h
 
 theorem sand_integrableOn_inv_sq {δ : ℝ} (hδ : 0 < δ) :
