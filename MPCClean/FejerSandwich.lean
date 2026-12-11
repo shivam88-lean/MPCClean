@@ -6,21 +6,25 @@ import MPCClean.FejerKernel
 
 Run 24's route to G3 (`FejerTauberStatement`) sandwiches the indicator of `(0, 1]` between a
 band-limited majorant and minorant built from `φ_{N,a}` (`convCut`). This file proves the
-majorant inequality and states the minorant and the mixture identity.
+majorant inequality and states the minorant and the mixture identity. The labels L1–L7 are those
+of run 24's lemma chain for G3 in the checkpoint doc, not the backbone labels in the README
+(where L3 is the window identity and L6 the averaged prime-pair hypothesis).
 
 * `convCut_majorant` (**L1**, proved): for `N > 0`, `δ > 0` and `0 < u ≤ 1`,
   `φ_{N,1+δ}(u) ≥ 1 - 2/(πNδ)`. Since `[u - 1 - δ, u + 1 + δ] ⊇ [-δ, δ]` and the kernel is
   nonnegative, `φ_{N,1+δ}(u) ≥ (πN)⁻¹ ∫_{-δ}^{δ} (sin Nv/v)² dv`; by evenness and K1
   (`fejerKernelIntegral_holds`) this is `1 - (2/(πN)) ∫_δ^∞ (sin Nv/v)² dv`, and the tail is at
-  most `∫_δ^∞ v⁻² dv = 1/δ` (`integral_Ioi_fejerKer_le`). So with `τ = 2/(πNδ) < 1`,
-  `φ⁺ = φ_{N,1+δ}/(1 - τ) ≥ 1_{(0,1]}` on `(0, ∞)`.
+  most `∫_δ^∞ v⁻² dv = 1/δ` (`integral_Ioi_fejerKer_le`). Consequence on paper (not a Lean
+  theorem here): with `τ = 2/(πNδ) < 1`, `φ⁺ = φ_{N,1+δ}/(1 - τ) ≥ 1_{(0,1]}` on `(0, ∞)`, since
+  `φ_{N,a} ≥ 0`.
 * `MinorantStatement` (**L2**, stated, not proved) and `ConvCutLeOneStatement` (`φ_{N,a} ≤ 1`).
 * `MixtureStatement` (**L4**, stated, not proved): for `f` with `0 ≤ f(t) ≤ C₀ log²(t + 2)` and a
-  bounded measurable `w`, `∫_{t>0} f(t) (β K(Λ, t/T) + ∫₀^Λ w(λ) K(λ, t/T) dλ) dt
+  measurable `w` bounded on `[0, Λ]`, `∫_{t>0} f(t) (β K(Λ, t/T) + ∫₀^Λ w(λ) K(λ, t/T) dλ) dt
   = β T² I_f(Λ/T) + T² ∫₀^Λ w(λ) I_f(λ/T) dλ`, from `K(λ, t/T) = T² K(λ/T, t)`
   (`fejerKer_div_scale`, proved) and Fubini.
 
-Known mathematics (Beurling–Selberg type majorants; Graham–Vaaler, Trans. AMS 265 (1981)).
+Known mathematics. The Fejér-smoothed indicator is a simple, non-optimal band-limited majorant,
+in the spirit of Beurling–Selberg (Graham–Vaaler, Trans. AMS 265 (1981)).
 Nothing here bears on `AvgPairHyp η` (the core barrier).
 -/
 
@@ -146,14 +150,14 @@ def MinorantStatement : Prop :=
     convCut N (1 - δ) u ≤ 8 / (3 * π * N * δ ^ 2) * ∫ l in (0 : ℝ)..2, fejerKer l u
 
 /-- STATEMENT of L4, the mixture identity: for `f` meeting the growth condition, `Λ ≥ 0`,
-`T > 0`, `β` real and `w` measurable with `|w| ≤ W`,
+`T > 0`, `β` real and `w` measurable with `|w| ≤ W` on `[0, Λ]`,
 `∫_{t>0} f(t) (β K(Λ, t/T) + ∫₀^Λ w(λ) K(λ, t/T) dλ) dt
   = β T² I_f(Λ/T) + T² ∫₀^Λ w(λ) I_f(λ/T) dλ`.
 On paper: `fejerKer_div_scale` and Fubini on `(0, ∞) × [0, Λ]` with majorant
 `W · min(Λ², T²/t²) · C₀ log²(t + 2)`. Not proved here. -/
 def MixtureStatement : Prop :=
   ∀ C₀ : ℝ, ∀ f : ℝ → ℝ, LogSqBounded C₀ f → ∀ Λ T β W : ℝ, 0 ≤ Λ → 0 < T →
-    ∀ w : ℝ → ℝ, Measurable w → (∀ l, |w l| ≤ W) →
+    ∀ w : ℝ → ℝ, Measurable w → (∀ l ∈ Icc 0 Λ, |w l| ≤ W) →
     ∫ t in Ioi (0 : ℝ), f t * (β * fejerKer Λ (t / T) + ∫ l in (0 : ℝ)..Λ, w l * fejerKer l (t / T))
       = β * T ^ 2 * fejerInt f (Λ / T) + T ^ 2 * ∫ l in (0 : ℝ)..Λ, w l * fejerInt f (l / T)
 
