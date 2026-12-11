@@ -97,6 +97,7 @@ theorem hasDerivAt_lapPrimB {y : ℝ} (hy : y ≠ 0) (t : ℝ) :
   have h := (hE.mul hB).neg
   refine h.congr_deriv ?_
   have hy4 : y ^ 2 + 4 ≠ 0 := by positivity
+  simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.neg_apply]
   rw [fejer_sin_sq_eq t]
   first | (field_simp; done) | (field_simp; ring)
 

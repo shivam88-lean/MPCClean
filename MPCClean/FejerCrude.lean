@@ -38,6 +38,7 @@ theorem hasDerivAt_crudePrim (c : ℝ) {t : ℝ} (ht : 0 < t) :
   have h := hP.div (hasDerivAt_id' t) ht.ne'
   refine h.congr_deriv ?_
   have ht0 : t ≠ 0 := ht.ne'
+  simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.neg_apply]
   first | (field_simp; done) | (field_simp; ring)
 
 theorem tendsto_crudePrim (c : ℝ) : Tendsto (crudePrim c) atTop (𝓝 0) := by
