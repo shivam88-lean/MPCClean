@@ -42,8 +42,8 @@ Stated here as `Prop`s and proved in run 25: `FejerKernelIntegralStatement`
 `fejerCrudeBound_holds`, `FejerCrude.lean`) and `ConvReprStatement` (`convRepr_holds`,
 `FejerRepr.lean`). The route from them to G3 (run 24's lemma chain L1–L7, in the checkpoint doc)
 also needs the majorant (L1, proved in run 25 as `convCut_majorant`, `FejerSandwich.lean`), the
-minorant (L2, `MinorantStatement`) and the mixture identity (L4, `MixtureStatement`), both
-proved in run 26 (`FejerMixture.lean`), the main-term and error bounds (L5–L6, stated there as
+minorant (L2, `MinorantStatement`), `φ_{N,a} ≤ 1` (`ConvCutLeOneStatement`) and the mixture
+identity (L4, `MixtureStatement`), all three proved in run 26 (`FejerMixture.lean`), the main-term and error bounds (L5–L6, stated there as
 `MixtureAsympStatement`), the mass of `φ_{N,a}` (`ConvCutMassStatement`) and the assembly (L7).
 G3 itself is not proved.
 

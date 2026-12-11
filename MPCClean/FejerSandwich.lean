@@ -2,7 +2,7 @@ import Mathlib
 import MPCClean.FejerKernel
 
 /-!
-# Angle 13 step 15 (run 25): the majorant L1; L2 and L4 stated
+# Angle 13 step 15 (run 25): the majorant L1; L2 and L4 stated (proved in run 26)
 
 Run 24's route to G3 (`FejerTauberStatement`) sandwiches the indicator of `(0, 1]` between a
 band-limited majorant and minorant built from `φ_{N,a}` (`convCut`). This file proves the
@@ -134,7 +134,7 @@ theorem convCut_majorant {N δ u : ℝ} (hN : 0 < N) (hδ : 0 < δ) (hu0 : 0 < u
     mul_le_mul_of_nonneg_right (by linarith) (inv_nonneg.mpr hπN.le)
   linarith [key, key2, hmono]
 
-/-! ## Stated, not proved -/
+/-! ## Statements (all three proved in run 26, `FejerMixture.lean`) -/
 
 /-- STATEMENT of `φ_{N,a} ≤ 1` (`N > 0`, `a ≥ 0`): `(πN)⁻¹ ∫_{u-a}^{u+a} (sin Nv/v)² dv ≤ 1`, since
 the whole line gives `2 · πN/2 = πN` (K1 and evenness). Proved in run 26:

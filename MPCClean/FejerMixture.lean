@@ -27,12 +27,16 @@ three, so every run-24 input to G3 up to L4 is now a theorem.
 * `convCut_mixture`: L4 applied to `φ_{N,a}` through L3 (`convRepr_holds`), with the density
   bound `|w_{N,a}(λ)| ≤ (4/(πN))(a + a²N)(2a)` on `[0, N]` (`abs_convDensity_le`) and its
   measurability (`measurable_convDensity`).
+* `mixture_integrable`, `convCut_integrable`: `t ↦ f(t) φ(t/T)` is integrable on `(0, ∞)` for a
+  Fejér mixture `φ` and for `φ_{N,a}`, so the sandwich integrals are genuine integrals;
+  `convCut_integral_eq` is L3 inside the integral.
 * `mixture_one`: L4 with `f ≡ 1` and K1 give the total mass of a Fejér mixture,
-  `∫_{t>0} (β K(Λ, t/T) + ∫₀^Λ w K(λ, t/T)) dt = T (π/2)(βΛ + ∫₀^Λ w(λ) λ dλ)`.
+  `∫_{t>0} (β K(Λ, t/T) + ∫₀^Λ w K(λ, t/T)) dt = T (π/2)(βΛ + ∫₀^Λ w(λ) λ dλ)`, and
+  `convCut_coef_of_mass` turns `ConvCutMassStatement` into `(π/2)(βN + ∫₀ᴺ w_{N,a} λ) = a`.
 
 Stated here, not proved: `MixtureAsympStatement` (run 24's L5–L6, the main term of a Fejér
 mixture from the window hypothesis) and `ConvCutMassStatement` (`∫₀^∞ φ_{N,a} = a`). With them,
-the assembly L7 would give G3.
+the assembly L7 (on paper; not yet in Lean) would give G3.
 
 Known mathematics (Goldston–Montgomery 1987, Lemmas 3–4; Chan, arXiv math/0206292,
 Lemmas 3.3–3.5; the band-limited sandwich is in the spirit of Beurling–Selberg). Nothing here
@@ -121,12 +125,7 @@ theorem convCut_tail_le {N δ u : ℝ} (hN : 0 < N) (hδ0 : 0 < δ) (hδ1 : δ <
   rw [intervalIntegral.integral_const, smul_eq_mul] at hmono
   have hlen0 : u + (1 - δ) - (u - (1 - δ)) ≤ 2 := by linarith
   have hlen := mul_le_mul_of_nonneg_right hlen0 hc
-  have e : 2 / (π * N * δ ^ 2 * u ^ 2) = 2 * (1 / (δ * u) ^ 2 / (π * N)) := by
-    have hπ0 : π ≠ 0 := Real.pi_ne_zero
-    have hN0 : N ≠ 0 := hN.ne'
-    have hδ0' : δ ≠ 0 := hδ0.ne'
-    have hu0' : u ≠ 0 := hu0.ne'
-    first | ring | (field_simp; done) | (field_simp; ring)
+  have e : 2 / (π * N * δ ^ 2 * u ^ 2) = 2 * (1 / (δ * u) ^ 2 / (π * N)) := by ring
   unfold convCut
   rw [e]
   linarith
@@ -143,7 +142,8 @@ theorem hasDerivAt_minPrim {u : ℝ} (hu : u ≠ 0) (x : ℝ) :
   refine h2.congr_deriv ?_
   unfold fejerKer
   rw [div_pow, fejer_sin_sq_eq (x * u)]
-  first | (field_simp; done) | (field_simp; ring)
+  field_simp
+  ring
 
 /-- `g(u) = ∫₀² (sin λu/u)² dλ = u⁻²(1 - sin(4u)/(4u))` for `u ≠ 0`. -/
 theorem integral_minorant_g {u : ℝ} (hu : u ≠ 0) :
@@ -183,12 +183,7 @@ theorem minorant_holds : MinorantStatement := by
     mul_pos (mul_pos (mul_pos (by norm_num) Real.pi_pos) hN) (pow_pos hδ0 2)
   have hc : 0 ≤ 8 / (3 * π * N * δ ^ 2) := (div_pos (by norm_num) hden).le
   have h3 := mul_le_mul_of_nonneg_left h2 hc
-  have e : 8 / (3 * π * N * δ ^ 2) * (3 / (4 * u ^ 2)) = 2 / (π * N * δ ^ 2 * u ^ 2) := by
-    have hπ0 : π ≠ 0 := Real.pi_ne_zero
-    have hN0 : N ≠ 0 := hN.ne'
-    have hδ0' : δ ≠ 0 := hδ0.ne'
-    have hu0' : u ≠ 0 := (by linarith : (0 : ℝ) < u).ne'
-    first | ring | (field_simp; done) | (field_simp; ring)
+  have e : 8 / (3 * π * N * δ ^ 2) * (3 / (4 * u ^ 2)) = 2 / (π * N * δ ^ 2 * u ^ 2) := by ring
   linarith
 
 /-! ## Integrability against a kernel bounded by `min(A, B/t²)` -/
@@ -263,10 +258,7 @@ theorem mixture_prod_integrable {C₀ Λ T W : ℝ} {f w : ℝ → ℝ} (hf : Lo
     exact (h1.div h2).pow_const 2
   have hFm : Measurable (Function.uncurry fun t l : ℝ => f t * (w l * fejerKer l (t / T))) :=
     (hfm.comp measurable_fst).mul ((hw.comp measurable_snd).mul hK)
-  have hkm : Measurable fun t : ℝ => min (Λ ^ 2) (T ^ 2 / t ^ 2) := by
-    first
-      | fun_prop
-      | exact measurable_const.min (measurable_const.div (measurable_id.pow_const 2))
+  have hkm : Measurable fun t : ℝ => min (Λ ^ 2) (T ^ 2 / t ^ 2) := by fun_prop
   have hkfi : IntegrableOn (fun t => min (Λ ^ 2) (T ^ 2 / t ^ 2) * f t) (Ioi (0 : ℝ)) :=
     integrableOn_kernel_mul hf hkm
       (fun t _ => le_min (sq_nonneg _) (div_nonneg (sq_nonneg _) (sq_nonneg _)))
@@ -274,27 +266,8 @@ theorem mixture_prod_integrable {C₀ Λ T W : ℝ} {f w : ℝ → ℝ} (hf : Lo
   have hWi : IntegrableOn (fun _ : ℝ => W) (Ioc 0 Λ) :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hΛ).mp intervalIntegrable_const
   have hG : Integrable (fun p : ℝ × ℝ => min (Λ ^ 2) (T ^ 2 / p.1 ^ 2) * f p.1 * W)
-      ((volume.restrict (Ioi (0 : ℝ))).prod (volume.restrict (Ioc 0 Λ))) := by
-    first
-      | exact Integrable.mul_prod hkfi hWi
-      | exact Integrable.prod_mul hkfi hWi
-      | exact integrable_prod_mul hkfi hWi
-      | (have hGm : Measurable fun p : ℝ × ℝ => min (Λ ^ 2) (T ^ 2 / p.1 ^ 2) * f p.1 * W :=
-            ((hkm.comp measurable_fst).mul (hfm.comp measurable_fst)).mul measurable_const
-         rw [integrable_prod_iff hGm.aestronglyMeasurable]
-         constructor
-         · refine ae_of_all _ (fun t => ?_)
-           show Integrable (fun _ : ℝ => min (Λ ^ 2) (T ^ 2 / t ^ 2) * f t * W)
-             (volume.restrict (Ioc 0 Λ))
-           exact (intervalIntegrable_iff_integrableOn_Ioc_of_le hΛ).mp intervalIntegrable_const
-         · have hint : Integrable (fun t => Λ * ‖W * (min (Λ ^ 2) (T ^ 2 / t ^ 2) * f t)‖)
-               (volume.restrict (Ioi (0 : ℝ))) :=
-             ((Integrable.const_mul hkfi W).norm).const_mul Λ
-           refine Integrable.congr hint (ae_of_all _ (fun t => ?_))
-           show Λ * ‖W * (min (Λ ^ 2) (T ^ 2 / t ^ 2) * f t)‖
-             = ∫ _ in Ioc 0 Λ, ‖min (Λ ^ 2) (T ^ 2 / t ^ 2) * f t * W‖
-           rw [← intervalIntegral.integral_of_le hΛ, intervalIntegral.integral_const, smul_eq_mul,
-             sub_zero, mul_comm W])
+      ((volume.restrict (Ioi (0 : ℝ))).prod (volume.restrict (Ioc 0 Λ))) :=
+    Integrable.mul_prod hkfi hWi
   refine hG.mono' hFm.aestronglyMeasurable ?_
   rw [Measure.prod_restrict]
   refine (ae_restrict_iff' (measurableSet_Ioi.prod measurableSet_Ioc)).mpr
@@ -443,6 +416,44 @@ theorem abs_convDensity_le {N a l : ℝ} (hN : 0 < N) (ha : 0 ≤ a) (hl : l ∈
   rw [abs_mul, abs_of_pos hc]
   exact mul_le_mul_of_nonneg_left k hc.le
 
+/-- **`f φ(t/T)` is integrable** on `(0, ∞)` for a Fejér mixture `φ` (atom `β` at `Λ`, density
+`w` bounded on `[0, Λ]`), so the integrals in L4 and in the sandwich are genuine integrals. -/
+theorem mixture_integrable {C₀ Λ T β W : ℝ} {f w : ℝ → ℝ} (hf : LogSqBounded C₀ f)
+    (hΛ : 0 ≤ Λ) (hw : Measurable w) (hwb : ∀ l ∈ Icc 0 Λ, |w l| ≤ W) :
+    Integrable (fun t => f t * (β * fejerKer Λ (t / T)
+        + ∫ l in (0 : ℝ)..Λ, w l * fejerKer l (t / T))) (volume.restrict (Ioi (0 : ℝ))) := by
+  have hFi := mixture_prod_integrable (T := T) hf hΛ hw hwb
+  have hAi := mixture_atom_integrable (Λ := Λ) (T := T) (β := β) hf
+  have hBi : Integrable (fun t => ∫ l in Ioc 0 Λ, f t * (w l * fejerKer l (t / T)))
+      (volume.restrict (Ioi (0 : ℝ))) :=
+    hFi.integral_prod_left
+  refine (hAi.add hBi).congr (ae_of_all _ (fun t => ?_))
+  show f t * (β * fejerKer Λ (t / T)) + ∫ l in Ioc 0 Λ, f t * (w l * fejerKer l (t / T))
+    = f t * (β * fejerKer Λ (t / T) + ∫ l in (0 : ℝ)..Λ, w l * fejerKer l (t / T))
+  rw [intervalIntegral.integral_of_le hΛ, mul_add, integral_const_mul]
+
+/-- L3 inside the integral: for `N, a, T > 0`,
+`∫_{t>0} f(t) φ_{N,a}(t/T) dt = ∫_{t>0} f(t) (β K(N, t/T) + ∫₀ᴺ w_{N,a}(λ) K(λ, t/T) dλ) dt`
+(`convRepr_holds` at every `t > 0`). -/
+theorem convCut_integral_eq {f : ℝ → ℝ} {N a T : ℝ} (hN : 0 < N) (ha : 0 < a) (hT : 0 < T) :
+    ∫ t in Ioi (0 : ℝ), f t * convCut N a (t / T)
+      = ∫ t in Ioi (0 : ℝ), f t * (Real.sin (2 * (N * a)) / (π * N ^ 2) * fejerKer N (t / T)
+          + ∫ l in (0 : ℝ)..N, convDensity N a l * fejerKer l (t / T)) := by
+  refine integral_congr_ae ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+  have htT : t / T ≠ 0 := (div_pos ht hT).ne'
+  rw [convRepr_holds N a (t / T) hN ha htT]
+
+/-- `t ↦ f(t) φ_{N,a}(t/T)` is integrable on `(0, ∞)` (`N, a, T > 0`). -/
+theorem convCut_integrable {C₀ : ℝ} {f : ℝ → ℝ} (hf : LogSqBounded C₀ f) {N a T : ℝ}
+    (hN : 0 < N) (ha : 0 < a) (hT : 0 < T) :
+    Integrable (fun t => f t * convCut N a (t / T)) (volume.restrict (Ioi (0 : ℝ))) := by
+  refine (mixture_integrable (T := T) (β := Real.sin (2 * (N * a)) / (π * N ^ 2)) hf hN.le
+    (measurable_convDensity N ha.le) (fun l hl => abs_convDensity_le hN ha.le hl)).congr ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+  have htT : t / T ≠ 0 := (div_pos ht hT).ne'
+  rw [convRepr_holds N a (t / T) hN ha htT]
+
 /-- **L4 for `φ_{N,a}`**: for `N, a, T > 0` and `f` meeting the growth condition,
 `∫_{t>0} f(t) φ_{N,a}(t/T) dt = sin(2Na)/(πN²) · T² I_f(N/T) + T² ∫₀ᴺ w_{N,a}(λ) I_f(λ/T) dλ`. -/
 theorem convCut_mixture {C₀ : ℝ} {f : ℝ → ℝ} (hf : LogSqBounded C₀ f) {N a T : ℝ}
@@ -450,14 +461,7 @@ theorem convCut_mixture {C₀ : ℝ} {f : ℝ → ℝ} (hf : LogSqBounded C₀ f
     ∫ t in Ioi (0 : ℝ), f t * convCut N a (t / T)
       = Real.sin (2 * (N * a)) / (π * N ^ 2) * T ^ 2 * fejerInt f (N / T)
         + T ^ 2 * ∫ l in (0 : ℝ)..N, convDensity N a l * fejerInt f (l / T) := by
-  have hrep : ∫ t in Ioi (0 : ℝ), f t * convCut N a (t / T)
-      = ∫ t in Ioi (0 : ℝ), f t * (Real.sin (2 * (N * a)) / (π * N ^ 2) * fejerKer N (t / T)
-          + ∫ l in (0 : ℝ)..N, convDensity N a l * fejerKer l (t / T)) := by
-    refine integral_congr_ae ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    have htT : t / T ≠ 0 := (div_pos ht hT).ne'
-    rw [convRepr_holds N a (t / T) hN ha htT]
-  rw [hrep]
+  rw [convCut_integral_eq hN ha hT]
   exact mixture_holds C₀ f hf N T _ (4 / (π * N) * ((a + a ^ 2 * N) * (2 * a))) hN.le hT
     (convDensity N a) (measurable_convDensity N ha.le) (fun l hl => abs_convDensity_le hN ha.le hl)
 
@@ -487,19 +491,23 @@ theorem mixture_one {Λ T β W : ℝ} (hΛ : 0 < Λ) (hT : 0 < T) {w : ℝ → �
     ring
   rw [hJ, intervalIntegral.integral_const_mul]
   have hT0 : T ≠ 0 := hT.ne'
-  first | (field_simp; done) | (field_simp; ring)
+  field_simp
 
 /-! ## Stated, not proved -/
 
 /-- STATEMENT of run 24's L5–L6, the main term of a Fejér mixture. For `C₀ ≥ 0`, `Λ > 0`, `β`
 and a measurable `w` with `|w| ≤ W` on `[0, Λ]`, and every `ε₁ > 0`, there are `ε > 0` and `T₀`
-(depending on `C₀, Λ, β, W, ε₁` only) such that for `T ≥ T₀` and every `f` meeting the growth
-condition and G3's window hypothesis with error `ε`,
+such that for `T ≥ T₀` and every `f` meeting the growth condition and G3's window hypothesis with
+error `ε`,
 `|∫_{t>0} f(t) φ(t/T) dt - (π/2)(βΛ + ∫₀^Λ w(λ) λ dλ) T log T| ≤ ε₁ T log T`,
-`φ = β K(Λ, ·) + ∫₀^Λ w(λ) K(λ, ·) dλ`. On paper: L4 (`mixture_holds`); for `λ ≥ 1/(2 log T)`
-the point `κ = λ/T` is in the window, so `T² I_f(λ/T) = (π/2)Tλ(log T - log λ)` up to
-`εTλ log(T/λ)`; below it the crude bound (`fejerCrudeBound_holds`) and `λ log²(1/λ) ≤ 4` give
-`O(T)`. Not proved here. -/
+`φ = β K(Λ, ·) + ∫₀^Λ w(λ) K(λ, ·) dλ`. As quantified, `ε` and `T₀` may depend on `w` as well
+as on `C₀, Λ, β, W, ε₁`; the sketch below uses `w` only through `W`, and never depends on `f`.
+On paper: L4 (`mixture_holds`). For `T` so large that `Λ ≤ 2 log² T`, every `λ ∈ [1/(2 log T), Λ]`
+puts `κ = λ/T` in the window, so `T² I_f(λ/T) = (π/2)Tλ(log T - log λ)` up to `εTλ log(T/λ)`;
+the atom is the case `λ = Λ`. Dropping `[0, 1/(2 log T)]` and the `-log λ` term from the main
+term costs `O(T)`. Below the window the crude bound (`fejerCrudeBound_holds`) gives
+`T² I_f(λ/T) ≤ C₀Tλ(2L² + 2L + 2)` with `L = log(T/λ + 2)`; with `λ log²(1/λ) ≤ 4` and
+`λ ≤ 1/(2 log T)` (which controls the `λ log² T` part), its integral is `O(T)`. Not proved here. -/
 def MixtureAsympStatement : Prop :=
   ∀ C₀ : ℝ, 0 ≤ C₀ → ∀ Λ β W : ℝ, 0 < Λ → ∀ w : ℝ → ℝ, Measurable w →
     (∀ l ∈ Icc 0 Λ, |w l| ≤ W) → ∀ ε₁ : ℝ, 0 < ε₁ → ∃ ε : ℝ, 0 < ε ∧ ∃ T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
@@ -511,12 +519,28 @@ def MixtureAsympStatement : Prop :=
       - π / 2 * (β * Λ + ∫ l in (0 : ℝ)..Λ, w l * l) * (T * Real.log T)|
       ≤ ε₁ * (T * Real.log T)
 
-/-- STATEMENT of the mass of `φ_{N,a}`: `∫_{u>0} φ_{N,a}(u) du = a` for `N, a > 0`. On paper:
-`∫₀^∞ φ_{N,a} = ∫_{-a}^{a} G(s) ds` with `G(s) = ∫_s^∞ k_N` (Fubini), and `G(s) + G(-s) = 1`
-(K1 and evenness). With `mixture_one` and `convRepr_holds` it identifies the main-term
-coefficient `(π/2)(βN + ∫₀ᴺ w_{N,a}(λ) λ dλ)` of `φ_{N,a}` as `a`. Not proved here. -/
+/-- STATEMENT of the mass of `φ_{N,a}`: `∫_{u>0} φ_{N,a}(u) du = a` for `N, a > 0`. On paper,
+with `k_N = (πN)⁻¹ (sin Nv/v)²` (so `∫_ℝ k_N = 1` by K1): `∫₀^∞ φ_{N,a} = ∫_{-a}^{a} G(s) ds` with
+`G(s) = ∫_s^∞ k_N` (Fubini), and `G(s) + G(-s) = 1`. The integral is genuine, since
+`φ_{N,a}(u) = O(u⁻²)`. With `mixture_one` and `convRepr_holds` it identifies the main-term
+coefficient of `φ_{N,a}` as `a` (`convCut_coef_of_mass`). Not proved here. -/
 def ConvCutMassStatement : Prop :=
   ∀ N a : ℝ, 0 < N → 0 < a → ∫ u in Ioi (0 : ℝ), convCut N a u = a
+
+/-- **The main-term coefficient of `φ_{N,a}` is `a`, given its mass**: if
+`ConvCutMassStatement` holds, then `(π/2)(βN + ∫₀ᴺ w_{N,a}(λ) λ dλ) = a` with
+`β = sin(2Na)/(πN²)`. From `mixture_one` at `T = 1` and `convRepr_holds`. -/
+theorem convCut_coef_of_mass (hM : ConvCutMassStatement) {N a : ℝ} (hN : 0 < N) (ha : 0 < a) :
+    π / 2 * (Real.sin (2 * (N * a)) / (π * N ^ 2) * N
+      + ∫ l in (0 : ℝ)..N, convDensity N a l * l) = a := by
+  have h1 := mixture_one (T := 1) (β := Real.sin (2 * (N * a)) / (π * N ^ 2)) hN one_pos
+    (measurable_convDensity N ha.le) (fun l hl => abs_convDensity_le hN ha.le hl)
+  simp only [div_one, one_mul] at h1
+  rw [← h1]
+  refine Eq.trans ?_ (hM N a hN ha)
+  refine integral_congr_ae ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+  exact (convRepr_holds N a t hN ha (show (0 : ℝ) < t from ht).ne').symm
 
 end MPCClean
 
@@ -537,6 +561,10 @@ end MPCClean
 #print axioms MPCClean.abs_reprD_le
 #print axioms MPCClean.measurable_convDensity
 #print axioms MPCClean.abs_convDensity_le
+#print axioms MPCClean.mixture_integrable
+#print axioms MPCClean.convCut_integral_eq
+#print axioms MPCClean.convCut_integrable
 #print axioms MPCClean.convCut_mixture
 #print axioms MPCClean.fejerInt_one
 #print axioms MPCClean.mixture_one
+#print axioms MPCClean.convCut_coef_of_mass
