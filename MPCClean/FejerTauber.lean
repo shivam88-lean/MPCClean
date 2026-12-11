@@ -302,6 +302,7 @@ theorem fejer_apriori {C₀ : ℝ} {f : ℝ → ℝ} (hf : LogSqBounded C₀ f) 
     have hU0 : U ≠ 0 := hU.ne'
     have e : π ^ 2 / 4 * U ^ 2 * (2 / π * U⁻¹) ^ 2 = 1 := by
       field_simp
+      norm_num
     have hk' : 1 ≤ π ^ 2 / 4 * U ^ 2 * fejerKer U⁻¹ t := by
       calc (1 : ℝ) = π ^ 2 / 4 * U ^ 2 * (2 / π * U⁻¹) ^ 2 := e.symm
         _ ≤ π ^ 2 / 4 * U ^ 2 * fejerKer U⁻¹ t := mul_le_mul_of_nonneg_left hk hc.le
