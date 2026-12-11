@@ -276,8 +276,25 @@ theorem mixture_prod_integrable {C₀ Λ T W : ℝ} {f w : ℝ → ℝ} (hf : Lo
   have hG : Integrable (fun p : ℝ × ℝ => min (Λ ^ 2) (T ^ 2 / p.1 ^ 2) * f p.1 * W)
       ((volume.restrict (Ioi (0 : ℝ))).prod (volume.restrict (Ioc 0 Λ))) := by
     first
+      | exact Integrable.mul_prod hkfi hWi
       | exact Integrable.prod_mul hkfi hWi
-      | exact Integrable.prod_smul hkfi hWi
+      | exact integrable_prod_mul hkfi hWi
+      | (have hGm : Measurable fun p : ℝ × ℝ => min (Λ ^ 2) (T ^ 2 / p.1 ^ 2) * f p.1 * W :=
+            ((hkm.comp measurable_fst).mul (hfm.comp measurable_fst)).mul measurable_const
+         rw [integrable_prod_iff hGm.aestronglyMeasurable]
+         constructor
+         · refine ae_of_all _ (fun t => ?_)
+           show Integrable (fun _ : ℝ => min (Λ ^ 2) (T ^ 2 / t ^ 2) * f t * W)
+             (volume.restrict (Ioc 0 Λ))
+           exact (intervalIntegrable_iff_integrableOn_Ioc_of_le hΛ).mp intervalIntegrable_const
+         · have hint : Integrable (fun t => Λ * ‖W * (min (Λ ^ 2) (T ^ 2 / t ^ 2) * f t)‖)
+               (volume.restrict (Ioi (0 : ℝ))) :=
+             ((Integrable.const_mul hkfi W).norm).const_mul Λ
+           refine Integrable.congr hint (ae_of_all _ (fun t => ?_))
+           show Λ * ‖W * (min (Λ ^ 2) (T ^ 2 / t ^ 2) * f t)‖
+             = ∫ _ in Ioc 0 Λ, ‖min (Λ ^ 2) (T ^ 2 / t ^ 2) * f t * W‖
+           rw [← intervalIntegral.integral_of_le hΛ, intervalIntegral.integral_const, smul_eq_mul,
+             sub_zero, mul_comm W])
   refine hG.mono' hFm.aestronglyMeasurable ?_
   rw [Measure.prod_restrict]
   refine (ae_restrict_iff' (measurableSet_Ioi.prod measurableSet_Ioc)).mpr
