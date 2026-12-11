@@ -29,17 +29,22 @@ with explicit errors). This file states G3 and proves its first pieces.
      + 2 ∫₀ᴺ (s sin(2λs) - s²(N - λ) cos(2λs)) (sin λu/u)² dλ`.
   Integrated over `s ∈ [-a, a]` it writes the smoothed indicator
   `φ_{N,a}(u) = (πN)⁻¹ ∫_{u-a}^{u+a} (sin Nv/v)² dv` as one Fejér kernel plus a bounded density of
-  Fejér kernels `(sin λu/u)²`, `λ ∈ [0, N]` (`ConvReprStatement`, stated, not proved).
+  Fejér kernels `(sin λu/u)²`, `λ ∈ [0, N]` (`ConvReprStatement`, proved in run 25 as
+  `convRepr_holds`, `FejerRepr.lean`).
 * `logSqBounded_log`: `f(t) = log(t + 2)` meets the growth condition with `C₀ = 2`. Numerically
   (run 24, Python) its Fejér integral is `(π/2)κ log(1/κ) + c₁κ + o(κ)` with
   `c₁ = (π/2)(1 - γ - log 2)`, so the window hypothesis holds for all large `T` and G3 is not
   vacuous. This is numerical evidence only; it is not proved in Lean.
 
-Stated as `Prop`s, not proved: `FejerKernelIntegralStatement` (`∫_{t>0} (sin κt/t)² dt = πκ/2`),
-`FejerCrudeBoundStatement` (the bound used for the part of `κ` below the window) and
-`ConvReprStatement`. The route from them to G3 (run 24's lemma chain L1–L7, in the checkpoint
-doc) also needs the majorant and minorant built from `φ_{N,a}` and the assembly; none of that is
-in Lean yet.
+Stated here as `Prop`s and proved in run 25: `FejerKernelIntegralStatement`
+(`∫_{t>0} (sin κt/t)² dt = πκ/2`; `fejerKernelIntegral_holds`, `FejerKernel.lean`),
+`FejerCrudeBoundStatement` (the bound used for the part of `κ` below the window;
+`fejerCrudeBound_holds`, `FejerCrude.lean`) and `ConvReprStatement` (`convRepr_holds`,
+`FejerRepr.lean`). The route from them to G3 (run 24's lemma chain L1–L7, in the checkpoint doc)
+also needs the majorant (L1, proved in run 25 as `convCut_majorant`, `FejerSandwich.lean`), the
+minorant (L2, stated there as `MinorantStatement`), the mixture identity (L4, stated there as
+`MixtureStatement`), the main-term and error bounds (L5–L6) and the assembly (L7). G3 itself is
+not proved.
 
 This is known mathematics: G3 is a leading-order form of Goldston–Montgomery's Lemma 4 (Chan's
 Lemma 3.5 has a wider window and secondary terms). GM use a cutoff compactly supported in `t`,
@@ -80,14 +85,16 @@ def FejerTauberStatement : Prop :=
     |(∫ t in (0 : ℝ)..T, f t) - T * Real.log T| ≤ ε' * T * Real.log T
 
 /-- STATEMENT of the kernel integral `∫_{t>0} (sin κt / t)² dt = πκ/2` for `κ > 0` (classical;
-equivalent to Dirichlet's integral). Not proved here. -/
+equivalent to Dirichlet's integral). Proved in run 25: `fejerKernelIntegral_holds`
+(`FejerKernel.lean`). -/
 def FejerKernelIntegralStatement : Prop :=
   ∀ κ : ℝ, 0 < κ → ∫ t in Ioi (0 : ℝ), fejerKer κ t = π / 2 * κ
 
 /-- STATEMENT of the crude bound for `κ` below the window: with `L = log(1/κ + 2)`,
 `I_f(κ) ≤ C₀ (κ L² + κ (L² + 2L + 2))`. Split at `t = 1/κ`: `(sin κt/t)² ≤ κ²` below, `≤ t⁻²` above,
 `log(t + 2) ≤ L + log(κt)` for `t ≥ 1/κ`, and `∫_A^∞ (L + log(t/A))² t⁻² dt = (L² + 2L + 2)/A`.
-Not proved here; checked numerically in run 24: for `f = log²(t + 2)` the ratio of the two sides
+Proved in run 25: `fejerCrudeBound_holds` (`FejerCrude.lean`). Checked numerically in run 24:
+for `f = log²(t + 2)` the ratio of the two sides
 rises from 0.39 at `κ = 1` to 0.71 at `κ = 10⁻⁶` and tends to `π/4` as `κ → 0`. Chan's proof of his
 Lemma 3.5 uses the same bound in the form `I(κ) ≪ κ log²(2 + 1/κ)`. -/
 def FejerCrudeBoundStatement : Prop :=
@@ -109,7 +116,8 @@ noncomputable def convDensity (N a l : ℝ) : ℝ :=
 It follows from `fejer_ibp` integrated over `s ∈ [-a, a]`, the cosine form
 `(sin Nv/v)² = 2∫₀ᴺ (N - λ) cos(2λv) dλ` and Fubini on a box. It is Goldston–Montgomery's Lemma 3
 (Chan's Lemma 3.3, `K̂(t) = ∫₀^∞ K''(x) (sin πtx/πt)² dx`) on the Fourier side, extended to a
-transform `φ̂` whose derivative jumps at `2N`; the jump gives the atom. Not proved here; checked
+transform `φ̂` whose derivative jumps at `2N`; the jump gives the atom. Proved in run 25:
+`convRepr_holds` (`FejerRepr.lean`); checked
 numerically in run 24 (agreement to `10⁻¹⁶`, confirmed by the reviewer). -/
 def ConvReprStatement : Prop :=
   ∀ N a u : ℝ, 0 < N → 0 < a → u ≠ 0 →

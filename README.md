@@ -217,9 +217,22 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `I_f(κ) = ∫_{t>0} (sin κt/t)² f(t) dt` is a genuine integral when `0 ≤ f ≤ C₀ log²(t + 2)`
   (`fejer_integrableOn`); the a priori bound `∫₀ᵁ f ≤ (π²/4) U² I_f(1/U)` (`fejer_apriori`,
   `fejer_apriori_window`); and the integration-by-parts identity `fejer_ibp` behind the
-  representation of the smoothed indicator `φ_{N,a}` as a Fejér mixture. Stated as `Prop`s, not
-  proved: `FejerKernelIntegralStatement` (`∫_{t>0} (sin κt/t)² dt = πκ/2`, not in Mathlib),
-  `FejerCrudeBoundStatement` and `ConvReprStatement`.
+  representation of the smoothed indicator `φ_{N,a}` as a Fejér mixture. States
+  `FejerKernelIntegralStatement`, `FejerCrudeBoundStatement` and `ConvReprStatement`, all three
+  proved in run 25 (below).
+- `MPCClean/FejerKernel.lean`: run 25, K1: `∫_{t>0} (sin κt/t)² dt = πκ/2` for `κ > 0`
+  (`fejerKernelIntegral_holds`; not in Mathlib), via `t⁻² = ∫_{y>0} y e^{-ty} dy`, Fubini on
+  `(0, ∞)²` (`integrable_lapF`, `integral_fejerKer_one`), the Laplace integral
+  `∫_{t>0} e^{-yt} sin² t dt = 2/(y(y² + 4))` and `∫_{y>0} 2/(y² + 4) dy = π/2`.
+- `MPCClean/FejerRepr.lean`: run 25, L3: `ConvReprStatement` (`convRepr_holds`), the smoothed
+  indicator `φ_{N,a}` as an atom plus a bounded density of Fejér kernels, from the cosine form
+  `(sin Nv/v)² = 2∫₀ᴺ (N - λ) cos(2λv) dλ`, three swaps on boxes and `fejer_ibp`.
+- `MPCClean/FejerCrude.lean`: run 25, `FejerCrudeBoundStatement` (`fejerCrudeBound_holds`):
+  `I_f(κ) ≤ C₀ (κL² + κ(L² + 2L + 2))`, `L = log(1/κ + 2)`, by splitting at `t = 1/κ`.
+- `MPCClean/FejerSandwich.lean`: run 25, L1, the majorant: `φ_{N,1+δ}(u) ≥ 1 - 2/(πNδ)` for
+  `0 < u ≤ 1` (`convCut_majorant`), and the scaling `K(λ, t/T) = T² K(λ/T, t)`. Stated, not
+  proved: `MinorantStatement` (L2), `ConvCutLeOneStatement` and `MixtureStatement` (L4). G3
+  (`FejerTauberStatement`) is still not proved.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.
