@@ -17,8 +17,10 @@ of run 24's lemma chain for G3 in the checkpoint doc, not the backbone labels in
   most `∫_δ^∞ v⁻² dv = 1/δ` (`integral_Ioi_fejerKer_le`). Consequence on paper (not a Lean
   theorem here): with `τ = 2/(πNδ) < 1`, `φ⁺ = φ_{N,1+δ}/(1 - τ) ≥ 1_{(0,1]}` on `(0, ∞)`, since
   `φ_{N,a} ≥ 0`.
-* `MinorantStatement` (**L2**, stated, not proved) and `ConvCutLeOneStatement` (`φ_{N,a} ≤ 1`).
-* `MixtureStatement` (**L4**, stated, not proved): for `f` with `0 ≤ f(t) ≤ C₀ log²(t + 2)` and a
+* `MinorantStatement` (**L2**) and `ConvCutLeOneStatement` (`φ_{N,a} ≤ 1`), stated here and
+  proved in run 26 (`minorant_holds`, `convCutLeOne_holds`, `FejerMixture.lean`).
+* `MixtureStatement` (**L4**, stated here, proved in run 26 as `mixture_holds`,
+  `FejerMixture.lean`): for `f` with `0 ≤ f(t) ≤ C₀ log²(t + 2)` and a
   measurable `w` bounded on `[0, Λ]`, `∫_{t>0} f(t) (β K(Λ, t/T) + ∫₀^Λ w(λ) K(λ, t/T) dλ) dt
   = β T² I_f(Λ/T) + T² ∫₀^Λ w(λ) I_f(λ/T) dλ`, from `K(λ, t/T) = T² K(λ/T, t)`
   (`fejerKer_div_scale`, proved) and Fubini.
@@ -135,7 +137,8 @@ theorem convCut_majorant {N δ u : ℝ} (hN : 0 < N) (hδ : 0 < δ) (hu0 : 0 < u
 /-! ## Stated, not proved -/
 
 /-- STATEMENT of `φ_{N,a} ≤ 1` (`N > 0`, `a ≥ 0`): `(πN)⁻¹ ∫_{u-a}^{u+a} (sin Nv/v)² dv ≤ 1`, since
-the whole line gives `2 · πN/2 = πN` (K1 and evenness). Not proved here. -/
+the whole line gives `2 · πN/2 = πN` (K1 and evenness). Proved in run 26:
+`convCutLeOne_holds` (`FejerMixture.lean`). -/
 def ConvCutLeOneStatement : Prop :=
   ∀ N a u : ℝ, 0 < N → 0 ≤ a → convCut N a u ≤ 1
 
@@ -144,7 +147,7 @@ def ConvCutLeOneStatement : Prop :=
 `[u - 1 + δ, u + 1 - δ]` has length at most 2 and lies in `[δu, ∞)`, so
 `φ_{N,1-δ}(u) ≤ 2/(πNδ²u²)`; and `∫₀² (sin λu/u)² dλ = u⁻²(1 - sin(4u)/(4u)) ≥ 3/(4u²)` for
 `u ≥ 1`. With `ConvCutLeOneStatement` this gives `φ⁻ = φ_{N,1-δ} - c g ≤ 1_{(0,1]}` on `(0, ∞)`.
-Not proved here. -/
+Proved in run 26: `minorant_holds` (`FejerMixture.lean`). -/
 def MinorantStatement : Prop :=
   ∀ N δ : ℝ, 0 < N → 0 < δ → δ < 1 → ∀ u : ℝ, 1 < u →
     convCut N (1 - δ) u ≤ 8 / (3 * π * N * δ ^ 2) * ∫ l in (0 : ℝ)..2, fejerKer l u
@@ -154,7 +157,7 @@ def MinorantStatement : Prop :=
 `∫_{t>0} f(t) (β K(Λ, t/T) + ∫₀^Λ w(λ) K(λ, t/T) dλ) dt
   = β T² I_f(Λ/T) + T² ∫₀^Λ w(λ) I_f(λ/T) dλ`.
 On paper: `fejerKer_div_scale` and Fubini on `(0, ∞) × [0, Λ]` with majorant
-`W · min(Λ², T²/t²) · C₀ log²(t + 2)`. Not proved here. -/
+`W · min(Λ², T²/t²) · C₀ log²(t + 2)`. Proved in run 26: `mixture_holds` (`FejerMixture.lean`). -/
 def MixtureStatement : Prop :=
   ∀ C₀ : ℝ, ∀ f : ℝ → ℝ, LogSqBounded C₀ f → ∀ Λ T β W : ℝ, 0 ≤ Λ → 0 < T →
     ∀ w : ℝ → ℝ, Measurable w → (∀ l ∈ Icc 0 Λ, |w l| ≤ W) →

@@ -42,9 +42,10 @@ Stated here as `Prop`s and proved in run 25: `FejerKernelIntegralStatement`
 `fejerCrudeBound_holds`, `FejerCrude.lean`) and `ConvReprStatement` (`convRepr_holds`,
 `FejerRepr.lean`). The route from them to G3 (run 24's lemma chain L1–L7, in the checkpoint doc)
 also needs the majorant (L1, proved in run 25 as `convCut_majorant`, `FejerSandwich.lean`), the
-minorant (L2, stated there as `MinorantStatement`), the mixture identity (L4, stated there as
-`MixtureStatement`), the main-term and error bounds (L5–L6) and the assembly (L7). G3 itself is
-not proved.
+minorant (L2, `MinorantStatement`) and the mixture identity (L4, `MixtureStatement`), both
+proved in run 26 (`FejerMixture.lean`), the main-term and error bounds (L5–L6, stated there as
+`MixtureAsympStatement`), the mass of `φ_{N,a}` (`ConvCutMassStatement`) and the assembly (L7).
+G3 itself is not proved.
 
 This is known mathematics: G3 is a leading-order form of Goldston–Montgomery's Lemma 4 (Chan's
 Lemma 3.5 has a wider window and secondary terms). GM use a cutoff compactly supported in `t`,

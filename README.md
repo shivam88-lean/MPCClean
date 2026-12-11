@@ -231,9 +231,19 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
 - `MPCClean/FejerCrude.lean`: run 25, `FejerCrudeBoundStatement` (`fejerCrudeBound_holds`):
   `I_f(κ) ≤ C₀ (κL² + κ(L² + 2L + 2))`, `L = log(1/κ + 2)`, by splitting at `t = 1/κ`.
 - `MPCClean/FejerSandwich.lean`: run 25, L1 of run 24's G3 chain (not the backbone's L1), the majorant: `φ_{N,1+δ}(u) ≥ 1 - 2/(πNδ)` for
-  `0 < u ≤ 1` (`convCut_majorant`), and the scaling `K(λ, t/T) = T² K(λ/T, t)`. Stated, not
-  proved: `MinorantStatement` (L2), `ConvCutLeOneStatement` and `MixtureStatement` (L4). G3
-  (`FejerTauberStatement`) is still not proved.
+  `0 < u ≤ 1` (`convCut_majorant`), and the scaling `K(λ, t/T) = T² K(λ/T, t)`. It states
+  `MinorantStatement` (L2), `ConvCutLeOneStatement` and `MixtureStatement` (L4), all three proved
+  in run 26 (below).
+- `MPCClean/FejerMixture.lean`: run 26, angle 13 step 16. Proves `ConvCutLeOneStatement`
+  (`convCutLeOne_holds`: `φ_{N,a} ≤ 1`), `MinorantStatement` (`minorant_holds`, L2:
+  `φ_{N,1-δ}(u) ≤ 2/(πNδ²u²)` and `∫₀² (sin λu/u)² dλ = u⁻²(1 - sin 4u/(4u)) ≥ 3/(4u²)` for
+  `u ≥ 1`) and `MixtureStatement` (`mixture_holds`, L4, by Fubini on `(0, ∞) × (0, Λ]` with the
+  majorant `min(Λ², T²/t²) f(t) W`). Also: L4 applied to `φ_{N,a}` through L3 (`convCut_mixture`,
+  with `|w_{N,a}| ≤ (4/(πN))(a + a²N)(2a)` and `w_{N,a}` measurable), and the mass of a Fejér
+  mixture, `T (π/2)(βΛ + ∫₀^Λ wλ)` (`mixture_one`, from L4 with `f ≡ 1` and K1). Stated, not
+  proved: `MixtureAsympStatement` (L5–L6, the main term of a mixture from the window hypothesis)
+  and `ConvCutMassStatement` (`∫₀^∞ φ_{N,a} = a`). G3 (`FejerTauberStatement`) is still not
+  proved; what remains is those two `Prop`s and the assembly L7.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.
