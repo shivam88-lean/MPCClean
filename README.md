@@ -248,6 +248,15 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`∫₀^∞ φ_{N,a} = a`). G3 (`FejerTauberStatement`) is still not proved; what remains is those two
   `Prop`s and the assembly L7 (the sandwich `∫ f φ⁻(t/T) ≤ ∫₀ᵀ f ≤ ∫ f φ⁺(t/T)` and the choice of
   `δ` and `N`).
+- `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
+  symmetric linear map on a complex inner product space (not necessarily complete) with
+  `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
+  `ρ ∈ Z` has real part `1/2` (`hpRealization_iff`, and `hpRealizationExact_iff` for operators
+  whose eigenvalues are exactly those numbers), via `LinearMap.IsSymmetric.conj_eigenvalue_eq_self`
+  one way and the diagonal operator `diag(Im ρ)` on the finitely supported vectors of `ℓ²(Z)`
+  (`diagOp`) the other way. For ζ: `hpRealization_zeta_iff` (a Hilbert–Pólya operator exists iff
+  Mathlib's `RiemannHypothesis`) and `hp_imp_iff_rh_imp` (`(HP → P) ↔ (RH → P)` for every `P`,
+  PCC included). So a bare Hilbert–Pólya operator carries no information beyond RH.
 - `MPCClean/AtomTarget.lean`: angle 9 (the atom of `F` at `α = 2`): the zero data count
   exactly the critical zeros, the bump target and a check that SPC implies it, and the
   2-periodicity of `F` for exact half-integer (AH) configurations.
