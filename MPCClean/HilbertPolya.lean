@@ -181,6 +181,7 @@ noncomputable def diagOp (γ : ι → ℝ) : finL2 ι →ₗ[ℂ] finL2 ι where
     apply lp.ext
     funext i
     simp [diagFun_apply]
+    ring
 
 @[simp] theorem diagOp_apply_coe (γ : ι → ℝ) (f : finL2 ι) (i : ι) :
     ((diagOp γ f : lp (fun _ : ι => ℂ) 2) : ι → ℂ) i =
