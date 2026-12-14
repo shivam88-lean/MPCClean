@@ -1,5 +1,6 @@
 import Mathlib
 import MPCClean.FejerMixture
+import MPCClean.FejerCrude
 
 /-!
 # Angle 13 step 17 (run 28): the mass of `φ_{N,a}`, the main term L5–L6 and G3
@@ -60,11 +61,7 @@ theorem continuous_massPrim (N : ℝ) : Continuous (massPrim N) := by
   exact intervalIntegral.continuous_primitive (fun a b => intervalIntegrable_fejerKer N a b) 0
 
 theorem hasDerivAt_massPrim2 (N y : ℝ) : HasDerivAt (massPrim2 N) (massPrim N y) y := by
-  first
-  | exact ((continuous_massPrim N).integral_hasStrictDerivAt 0 y).hasDerivAt
-  | exact intervalIntegral.integral_hasDerivAt_right
-      ((continuous_massPrim N).intervalIntegrable 0 y)
-      ((continuous_massPrim N).stronglyMeasurableAtFilter _ _) (continuous_massPrim N).continuousAt
+  exact ((continuous_massPrim N).integral_hasStrictDerivAt 0 y).hasDerivAt
 
 /-- `P` is odd. -/
 theorem massPrim_neg (N x : ℝ) : massPrim N (-x) = -massPrim N x := by
@@ -90,27 +87,33 @@ theorem convCut_eq_massPrim (N a u : ℝ) :
 
 theorem hasDerivAt_massG (N a R : ℝ) : HasDerivAt (massG N a) (convCut N a R) R := by
   have h1 : HasDerivAt (fun x => massPrim2 N (x + a)) (massPrim N (R + a)) R := by
-    have h := (hasDerivAt_massPrim2 N (R + a)).comp R ((hasDerivAt_id' R).add_const a)
-    simpa only [mul_one] using h
+    first
+    | exact (hasDerivAt_massPrim2 N (R + a)).comp_add_const R a
+    | (have h := (hasDerivAt_massPrim2 N (R + a)).comp R ((hasDerivAt_id' R).add_const a)
+       rw [mul_one] at h
+       exact h)
   have h2 : HasDerivAt (fun x => massPrim2 N (x - a)) (massPrim N (R - a)) R := by
-    have h := (hasDerivAt_massPrim2 N (R - a)).comp R ((hasDerivAt_id' R).sub_const a)
-    simpa only [mul_one] using h
+    first
+    | exact (hasDerivAt_massPrim2 N (R - a)).comp_sub_const R a
+    | (have h := (hasDerivAt_massPrim2 N (R - a)).comp R ((hasDerivAt_id' R).sub_const a)
+       rw [mul_one] at h
+       exact h)
   have h3 := (h1.sub h2).div_const (π * N)
   rw [convCut_eq_massPrim]
   exact h3
 
 theorem massG_zero (N a : ℝ) : massG N a 0 = 0 := by
   have h := intervalIntegral.integral_interval_sub_left
-    ((continuous_massPrim N).intervalIntegrable 0 a)
-    ((continuous_massPrim N).intervalIntegrable 0 (-a))
+    ((continuous_massPrim N).intervalIntegrable (μ := volume) 0 a)
+    ((continuous_massPrim N).intervalIntegrable (μ := volume) 0 (-a))
   unfold massG massPrim2
   rw [zero_add, zero_sub, h, integral_massPrim_sym, zero_div]
 
 theorem massG_eq_integral (N a R : ℝ) :
     massG N a R = (∫ x in (R - a)..(R + a), massPrim N x) / (π * N) := by
   have h := intervalIntegral.integral_interval_sub_left
-    ((continuous_massPrim N).intervalIntegrable 0 (R + a))
-    ((continuous_massPrim N).intervalIntegrable 0 (R - a))
+    ((continuous_massPrim N).intervalIntegrable (μ := volume) 0 (R + a))
+    ((continuous_massPrim N).intervalIntegrable (μ := volume) 0 (R - a))
   unfold massG massPrim2
   rw [h]
 
@@ -127,8 +130,9 @@ theorem massG_le {N a R : ℝ} (hN : 0 < N) (ha : 0 ≤ a) : massG N a R ≤ a :
   have hπN : 0 < π * N := mul_pos Real.pi_pos hN
   rw [massG_eq_integral, div_le_iff₀ hπN]
   have hab : R - a ≤ R + a := by linarith
-  have h := intervalIntegral.integral_mono_on hab ((continuous_massPrim N).intervalIntegrable _ _)
-    intervalIntegrable_const (fun x _ => massPrim_le hN x)
+  have h := intervalIntegral.integral_mono_on (μ := volume) hab
+    ((continuous_massPrim N).intervalIntegrable _ _) intervalIntegrable_const
+    (fun x _ => massPrim_le hN x)
   rw [intervalIntegral.integral_const, smul_eq_mul] at h
   have e : (R + a - (R - a)) * (π / 2 * N) = a * (π * N) := by ring
   linarith
@@ -151,7 +155,7 @@ theorem massG_ge {N a R : ℝ} (hN : 0 < N) (ha : 0 ≤ a) (hR : a < R) :
       | exact inv_le_inv_of_le hRa hx.1
       | exact (inv_le_inv₀ hx0 hRa).mpr hx.1
     linarith
-  have h := intervalIntegral.integral_mono_on hab intervalIntegrable_const
+  have h := intervalIntegral.integral_mono_on (μ := volume) hab intervalIntegrable_const
     ((continuous_massPrim N).intervalIntegrable _ _) hpt
   rw [intervalIntegral.integral_const, smul_eq_mul] at h
   have e : (R + a - (R - a)) * (π / 2 * N - (R - a)⁻¹) = a * (π * N) - 2 * a * (R - a)⁻¹ := by
@@ -213,7 +217,10 @@ theorem fa_mul_neg_log_sq_le_four {l : ℝ} (hl : 0 < l) (hl1 : l ≤ 1) :
   obtain ⟨y, hy0, hy1, rfl⟩ : ∃ y : ℝ, 0 < y ∧ y ≤ 1 ∧ y ^ 2 = l :=
     ⟨Real.sqrt l, Real.sqrt_pos.mpr hl, (Real.sqrt_le_sqrt hl1).trans_eq Real.sqrt_one,
       Real.sq_sqrt hl.le⟩
-  have hlog : Real.log (y ^ 2) = 2 * Real.log y := by exact_mod_cast Real.log_pow 2 y
+  have hlog : Real.log (y ^ 2) = 2 * Real.log y := by
+    first
+    | exact_mod_cast Real.log_pow y 2
+    | (rw [pow_two, Real.log_mul hy0.ne' hy0.ne']; ring)
   have h1 := fa_mul_neg_log_le_one hy0
   have h0 : 0 ≤ y * (-Real.log y) :=
     mul_nonneg hy0.le (neg_nonneg.mpr (Real.log_nonpos hy0.le hy1))
@@ -344,10 +351,7 @@ theorem window_point_bound {Λ ε T l : ℝ} {f : ℝ → ℝ} (hT : 0 < T) (hε
           rw [← hTl]; ring
   have hA := fa_mul_abs_log_le hl hlΛ
   have hneg : -Real.log l ≤ |Real.log l| := by
-    first
-    | exact neg_le_abs (Real.log l)
-    | exact neg_le_abs_self (Real.log l)
-    | (rw [← abs_neg]; exact le_abs_self _)
+    exact neg_le_abs (Real.log l)
   have hlg1 : -(l * Real.log l) ≤ 1 + Λ ^ 2 := by
     have h := mul_le_mul_of_nonneg_left hneg hl.le
     linarith
@@ -407,10 +411,7 @@ theorem intervalIntegrable_w_mul_id {Λ W : ℝ} {w : ℝ → ℝ} (hΛ : 0 ≤ 
   exact mul_le_mul (hwb l ⟨hl.1.le, hl.2⟩) hl.2 hl.1.le hW
 
 theorem fa_abs_add (a b : ℝ) : |a + b| ≤ |a| + |b| := by
-  first
-  | exact abs_add a b
-  | exact abs_add_le a b
-  | (rw [abs_le]; constructor <;> linarith [le_abs_self a, le_abs_self b, neg_abs_le a, neg_abs_le b])
+  exact abs_add_le a b
 
 /-- **L5–L6 with explicit errors.** For a Fejér mixture with main-term coefficient
 `c = (π/2)(βΛ + ∫₀^Λ w(λ) λ dλ)`, `0 ≤ ε ≤ 1`, `log T ≥ 1`, `(2 log T)⁻¹ ≤ Λ ≤ 2 log² T` and the
@@ -567,10 +568,7 @@ theorem inv_two_log_le {T : ℝ} (hℓ : 1 ≤ Real.log T) : (2 * Real.log T)⁻
   have h2 : (0 : ℝ) < 2 := by norm_num
   have h : (2 : ℝ) ≤ 2 * Real.log T := by linarith
   rw [one_div]
-  first
-  | exact inv_anti₀ h2 h
-  | exact inv_le_inv_of_le h2 h
-  | exact (inv_le_inv₀ (by linarith) h2).mpr h
+  exact inv_anti₀ h2 h
 
 /-- **L5–L6** (`MixtureAsympStatement`). -/
 theorem mixtureAsymp_holds : MixtureAsympStatement := by
@@ -672,10 +670,8 @@ theorem fejerG_asymp {C₀ : ℝ} (hC₀ : 0 ≤ C₀) :
     have h' : Real.log T * Real.log T = Real.log T ^ 2 := by ring
     linarith
   have hint : ∫ l in (0 : ℝ)..2, (1 : ℝ) * l = 2 := by
-    first
-    | (simp only [one_mul, integral_id]; norm_num)
-    | norm_num [integral_id]
-    | simp
+    simp only [one_mul, integral_id]
+    norm_num
   have hc : π / 2 * ((0 : ℝ) * 2 + ∫ l in (0 : ℝ)..2, (1 : ℝ) * l) = π := by
     rw [hint]; ring
   have hb : |(∫ t in Ioi (0 : ℝ), f t * ((0 : ℝ) * fejerKer 2 (t / T)
@@ -717,7 +713,6 @@ theorem indicator_Ioc_of_gt {f : ℝ → ℝ} {T t : ℝ} (h : T < t) : (Ioc 0 T
   first
   | exact Set.indicator_of_notMem hn f
   | exact Set.indicator_of_not_mem hn f
-  | (classical; rw [Set.indicator_apply, if_neg hn])
 
 /-- The upper sandwich (L1): `(1 - 2/(πNδ)) 1_{(0,T]}(t) ≤ f(t) φ_{N,1+δ}(t/T)` for `t > 0`. -/
 theorem upper_pointwise {C₀ N δ T t : ℝ} {f : ℝ → ℝ} (hf : LogSqBounded C₀ f) (hN : 0 < N)
@@ -854,7 +849,8 @@ theorem fejerTauber_holds : FejerTauberStatement := by
   rw [integral_sub hφ₂ (hgint.const_mul _), integral_const_mul] at hL
   have hJ0 : 0 ≤ ∫ t in Ioi (0 : ℝ), (Ioc 0 T).indicator f t :=
     setIntegral_nonneg measurableSet_Ioi
-      (fun t _ => Set.indicator_nonneg (fun s hs => (hf.2 s hs.1.le).1) t)
+      (fun t _ => Set.indicator_nonneg
+        (fun s (hs : s ∈ Ioc (0 : ℝ) T) => (hf.2 s hs.1.le).1) t)
   -- the constants
   have hτ : 2 / (π * N * δ) ≤ δ := by
     rw [div_le_iff₀ (by positivity)]
