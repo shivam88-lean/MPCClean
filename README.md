@@ -212,7 +212,7 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `AvgPairHyp η` are open, and nothing here bears on the core barrier.
 - `MPCClean/FejerTauber.lean`: run 24, angle 13 step 14, toward G3, the Tauberian step inside
   `GMConverseStatement` (Goldston–Montgomery 1987, Lemma 4; Chan's Lemma 3.5). States G3 as
-  `FejerTauberStatement` (not proved). Proved: the Fejér kernel bounds
+  `FejerTauberStatement` (proved in run 28, `FejerAssembly.lean`). Proved here: the Fejér kernel bounds
   `0 ≤ (sin κt/t)² ≤ min(κ², t⁻²)` and Jordan's lower bound (`fejerKer_lower`); the Fejér integral
   `I_f(κ) = ∫_{t>0} (sin κt/t)² f(t) dt` is a genuine integral when `0 ≤ f ≤ C₀ log²(t + 2)`
   (`fejer_integrableOn`); the a priori bound `∫₀ᵁ f ≤ (π²/4) U² I_f(1/U)` (`fejer_apriori`,
@@ -243,11 +243,19 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   integrable on `(0, ∞)` for a Fejér mixture and for `φ_{N,a}` (`mixture_integrable`,
   `convCut_integrable`); the mass of a Fejér mixture, `T (π/2)(βΛ + ∫₀^Λ wλ)` (`mixture_one`,
   from L4 with `f ≡ 1` and K1); and `convCut_coef_of_mass`, which turns the mass statement into
-  the main-term coefficient `a` of `φ_{N,a}`. Stated, not proved: `MixtureAsympStatement` (L5–L6,
+  the main-term coefficient `a` of `φ_{N,a}`. Stated here: `MixtureAsympStatement` (L5–L6,
   the main term of a mixture from the window hypothesis) and `ConvCutMassStatement`
-  (`∫₀^∞ φ_{N,a} = a`). G3 (`FejerTauberStatement`) is still not proved; what remains is those two
-  `Prop`s and the assembly L7 (the sandwich `∫ f φ⁻(t/T) ≤ ∫₀ᵀ f ≤ ∫ f φ⁺(t/T)` and the choice of
-  `δ` and `N`).
+  (`∫₀^∞ φ_{N,a} = a`), both proved in run 28 (below).
+- `MPCClean/FejerAssembly.lean`: run 28, angle 13 step 17. Proves `ConvCutMassStatement`
+  (`convCutMass_holds`, through the antiderivative `G(R) = (Q(R + a) - Q(R - a))/(πN)` of
+  `φ_{N,a}`, with `Q` the second primitive of `(sin Nv/v)²`), `MixtureAsympStatement`
+  (`mixtureAsymp_holds`, from the explicit `mixture_asymp_bound`: the window gives the main term on
+  `[(2 log T)⁻¹, Λ]`, the crude bound controls `[0, (2 log T)⁻¹]`) and G3, `FejerTauberStatement`
+  (`fejerTauber_holds`), by the sandwich `(1 - τ) 1_{(0,T]} ≤ φ_{N,1+δ}(·/T)` and
+  `φ_{N,1-δ}(·/T) - c ∫₀² K(λ, ·/T) dλ ≤ 1_{(0,T]}` with `δ = min(ε', 1)/8`, `N = 8/(3δ³)`,
+  `τ = 2/(πNδ) ≤ δ`, `cπ = δ`. G3 is known mathematics (a uniform windowed leading-order variant
+  of Goldston–Montgomery 1987, Lemma 4; Chan's Lemma 3.5). `GMConverseStatement` still needs G1
+  and G2, which need Montgomery's explicit formula; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every

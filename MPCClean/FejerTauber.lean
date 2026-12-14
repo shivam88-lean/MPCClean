@@ -9,7 +9,8 @@ Fejér integral, the only place RH enters) and G3, a Tauberian step about one no
 with no zeros and no RH (Goldston–Montgomery 1987, Lemma 4; Chan, arXiv math/0206292, Lemma 3.5,
 with explicit errors). This file states G3 and proves its first pieces.
 
-* `FejerTauberStatement` (G3, stated, not proved): for every `C₀ ≥ 0` and `ε' > 0` there are
+* `FejerTauberStatement` (G3, stated here; proved in run 28 as `fejerTauber_holds`,
+  `FejerAssembly.lean`): for every `C₀ ≥ 0` and `ε' > 0` there are
   `ε > 0` and `T₀` such that for `T ≥ T₀` and every measurable `f` with
   `0 ≤ f(t) ≤ C₀ log²(t + 2)` on `[0, ∞)`: if the Fejér integral
   `I_f(κ) = ∫_{t>0} (sin κt / t)² f(t) dt` is `(π/2) κ log(1/κ)` within `ε κ log(1/κ)` for every
@@ -44,8 +45,9 @@ Stated here as `Prop`s and proved in run 25: `FejerKernelIntegralStatement`
 also needs the majorant (L1, proved in run 25 as `convCut_majorant`, `FejerSandwich.lean`), the
 minorant (L2, `MinorantStatement`), `φ_{N,a} ≤ 1` (`ConvCutLeOneStatement`) and the mixture
 identity (L4, `MixtureStatement`), all three proved in run 26 (`FejerMixture.lean`), the main-term and error bounds (L5–L6, stated there as
-`MixtureAsympStatement`), the mass of `φ_{N,a}` (`ConvCutMassStatement`) and the assembly (L7).
-G3 itself is not proved.
+`MixtureAsympStatement`), the mass of `φ_{N,a}` (`ConvCutMassStatement`) and the assembly (L7),
+all three proved in run 28 (`mixtureAsymp_holds`, `convCutMass_holds`, `fejerTauber_holds`,
+`FejerAssembly.lean`). So G3 is a theorem.
 
 This is known mathematics: G3 is a leading-order form of Goldston–Montgomery's Lemma 4 (Chan's
 Lemma 3.5 has a wider window and secondary terms). GM use a cutoff compactly supported in `t`,
@@ -75,8 +77,9 @@ For `f_X(t) = 4|S_X(t)|²` it follows under RH from Chan's Lemma 3.7,
 def LogSqBounded (C₀ : ℝ) (f : ℝ → ℝ) : Prop :=
   Measurable f ∧ ∀ t : ℝ, 0 ≤ t → 0 ≤ f t ∧ f t ≤ C₀ * Real.log (t + 2) ^ 2
 
-/-- STATEMENT of G3, the leading-order Tauberian step (Goldston–Montgomery 1987, Lemma 4; Chan,
-arXiv math/0206292, Lemma 3.5 with secondary terms). Not proved here. `T₀` does not depend on
+/-- STATEMENT of G3, a uniform windowed leading-order variant of the Tauberian step of
+Goldston–Montgomery 1987, Lemma 4 (Chan, arXiv math/0206292, Lemma 3.5, assumes a rate on a wider
+window and has secondary terms). Proved in run 28: `fejerTauber_holds` (`FejerAssembly.lean`). `T₀` does not depend on
 `f`, which G3's use inside `GMConverseStatement` needs (`f = f_X` varies with `X`). -/
 def FejerTauberStatement : Prop :=
   ∀ C₀ : ℝ, 0 ≤ C₀ → ∀ ε' : ℝ, 0 < ε' → ∃ ε : ℝ, 0 < ε ∧ ∃ T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →

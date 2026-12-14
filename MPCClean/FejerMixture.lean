@@ -34,9 +34,10 @@ three, so every run-24 input to G3 up to L4 is now a theorem.
   `∫_{t>0} (β K(Λ, t/T) + ∫₀^Λ w K(λ, t/T)) dt = T (π/2)(βΛ + ∫₀^Λ w(λ) λ dλ)`, and
   `convCut_coef_of_mass` turns `ConvCutMassStatement` into `(π/2)(βN + ∫₀ᴺ w_{N,a} λ) = a`.
 
-Stated here, not proved: `MixtureAsympStatement` (run 24's L5–L6, the main term of a Fejér
-mixture from the window hypothesis) and `ConvCutMassStatement` (`∫₀^∞ φ_{N,a} = a`). With them,
-the assembly L7 (on paper; not yet in Lean) would give G3.
+Stated here: `MixtureAsympStatement` (run 24's L5–L6, the main term of a Fejér mixture from the
+window hypothesis) and `ConvCutMassStatement` (`∫₀^∞ φ_{N,a} = a`). Both are proved in run 28
+(`mixtureAsymp_holds`, `convCutMass_holds`, `FejerAssembly.lean`), which also does the assembly
+L7 and proves G3 (`fejerTauber_holds`).
 
 Known mathematics (Goldston–Montgomery 1987, Lemmas 3–4; Chan, arXiv math/0206292,
 Lemmas 3.3–3.5; the band-limited sandwich is in the spirit of Beurling–Selberg). Nothing here
@@ -493,7 +494,7 @@ theorem mixture_one {Λ T β W : ℝ} (hΛ : 0 < Λ) (hT : 0 < T) {w : ℝ → �
   have hT0 : T ≠ 0 := hT.ne'
   field_simp
 
-/-! ## Stated, not proved -/
+/-! ## Stated here, proved in run 28 (`FejerAssembly.lean`) -/
 
 /-- STATEMENT of run 24's L5–L6, the main term of a Fejér mixture. For `C₀ ≥ 0`, `Λ > 0`, `β`
 and a measurable `w` with `|w| ≤ W` on `[0, Λ]`, and every `ε₁ > 0`, there are `ε > 0` and `T₀`
@@ -507,7 +508,8 @@ puts `κ = λ/T` in the window, so `T² I_f(λ/T) = (π/2)Tλ(log T - log λ)` u
 the atom is the case `λ = Λ`. Dropping `[0, 1/(2 log T)]` and the `-log λ` term from the main
 term costs `O(T)`. Below the window the crude bound (`fejerCrudeBound_holds`) gives
 `T² I_f(λ/T) ≤ C₀Tλ(2L² + 2L + 2)` with `L = log(T/λ + 2)`; with `λ log²(1/λ) ≤ 4` and
-`λ ≤ 1/(2 log T)` (which controls the `λ log² T` part), its integral is `O(T)`. Not proved here. -/
+`λ ≤ 1/(2 log T)` (which controls the `λ log² T` part), its integral is `O(T)`. Proved in run 28:
+`mixtureAsymp_holds` (`FejerAssembly.lean`), from the explicit `mixture_asymp_bound`. -/
 def MixtureAsympStatement : Prop :=
   ∀ C₀ : ℝ, 0 ≤ C₀ → ∀ Λ β W : ℝ, 0 < Λ → ∀ w : ℝ → ℝ, Measurable w →
     (∀ l ∈ Icc 0 Λ, |w l| ≤ W) → ∀ ε₁ : ℝ, 0 < ε₁ → ∃ ε : ℝ, 0 < ε ∧ ∃ T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
@@ -523,7 +525,8 @@ def MixtureAsympStatement : Prop :=
 with `k_N = (πN)⁻¹ (sin Nv/v)²` (so `∫_ℝ k_N = 1` by K1): `∫₀^∞ φ_{N,a} = ∫_{-a}^{a} G(s) ds` with
 `G(s) = ∫_s^∞ k_N` (Fubini), and `G(s) + G(-s) = 1`. The integral is genuine, since
 `φ_{N,a}(u) = O(u⁻²)`. With `mixture_one` and `convRepr_holds` it identifies the main-term
-coefficient of `φ_{N,a}` as `a` (`convCut_coef_of_mass`). Not proved here. -/
+coefficient of `φ_{N,a}` as `a` (`convCut_coef_of_mass`). Proved in run 28 by another route:
+`convCutMass_holds` (`FejerAssembly.lean`), through an explicit antiderivative of `φ_{N,a}`. -/
 def ConvCutMassStatement : Prop :=
   ∀ N a : ℝ, 0 < N → 0 < a → ∫ u in Ioi (0 : ℝ), convCut N a u = a
 

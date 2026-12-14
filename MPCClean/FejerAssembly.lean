@@ -34,9 +34,14 @@ This file proves the three remaining pieces and assembles them.
   (`convCut_asymp`, through `convCut_coef_of_mass`; `fejerG_asymp`). Since `τ ≤ δ` and
   `cπ = δ`, `(1 - 4δ) T log T ≤ ∫₀ᵀ f ≤ (1 + 5δ) T log T` for large `T`.
 
-Known mathematics: G3 is a leading-order form of Goldston–Montgomery's Lemma 4 (Chan,
-arXiv math/0206292, Lemma 3.5, has secondary terms); the band-limited sandwich is in the spirit
-of Beurling–Selberg. Nothing here bears on `AvgPairHyp η` (the core barrier). G1 and G2, the
+Known mathematics: G3 is a uniform windowed leading-order variant of Goldston–Montgomery's
+Lemma 4 (Chan, arXiv math/0206292, Lemma 3.5, assumes an `O(κ/log⁵(1/κ))` rate on a wider window
+and has secondary terms); the band-limited sandwich is in the spirit of Beurling–Selberg
+(Graham–Vaaler, Trans. AMS 265 (1981)); whether this exact Fejér-mixture sandwich is in the
+literature is not checked. The explicit lemmas (`window_point_bound`, `mixture_asymp_bound`,
+`convCut_asymp`, `fejerG_asymp`) assume only `log T ≥ 1`; for `T` below about `13.7` the window
+contains `κ ≥ 1`, where `log(1/κ) ≤ 0`, so their hypotheses cannot hold there. This is harmless
+for the asymptotic statements, which take `T` large. Nothing here bears on `AvgPairHyp η` (the core barrier). G1 and G2, the
 other two parts of `GMConverseStatement`, still need Montgomery's explicit formula.
 -/
 
@@ -87,17 +92,9 @@ theorem convCut_eq_massPrim (N a u : ℝ) :
 
 theorem hasDerivAt_massG (N a R : ℝ) : HasDerivAt (massG N a) (convCut N a R) R := by
   have h1 : HasDerivAt (fun x => massPrim2 N (x + a)) (massPrim N (R + a)) R := by
-    first
-    | exact (hasDerivAt_massPrim2 N (R + a)).comp_add_const R a
-    | (have h := (hasDerivAt_massPrim2 N (R + a)).comp R ((hasDerivAt_id' R).add_const a)
-       rw [mul_one] at h
-       exact h)
+    exact (hasDerivAt_massPrim2 N (R + a)).comp_add_const R a
   have h2 : HasDerivAt (fun x => massPrim2 N (x - a)) (massPrim N (R - a)) R := by
-    first
-    | exact (hasDerivAt_massPrim2 N (R - a)).comp_sub_const R a
-    | (have h := (hasDerivAt_massPrim2 N (R - a)).comp R ((hasDerivAt_id' R).sub_const a)
-       rw [mul_one] at h
-       exact h)
+    exact (hasDerivAt_massPrim2 N (R - a)).comp_sub_const R a
   have h3 := (h1.sub h2).div_const (π * N)
   rw [convCut_eq_massPrim]
   exact h3
@@ -150,10 +147,7 @@ theorem massG_ge {N a R : ℝ} (hN : 0 < N) (ha : 0 ≤ a) (hR : a < R) :
     have h1 := massPrim_ge hN hx0
     have h2 : 1 / x ≤ (R - a)⁻¹ := by
       rw [one_div]
-      first
-      | exact inv_anti₀ hRa hx.1
-      | exact inv_le_inv_of_le hRa hx.1
-      | exact (inv_le_inv₀ hx0 hRa).mpr hx.1
+      exact inv_anti₀ hRa hx.1
     linarith
   have h := intervalIntegral.integral_mono_on (μ := volume) hab intervalIntegrable_const
     ((continuous_massPrim N).intervalIntegrable _ _) hpt
@@ -218,9 +212,7 @@ theorem fa_mul_neg_log_sq_le_four {l : ℝ} (hl : 0 < l) (hl1 : l ≤ 1) :
     ⟨Real.sqrt l, Real.sqrt_pos.mpr hl, (Real.sqrt_le_sqrt hl1).trans_eq Real.sqrt_one,
       Real.sq_sqrt hl.le⟩
   have hlog : Real.log (y ^ 2) = 2 * Real.log y := by
-    first
-    | exact_mod_cast Real.log_pow y 2
-    | (rw [pow_two, Real.log_mul hy0.ne' hy0.ne']; ring)
+    exact_mod_cast Real.log_pow y 2
   have h1 := fa_mul_neg_log_le_one hy0
   have h0 : 0 ≤ y * (-Real.log y) :=
     mul_nonneg hy0.le (neg_nonneg.mpr (Real.log_nonpos hy0.le hy1))
@@ -230,7 +222,7 @@ theorem fa_mul_neg_log_sq_le_four {l : ℝ} (hl : 0 < l) (hl1 : l ≤ 1) :
 
 /-- The polynomial step of the crude bound: with `L ≤ 2 + ℓ + μ`, `λ(2L² + 2L + 2) ≤ 42ℓ`. -/
 theorem crude_poly_le {l ℓ μ L : ℝ} (hl : 0 < l) (hℓ : 1 ≤ ℓ) (hl2 : l * (2 * ℓ) ≤ 1)
-    (hμ : 0 ≤ μ) (hlμ : l * μ ≤ 1) (hlμ2 : l * μ ^ 2 ≤ 4) (hL0 : 0 ≤ L) (hL : L ≤ 2 + ℓ + μ) :
+    (hlμ : l * μ ≤ 1) (hlμ2 : l * μ ^ 2 ≤ 4) (hL0 : 0 ≤ L) (hL : L ≤ 2 + ℓ + μ) :
     l * (2 * L ^ 2 + 2 * L + 2) ≤ 42 * ℓ := by
   have hlℓ : l * ℓ ≤ 1 / 2 := by linarith
   have hl1 : l ≤ 1 := by
@@ -287,8 +279,7 @@ theorem crude_point_bound {C₀ T l : ℝ} {f : ℝ → ℝ} (hf : LogSqBounded 
       Real.log_le_log (by positivity) (by linarith)
     rw [Real.log_mul (by norm_num) (by positivity), Real.log_div hT.ne' hl.ne'] at h1
     linarith
-  have hμ0 : 0 ≤ -Real.log l := neg_nonneg.mpr (Real.log_nonpos hl.le hl1)
-  have hpoly := crude_poly_le hl hℓ hl2 hμ0 (fa_mul_neg_log_le_one hl)
+  have hpoly := crude_poly_le hl hℓ hl2 (fa_mul_neg_log_le_one hl)
     (fa_mul_neg_log_sq_le_four hl hl1) hL0 hL
   have hTl : T ^ 2 * (l / T) = T * l := by
     have h := div_mul_cancel₀ l hT.ne'
@@ -710,11 +701,9 @@ theorem logSq_integrableOn_Ioc {C₀ : ℝ} {f : ℝ → ℝ} (hf : LogSqBounded
 
 theorem indicator_Ioc_of_gt {f : ℝ → ℝ} {T t : ℝ} (h : T < t) : (Ioc 0 T).indicator f t = 0 := by
   have hn : t ∉ Ioc (0 : ℝ) T := fun hm => absurd hm.2 (not_le.mpr h)
-  first
-  | exact Set.indicator_of_notMem hn f
-  | exact Set.indicator_of_not_mem hn f
+  exact Set.indicator_of_notMem hn f
 
-/-- The upper sandwich (L1): `(1 - 2/(πNδ)) 1_{(0,T]}(t) ≤ f(t) φ_{N,1+δ}(t/T)` for `t > 0`. -/
+/-- The upper sandwich (L1): `(1 - 2/(πNδ)) 1_{(0,T]}(t) f(t) ≤ f(t) φ_{N,1+δ}(t/T)` for `t > 0`. -/
 theorem upper_pointwise {C₀ N δ T t : ℝ} {f : ℝ → ℝ} (hf : LogSqBounded C₀ f) (hN : 0 < N)
     (hδ : 0 < δ) (hT : 0 < T) (ht : 0 < t) :
     (1 - 2 / (π * N * δ)) * (Ioc 0 T).indicator f t ≤ f t * convCut N (1 + δ) (t / T) := by
@@ -756,8 +745,10 @@ theorem lower_pointwise {C₀ N δ T t : ℝ} {f : ℝ → ℝ} (hf : LogSqBound
     rw [indicator_Ioc_of_gt (not_le.mp htT)]
     linarith
 
-/-- **G3** (`FejerTauberStatement`), the leading-order Tauberian step (Goldston–Montgomery 1987,
-Lemma 4; Chan, arXiv math/0206292, Lemma 3.5). -/
+/-- **G3** (`FejerTauberStatement`), a uniform windowed leading-order variant of the Tauberian
+step of Goldston–Montgomery 1987, Lemma 4 (Chan, arXiv math/0206292, Lemma 3.5, assumes an
+`O(κ/log⁵(1/κ))` rate on a wider window and gets secondary terms; G3 assumes only a qualitative
+error `ε` and gets the leading term). -/
 theorem fejerTauber_holds : FejerTauberStatement := by
   intro C₀ hC₀ ε' hε'
   obtain ⟨δ, hδ0, hδ8, hδε⟩ : ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 / 8 ∧ 8 * δ ≤ ε' :=
@@ -885,10 +876,7 @@ theorem fejerTauber_holds : FejerTauberStatement := by
             - (∫ t in Ioi (0 : ℝ), (Ioc 0 T).indicator f t) * δ) := by ring
     linarith
   have hJup : (∫ t in Ioi (0 : ℝ), (Ioc 0 T).indicator f t) ≤ (1 + 5 * δ) * (T * Real.log T) := by
-    first
-    | exact le_of_mul_le_mul_right hJ1 (by linarith)
-    | exact (mul_le_mul_right (by linarith : (0 : ℝ) < 1 - δ)).mp hJ1
-    | exact (mul_le_mul_iff_of_pos_right (by linarith : (0 : ℝ) < 1 - δ)).mp hJ1
+    exact le_of_mul_le_mul_right hJ1 (by linarith)
   have hA₃' : (∫ t in Ioi (0 : ℝ), f t * ∫ l in (0 : ℝ)..2, fejerKer l (t / T))
       ≤ (π + δ) * (T * Real.log T) := by linarith
   have p2 := mul_le_mul_of_nonneg_left hA₃' hc0
