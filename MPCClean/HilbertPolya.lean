@@ -12,10 +12,16 @@ adds nothing to RH, and in particular nothing about the spacing of the zeros:
 
 * `HPOperator Z`: a complex inner product space `E` and a symmetric linear map `T : E → E`
   (`⟪T x, y⟫ = ⟪x, T y⟫`) such that `-i(ρ - 1/2)` is an eigenvalue of `T` for every `ρ ∈ Z`.
-  `E` need not be complete, so an unbounded self-adjoint operator restricted to an invariant
-  core (for example the finitely supported vectors) is allowed.
+  `E` must be allowed to be incomplete: on a complete `E` an everywhere-defined symmetric map is
+  bounded (Hellinger–Toeplitz), so its eigenvalues are bounded and an infinite set of ordinates
+  could not occur. Any self-adjoint operator restricted to an invariant core (for example its
+  `C^∞` vectors, or the finitely supported vectors below) is an instance, so the forward
+  direction covers every genuine candidate, and symmetry is all it uses.
 * `HPRealization Z`: such an operator exists. `HPRealizationExact Z`: one exists whose
-  eigenvalues are exactly the numbers `-i(ρ - 1/2)`, `ρ ∈ Z`, and no others.
+  eigenvalues *on `E`* are exactly the numbers `-i(ρ - 1/2)`, `ρ ∈ Z`, and no others. (This is
+  about eigenvalues, not the spectrum of a closure: a spectrum is closed, so for a non-discrete
+  `Z` such as `1/2 + iℚ` no self-adjoint operator has spectrum exactly `Z`. For ζ the ordinates
+  are discrete and the closure of `diagOp` below has spectrum exactly the ordinates.)
 * `re_eq_half_of_hasEigenvalue`: an eigenvalue of a symmetric map is real, so `ρ` is on the
   critical line (this uses `LinearMap.IsSymmetric.conj_eigenvalue_eq_self`).
 * `diagOp γ`: the diagonal operator `(T f)(i) = γ(i) f(i)` on the finitely supported vectors
@@ -30,10 +36,16 @@ adds nothing to RH, and in particular nothing about the spacing of the zeros:
 * `hp_imp_iff_rh_imp`: for every `P`, `(HPRealization zeros → P) ↔ (RiemannHypothesis → P)`.
 
 The construction in the `←` direction uses the zeros themselves, so it is circular as a route
-to RH; that is the point: existence alone is cheap once RH is known, and any Hilbert–Pólya
-route to PCC has to use structure of a specific operator beyond its spectrum (run 27 notes).
-Multiplicities are not tracked here; indexing the basis by pairs `(ρ, k)` with `k` below the
-order of `ρ` would match them.
+to RH; that is the point: existence alone is cheap once RH is known. The observation is folklore
+(compare Connes, Selecta Math. 5 (1999), where the content of a spectral realization lies in a
+positivity property); the Lean proofs here are short and are recorded only to pin the logic
+down. `hp_imp_iff_rh_imp` is pure logic once `hpRealization_zeta_iff` is known; if RH is a
+theorem (the Lean proof announced on 20 Nov 2026, not imported here), it reduces to `P`.
+
+Multiplicities are not tracked: `diagOp` has simple eigenvalues, so it is isospectral to the
+zeros (and its eigenvalue pair correlation equals Montgomery's `F`) only if all zeros are simple,
+which is open. Indexing the basis by pairs `(ρ, k)` with `k` below the order of `ρ` would match
+multiplicities; the equivalences with RH do not depend on this.
 -/
 
 namespace MPCClean
@@ -102,7 +114,10 @@ def finL2 (ι : Type) : Submodule ℂ (lp (fun _ : ι => ℂ) 2) where
   carrier := {f | (Function.support (f : ι → ℂ)).Finite}
   zero_mem' := by
     show (Function.support ((0 : lp (fun _ : ι => ℂ) 2) : ι → ℂ)).Finite
-    simp
+    refine Set.finite_empty.subset ?_
+    intro i hi
+    rw [Function.mem_support] at hi
+    exact hi (by simp)
   add_mem' := by
     intro f g hf hg
     have hf' : (Function.support (f : ι → ℂ)).Finite := hf
@@ -132,9 +147,7 @@ theorem memℓp_two_of_finite_support {g : ι → ℂ} (hg : (Function.support g
   apply summable_of_ne_finset_zero (s := hg.toFinset)
   intro i hi
   rw [Set.Finite.mem_toFinset, Function.mem_support, not_not] at hi
-  first
-  | (simp [hi]; done)
-  | norm_num [hi]
+  simp [hi]
 
 theorem diag_support_finite (γ : ι → ℝ) (f : finL2 ι) :
     (Function.support fun i => (γ i : ℂ) * ((f : lp (fun _ : ι => ℂ) 2) : ι → ℂ) i).Finite := by
@@ -167,10 +180,7 @@ noncomputable def diagOp (γ : ι → ℝ) : finL2 ι →ₗ[ℂ] finL2 ι where
     apply Subtype.ext
     apply lp.ext
     funext i
-    first
-    | (simp [diagFun_apply]; done)
-    | (simp [diagFun_apply]; ring)
-    | simp [diagFun_apply, mul_left_comm]
+    simp [diagFun_apply]
 
 @[simp] theorem diagOp_apply_coe (γ : ι → ℝ) (f : finL2 ι) (i : ι) :
     ((diagOp γ f : lp (fun _ : ι => ℂ) 2) : ι → ℂ) i =
@@ -183,13 +193,8 @@ theorem diagOp_isSymmetric (γ : ι → ℝ) : (diagOp γ).IsSymmetric := by
   rw [Submodule.coe_inner, Submodule.coe_inner, lp.inner_eq_tsum, lp.inner_eq_tsum]
   refine tsum_congr fun i => ?_
   rw [diagOp_apply_coe, diagOp_apply_coe]
-  first
-  | (simp only [RCLike.inner_apply, map_mul, Complex.conj_ofReal]; ring)
-  | (rw [show (γ i : ℂ) * ((x : lp (fun _ : ι => ℂ) 2) : ι → ℂ) i =
-          (γ i : ℂ) • ((x : lp (fun _ : ι => ℂ) 2) : ι → ℂ) i from rfl,
-        show (γ i : ℂ) * ((y : lp (fun _ : ι => ℂ) 2) : ι → ℂ) i =
-          (γ i : ℂ) • ((y : lp (fun _ : ι => ℂ) 2) : ι → ℂ) i from rfl,
-        inner_smul_left, inner_smul_right, Complex.conj_ofReal])
+  simp only [RCLike.inner_apply, map_mul, Complex.conj_ofReal]
+  ring
 
 theorem single_support_finite [DecidableEq ι] (j : ι) :
     (Function.support (Pi.single j (1 : ℂ) : ι → ℂ)).Finite := by
@@ -198,9 +203,7 @@ theorem single_support_finite [DecidableEq ι] (j : ι) :
   rw [Function.mem_support] at hi
   by_contra hij
   rw [Set.mem_singleton_iff] at hij
-  first
-  | exact hi (Pi.single_eq_of_ne hij 1)
-  | exact hi (by simp [Pi.single_apply, hij])
+  exact hi (Pi.single_eq_of_ne hij 1)
 
 /-- The basis vector `e_j ∈ finL2 ι`. -/
 noncomputable def basisVec [DecidableEq ι] (j : ι) : finL2 ι :=
@@ -208,7 +211,7 @@ noncomputable def basisVec [DecidableEq ι] (j : ι) : finL2 ι :=
     single_support_finite j⟩
 
 @[simp] theorem basisVec_apply [DecidableEq ι] (j i : ι) :
-    ((basisVec j : lp (fun _ : ι => ℂ) 2) : ι → ℂ) i = Pi.single j (1 : ℂ) i :=
+    ((basisVec j : lp (fun _ : ι => ℂ) 2) : ι → ℂ) i = (Pi.single j (1 : ℂ) : ι → ℂ) i :=
   rfl
 
 theorem basisVec_ne_zero [DecidableEq ι] (j : ι) : basisVec j ≠ 0 := by
@@ -222,12 +225,12 @@ theorem diagOp_basisVec [DecidableEq ι] (γ : ι → ℝ) (j : ι) :
   apply Subtype.ext
   apply lp.ext
   funext i
+  simp only [diagOp_apply_coe, basisVec_apply, Submodule.coe_smul, lp.coeFn_smul, Pi.smul_apply,
+    smul_eq_mul]
   by_cases h : i = j
   · subst h
-    simp
-  · first
-    | simp [Pi.single_eq_of_ne h]
-    | simp [Pi.single_apply, h]
+    rw [Pi.single_eq_same]
+  · rw [Pi.single_eq_of_ne h, mul_zero, mul_zero]
 
 /-- Each `γ(j)` is an eigenvalue of the diagonal operator. -/
 theorem diagOp_hasEigenvalue (γ : ι → ℝ) (j : ι) :
@@ -236,19 +239,14 @@ theorem diagOp_hasEigenvalue (γ : ι → ℝ) (j : ι) :
   have hmem : basisVec j ∈ Module.End.eigenspace (diagOp γ) (γ j : ℂ) :=
     Module.End.mem_eigenspace_iff.mpr (diagOp_basisVec γ j)
   apply Module.End.hasEigenvalue_of_hasEigenvector (x := basisVec j)
-  first
-  | exact Module.End.hasEigenvector_iff.mpr ⟨hmem, basisVec_ne_zero j⟩
-  | exact ⟨hmem, basisVec_ne_zero j⟩
+  exact Module.End.hasEigenvector_iff.mpr ⟨hmem, basisVec_ne_zero j⟩
 
 /-- The diagonal operator has no eigenvalues other than the values of `γ`. -/
 theorem exists_eq_of_diagOp_hasEigenvalue (γ : ι → ℝ) {μ : ℂ}
     (h : Module.End.HasEigenvalue (diagOp γ) μ) : ∃ j, μ = (γ j : ℂ) := by
   obtain ⟨v, hv⟩ := h.exists_hasEigenvector
   have hTv : diagOp γ v = μ • v := hv.apply_eq_smul
-  have hv0 : v ≠ 0 := by
-    first
-    | exact (Module.End.hasEigenvector_iff.mp hv).2
-    | exact hv.2
+  have hv0 : v ≠ 0 := (Module.End.hasEigenvector_iff.mp hv).2
   have hex : ∃ j, ((v : lp (fun _ : ι => ℂ) 2) : ι → ℂ) j ≠ 0 := by
     by_contra hall
     push_neg at hall
