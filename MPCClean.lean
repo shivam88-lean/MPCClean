@@ -40,3 +40,4 @@ import MPCClean.FejerCrude
 import MPCClean.FejerSandwich
 import MPCClean.FejerMixture
 import MPCClean.HilbertPolya
+import MPCClean.FejerAssembly
