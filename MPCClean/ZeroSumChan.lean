@@ -4,9 +4,10 @@ import MPCClean.GMConverseSplit
 # Run 29, per review: the two zero-sum inputs from Chan's Lemma 3.7
 
 Run 29's review of `GMConverseSplit.lean` asked for the two zero-sum inputs,
-`ZeroSumConvergesStatement` and `ZeroSumBoundStatement`, to be replaced by one input that matches
-the source word for word: Chan's Lemma 3.7 (arXiv math/0206292; Davenport, p. 98),
-`∑_γ 1/(1 + (t - γ)²) ≪ log(t + 2)` for `t ≥ 0`, the sum over all ordinates. On the truncations it
+`ZeroSumConvergesStatement` and `ZeroSumBoundStatement`, to be replaced by one input that is
+implied by the source unconditionally and equivalent to it under RH: Chan's Lemma 3.7 (arXiv
+math/0206292; Davenport, p. 98), `∑_γ 1/(1 + (t - γ)²) ≪ log(t + 2)` for `t ≥ 0`, the sum over the
+ordinates of all nontrivial zeros. On the truncations it
 reads `cauchyMaj (Γ T) t = ∑_{γ∈Γ T} (1/(1 + (t - γ)²) + 1/(1 + (t + γ)²)) ≤ C log(t + 2)`
 (`ChanLemma37Statement`), since `Γ T` lists the ordinates in `(0, T]` and the full sum runs over
 `±γ`.
@@ -38,7 +39,7 @@ noncomputable def cauchyMaj (s : Multiset ℝ) (t : ℝ) : ℝ :=
 
 /-- STATEMENT of Chan's Lemma 3.7 (arXiv math/0206292, Lemma 3.7, citing Davenport p. 98) on the
 truncations: there is `C` with `∑_{γ∈Γ T} (1/(1 + (t - γ)²) + 1/(1 + (t + γ)²)) ≤ C log(t + 2)`
-for all `T` and `t ≥ 0`. The source sums over all ordinates `γ` (both signs); the truncated sum is
+for all `T` and `t ≥ 0`. The source sums over the ordinates `γ` of all nontrivial zeros (both signs); the truncated sum is
 part of it. It needs only `N(t + 1) - N(t) ≪ log(t + 2)`, so RH is a hypothesis here only to match
 the other inputs. Not proved here: Mathlib has no zero-counting estimate. -/
 def ChanLemma37Statement : Prop :=
@@ -65,9 +66,7 @@ theorem zeroData_mono {Γ : ℝ → Multiset ℝ} (hΓ : ∀ T, IsCriticalOrdina
 theorem zeroData_split {Γ : ℝ → Multiset ℝ} (hΓ : ∀ T, IsCriticalOrdinates T (Γ T)) {T T' : ℝ}
     (h : T ≤ T') : ∃ D : Multiset ℝ, Γ T' = Γ T + D := by
   have hle : Γ T ≤ Γ T' := zeroData_mono hΓ h
-  first
-    | exact Multiset.le_iff_exists_add.mp hle
-    | exact exists_add_of_le hle
+  exact Multiset.le_iff_exists_add.mp hle
 
 /-! ## The majorant -/
 

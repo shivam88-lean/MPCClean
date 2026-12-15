@@ -8,7 +8,8 @@ import MPCClean.SVAvgMain
 `GMConverseStatement` (`GMSplit.lean`) is the one unproved named input of the backbone
 `fNearOne_of_avgPair_gmc` (`SVAvgMain.lean`) besides RH and the open hypothesis `AvgPairHyp η`.
 Run 19 split it on paper into three steps (Goldston–Montgomery 1987; Chan, arXiv math/0206292,
-§4). Under RH let `Z(X, t) = ∑_γ X^{iγ}/(1 + (t - γ)²)` be the full zero sum (all ordinates) and
+§4). Under RH let `Z(X, t) = ∑_γ X^{iγ}/(1 + (t - γ)²)` be the full zero sum (over the ordinates
+of all nontrivial zeros) and
 `f_X(t) = 4|Z(X, t)|²` (`montF`). Then:
 
 * G1, normalization: `∫₀ᵀ f_X = 2π F(X, T) + O(log³ T)`, uniformly in `X ≥ 1`. This is run 12's
@@ -25,7 +26,9 @@ G3 needs `f_X` measurable with `0 ≤ f_X(t) ≤ C₀ log²(t + 2)` and `C₀` i
 of measurable truncations). The bound is the stated input `ZeroSumBoundStatement`
 (`|Z(X, t)|² ≤ C₀ log²(t + 2)`; it follows from `∑_γ 1/(1 + (t - γ)²) ≪ log(t + 2)`, Chan's
 Lemma 3.7, Davenport p. 98). The existence of the limit `Z(X, t)` is the stated input
-`ZeroSumConvergesStatement` (classical: `∑_ρ |ρ|⁻²` converges).
+`ZeroSumConvergesStatement` (classical: `∑_ρ |ρ|⁻²` converges). Both follow from one input,
+Chan's Lemma 3.7 on the truncations (`ChanLemma37Statement`, `zeroSumConverges_of_chan` and
+`zeroSumBound_of_chan` in `ZeroSumChan.lean`).
 
 Proved here:
 
@@ -78,7 +81,7 @@ def ZeroSumConvergesStatement : Prop :=
     ∀ x : ℝ, 1 ≤ x → ∃ Z : ℝ → ℂ, IsZeroSum Γ x Z
 
 /-- STATEMENT of a classical bound (Chan, arXiv math/0206292, Lemma 3.7:
-`∑_γ 1/(1 + (t - γ)²) ≪ log(|t| + 2)`; Davenport, p. 98): there is `C₀ ≥ 0` such that
+`∑_γ 1/(1 + (t - γ)²) ≪ log(t + 2)` for `t ≥ 0`; Davenport, p. 98): there is `C₀ ≥ 0` such that
 `|Z(x, t)|² ≤ C₀ log²(t + 2)` for all `x ≥ 1` and `t ≥ 0`. `C₀` does not depend on `x`, since
 `|x^{iγ}| = 1`. RH is a hypothesis here only to match the other inputs. Not proved here. -/
 def ZeroSumBoundStatement : Prop :=

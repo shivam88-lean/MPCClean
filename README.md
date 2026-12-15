@@ -268,8 +268,18 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `X = T^α` for `1 ≤ α ≤ A₂` (`window_nest`); the final estimate (`gmConverse_final_bound`); and
   the backbone `fNearOne_of_avgPair_g12` with those four named inputs besides RH and `AvgPairHyp η`.
   G1 and the two zero-sum facts are classical; G2 is known in substance (Goldston–Montgomery 1987,
-  Chan §4) but not stated in this exact form in the literature. None of the four is proved: Mathlib
-  has no zero-counting estimate and no explicit formula. Nothing here bears on `AvgPairHyp η`.
+  Chan §4) but not stated in this exact form in the literature. The two zero-sum facts are proved
+  from one input in `ZeroSumChan.lean` (below); G1 and G2 are not proved, since Mathlib has no
+  zero-counting estimate and no explicit formula. Nothing here bears on `AvgPairHyp η`.
+- `MPCClean/ZeroSumChan.lean`: run 29, per review. Proves `ZeroSumConvergesStatement`
+  (`zeroSumConverges_of_chan`) and `ZeroSumBoundStatement` (`zeroSumBound_of_chan`, `C₀ = C²`) from
+  `ChanLemma37Statement`, Chan's Lemma 3.7 on the truncations,
+  `∑_{γ∈Γ T} (1/(1 + (t - γ)²) + 1/(1 + (t + γ)²)) ≤ C log(t + 2)` for `t ≥ 0` (`cauchyMaj`): the zero
+  data are nested (`zeroData_mono`), `|x^{iγ}| = 1` gives `‖zeroCauchySum‖ ≤ cauchyMaj`, the majorant
+  is even in `t` and monotone and bounded in `T`, so the truncations are Cauchy. Then
+  `gmConverse_of_chan` and the backbone `fNearOne_of_avgPair_chan` need three named inputs,
+  `TruncationStatement` (G1), `ChanLemma37Statement` and `PrimesToFejerStatement` (G2), besides RH and
+  `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
