@@ -18,8 +18,11 @@ counts `≤ C log(|u| + 2)`:
 * `cauchySum_le_of_blockCount_far`: if every point of `s` is at distance `≥ m + 1` from `t`, then
   `∑_{γ∈s} 1/(1 + (t - γ)²) ≤ 8 C (log(|t| + 2) + log(m + 1) + 2)/(m + 1)`.
 
-Classical (unit-block summation, as in Davenport ch. 15) and only formalized here. Not yet applied
-to `TruncationStatement`, which stays an assumed input; nothing here bears on `AvgPairHyp η`.
+Standard: routine unit-block summation from the local count `N(u + 1) - N(u) ≪ log(|u| + 2)`, the
+estimate behind the tails and cross terms of Goldston's eq. 4.4 (Montgomery 1973). Davenport ch. 15
+goes the other way (the `m = 0` sum from the partial fractions of `ζ'/ζ`, then the local count);
+the `m`-decay form is not stated there. Not yet applied to `TruncationStatement`, which stays an
+assumed input; nothing here bears on `AvgPairHyp η`.
 -/
 
 open Finset
