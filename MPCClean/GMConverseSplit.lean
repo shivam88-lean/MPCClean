@@ -41,9 +41,12 @@ Proved here:
 * `fNearOne_of_avgPair_g12`: the backbone with those four named inputs, RH (inside `FNearOne`)
   and `AvgPairHyp η`.
 
-All of this is known mathematics (Goldston–Montgomery 1987, the converse direction of their
-Theorem, with `A₁ = 1`; Goldston's notes, arXiv math/0412313, Theorem 7) and is only formalized
-here. RH enters only through G2 (and as a hypothesis of the other three inputs, where it is not
+The composition follows Chan's proof of the converse of his Theorem 4.1 (arXiv math/0206292,
+§4), which needs `A₁ > 1` and a rate; the qualitative `A₁ = 1` statement is Goldston–Montgomery
+1987 (Goldston's notes, arXiv math/0412313, Theorem 7, converse direction). G1, the two zero-sum
+facts and G3 are classical; G2 is known in substance, but not stated in this exact form anywhere,
+and it carries the analytic core of the converse (explicit formula, Plancherel, the RH variance
+bound). RH enters only through G2 (it is a hypothesis of the other three inputs, where it is not
 needed). Nothing here bears on whether `AvgPairHyp η` (the core barrier) holds.
 -/
 
@@ -88,11 +91,16 @@ Chan, arXiv math/0206292, §4 and eq. (41); run 19's split). Under RH, `RelVarAs
 every `ε > 0` and all large `X`,
 `|∫_{t>0} (sin κt/t)² f_X(t) dt - (π/2) κ log(1/κ)| ≤ ε κ log(1/κ)` for
 `(2X log X)⁻¹ ≤ κ ≤ 2X^{-1/A₂} log² X`, with `f_X = 4|Z(X, ·)|²`. Here `1 + δ = e^{2κ}` and
-`|a(1/2 + it)|² ≈ 4(sin κt/t)²`. The route: Plancherel turns the Fejér integral into the relative
-prime variance `I(Y, δ)` weighted by `min(Y/X, X/Y)²` over `Y`; near `Y = X` this needs the exact
+`|a(it)|² = 4(sin κt/t)²` for `a(s) = ((1 + δ)^s - 1)/s` (Chan's (41)). The route: Plancherel
+turns the Fejér integral into the relative prime variance `I(Y, δ)` weighted by `min(Y/X, X/Y)²`,
+which in fact uses only `Y ≥ X` (Goldston's notes, eq. 9.9); near `Y = X` this needs the exact
 explicit formula in `L²(e^{-2|y|} dy)` (or Goldston's Proposition 1), since Chan's truncated form
-does not reach `A₁ = 1`, and beyond `Y = X log X/5` it needs Chan's RH upper bound
-`I(Y, δ) ≪ δY² log²(2/δ)` (run 19's review). Not proved here; Mathlib has no explicit formula. -/
+does not reach `A₁ = 1`, and for `Y` beyond about `X log X/5` it needs the classical RH upper bound
+`I(Y, δ) ≪ δY² log²(2/δ)` for `δ ≥ 1/Y` (Selberg 1943; Saffari–Vaughan; Goldston–Montgomery),
+and the trivial bound below that. This exact form (qualitative error, `A₁ = 1`, this `κ`-range)
+is not stated in the literature; run 29's review checked the constants and the range. The upper
+end of the range is about `A₂²` times what G3 needs, which is harmless. Not proved here; Mathlib
+has no explicit formula. -/
 def PrimesToFejerStatement : Prop :=
   RiemannHypothesis → ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →
     ∀ A₂ : ℝ, 1 ≤ A₂ → RelVarAsymp A₂ →
@@ -106,23 +114,15 @@ def PrimesToFejerStatement : Prop :=
 theorem measurable_cauchyTerm (x a : ℝ) :
     Measurable (fun t : ℝ => xPowI x a / (((1 + (t - a) ^ 2 : ℝ)) : ℂ)
       + xPowI x (-a) / (((1 + (t + a) ^ 2 : ℝ)) : ℂ)) := by
-  have c1 : Continuous (fun t : ℝ => (((1 + (t - a) ^ 2 : ℝ)) : ℂ)) := by
-    first
-      | fun_prop
-      | exact Complex.continuous_ofReal.comp (by fun_prop)
-  have c2 : Continuous (fun t : ℝ => (((1 + (t + a) ^ 2 : ℝ)) : ℂ)) := by
-    first
-      | fun_prop
-      | exact Complex.continuous_ofReal.comp (by fun_prop)
+  have c1 : Continuous (fun t : ℝ => (((1 + (t - a) ^ 2 : ℝ)) : ℂ)) := by fun_prop
+  have c2 : Continuous (fun t : ℝ => (((1 + (t + a) ^ 2 : ℝ)) : ℂ)) := by fun_prop
   have n1 : ∀ t : ℝ, (((1 + (t - a) ^ 2 : ℝ)) : ℂ) ≠ 0 := fun t =>
     Complex.ofReal_ne_zero.mpr (by positivity)
   have n2 : ∀ t : ℝ, (((1 + (t + a) ^ 2 : ℝ)) : ℂ) ≠ 0 := fun t =>
     Complex.ofReal_ne_zero.mpr (by positivity)
   have k1 : Continuous (fun _ : ℝ => xPowI x a) := continuous_const
   have k2 : Continuous (fun _ : ℝ => xPowI x (-a)) := continuous_const
-  first
-    | exact ((k1.div c1 n1).add (k2.div c2 n2)).measurable
-    | exact (k1.measurable.div c1.measurable).add (k2.measurable.div c2.measurable)
+  exact ((k1.div c1 n1).add (k2.div c2 n2)).measurable
 
 /-- The symmetric truncations are measurable in `t`. -/
 theorem measurable_zeroCauchySum (s : Multiset ℝ) (x : ℝ) :
@@ -143,19 +143,14 @@ theorem measurable_of_isZeroSum {Γ : ℝ → Multiset ℝ} {x : ℝ} {Z : ℝ �
     rw [tendsto_pi_nhds]
     intro t
     exact (hZ t).comp tendsto_natCast_atTop_atTop
-  first
-    | exact measurable_of_tendsto_metrizable (fun n => measurable_zeroCauchySum (Γ (n : ℝ)) x) hlim
-    | exact measurable_of_tendsto_metrizable' atTop
-        (fun n => measurable_zeroCauchySum (Γ (n : ℝ)) x) hlim
+  exact measurable_of_tendsto_metrizable (fun n => measurable_zeroCauchySum (Γ (n : ℝ)) x) hlim
 
 /-- `f_X = 4|Z(X, ·)|²` is measurable. -/
 theorem measurable_montF {Γ : ℝ → Multiset ℝ} {x : ℝ} {Z : ℝ → ℂ} (hZ : IsZeroSum Γ x Z) :
     Measurable (montF Z) := by
   have hZm := measurable_of_isZeroSum hZ
   unfold montF
-  first
-    | exact measurable_const.mul (Complex.continuous_normSq.measurable.comp hZm)
-    | exact measurable_const.mul (Complex.measurable_normSq.comp hZm)
+  exact measurable_const.mul (Complex.continuous_normSq.measurable.comp hZm)
 
 /-- **G3's growth condition for `f_X`**: given `|Z(x, t)|² ≤ C₀ log²(t + 2)` on `t ≥ 0`,
 `f_X = 4|Z|²` satisfies `LogSqBounded (4 C₀)`. -/
@@ -185,10 +180,7 @@ theorem window_nest {T α A₂ : ℝ} (hT : 3 ≤ T) (hα1 : 1 ≤ α) (hα2 : �
     have h := Real.rpow_le_rpow_of_exponent_le hT1 hα1
     rwa [Real.rpow_one] at h
   have hX0 : 0 < T ^ α := Real.rpow_pos_of_pos hT0 α
-  have hLL : Real.log T ≤ α * Real.log T := by
-    first
-      | exact le_mul_of_one_le_left hlogT.le hα1
-      | nlinarith
+  have hLL : Real.log T ≤ α * Real.log T := le_mul_of_one_le_left hlogT.le hα1
   constructor
   · have hTL0 : 0 < T * Real.log T := mul_pos hT0 hlogT
     have hA : 0 < 2 * T * Real.log T := by linarith
@@ -235,10 +227,7 @@ theorem exists_logSq_le (K η : ℝ) (hK : 0 ≤ K) (hη : 0 < η) :
   simp only [one_mul, add_zero] at h1
   rw [div_lt_iff₀ hT0] at h1
   have e1 : (K + 1) * Real.log T ^ 2 = K * Real.log T ^ 2 + Real.log T ^ 2 := by ring
-  have e2 : (K + 1) * (η / (K + 1) * T) = η * T := by
-    first
-      | (field_simp; done)
-      | (field_simp; ring)
+  have e2 : (K + 1) * (η / (K + 1) * T) = η * T := by field_simp
   have h2 : (K + 1) * Real.log T ^ 2 ≤ (K + 1) * (η / (K + 1) * T) :=
     mul_le_mul_of_nonneg_left h1.le hK1.le
   have hL : 0 ≤ Real.log T ^ 2 := sq_nonneg _
@@ -290,7 +279,7 @@ theorem gmConverse_of_split (hTr : TruncationStatement) (hConv : ZeroSumConverge
   obtain ⟨ε₃, hε₃, T₃, hT₃⟩ :=
     fejerTauber_holds (4 * C₀) (by linarith) (ε / 2) (by linarith)
   obtain ⟨X₂, hX₂⟩ := hG2 hRH Γ hΓ A₂ hA₂ hRel ε₃ hε₃
-  obtain ⟨T₄, hT₄⟩ := exists_logSq_le (2 * π * |C|) (by positivity) (ε / 2) (by linarith)
+  obtain ⟨T₄, hT₄⟩ := exists_logSq_le (2 * π * |C|) (ε / 2) (by positivity) (by linarith)
   refine ⟨max (max 3 X₂) (max T₃ T₄), ?_⟩
   intro T hT α hα
   obtain ⟨hα1, hα2⟩ := hα

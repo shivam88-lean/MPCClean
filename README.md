@@ -267,8 +267,9 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   G3's growth condition (`montF_logSqBounded`); G3's window at `T` lies inside G2's range at
   `X = T^α` for `1 ≤ α ≤ A₂` (`window_nest`); the final estimate (`gmConverse_final_bound`); and
   the backbone `fNearOne_of_avgPair_g12` with those four named inputs besides RH and `AvgPairHyp η`.
-  All four inputs are known mathematics that Mathlib cannot yet state proofs of (no zero counting,
-  no explicit formula); nothing here bears on `AvgPairHyp η`.
+  G1 and the two zero-sum facts are classical; G2 is known in substance (Goldston–Montgomery 1987,
+  Chan §4) but not stated in this exact form in the literature. None of the four is proved: Mathlib
+  has no zero-counting estimate and no explicit formula. Nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
