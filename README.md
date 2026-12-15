@@ -280,6 +280,18 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `gmConverse_of_chan` and the backbone `fNearOne_of_avgPair_chan` need three named inputs,
   `TruncationStatement` (G1), `ChanLemma37Statement` and `PrimesToFejerStatement` (G2), besides RH and
   `AvgPairHyp η`.
+- `MPCClean/ZeroCounting.lean`: run 30, angle 13 step 19. Proves `ChanLemma37Statement` from the
+  classical local zero count `LocalZeroCountStatement` (Titchmarsh Thm 9.2, Davenport ch. 15:
+  `#{γ ∈ Γ T : u < γ ≤ u + 1} ≤ C log(|u| + 2)`, unconditional), `chanLemma37_of_localCount`. Steps:
+  unit blocks at distance `j` from `t` (`cauchy_le_blocks`), block counts as sums of indicators
+  (`sum_map_blockInd`), `log(|t| + j + 3) ≤ log(|t| + 2) + log(j + 2)` (`log_block_le`), the
+  telescoping bounds `∑_{j<J} 1/(1 + j²) ≤ 4` and `∑_{j<J} log(j + 2)/(1 + j²) ≤ 8`, and the general
+  bound `∑_{γ∈s} 1/(1 + (t - γ)²) ≤ 32 C log(|t| + 2)` for every finite multiset with block counts
+  `≤ C log(|u| + 2)` (`cauchySum_le_of_blockCount`). Also `oneSidedSum_bound_of_localCount`
+  (`‖∑_{γ∈Γ T} x^{iγ}/(1 + (t - γ)²)‖ ≤ C log(|t| + 2)`, one piece of `TruncationStatement`), and
+  `gmConverse_of_lzc` and the backbone `fNearOne_of_avgPair_lzc` with named inputs
+  `TruncationStatement` (G1), `LocalZeroCountStatement` and `PrimesToFejerStatement` (G2), besides RH
+  and `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
