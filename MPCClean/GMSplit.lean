@@ -279,7 +279,10 @@ def SaffariVaughanStatement : Prop :=
 /-- STATEMENT of a known theorem (Goldston–Montgomery 1987; Goldston's notes, arXiv math/0412313,
 Theorem 7, converse direction, with `A₁ = 1`): under RH, eq. (9.1) uniformly for
 `X⁻¹ (log X)⁻³ ≤ δ ≤ X^{-1/A₂} (log X)³` gives `F(X, T) ~ (T/2π) log T` uniformly for
-`T ≤ X ≤ T^{A₂}`. `FNearOne` carries RH as its own hypothesis. Not proved here. -/
+`T ≤ X ≤ T^{A₂}`. `FNearOne` carries RH as its own hypothesis. Not proved here. Run 29 derives
+it (`gmConverse_of_split`, `GMConverseSplit.lean`) from G1 (`TruncationStatement`), G2
+(`PrimesToFejerStatement`), two classical facts about the full zero sum
+(`ZeroSumConvergesStatement`, `ZeroSumBoundStatement`) and G3 (`fejerTauber_holds`). -/
 def GMConverseStatement : Prop :=
   ∀ A₂ : ℝ, 1 ≤ A₂ → RelVarAsymp A₂ → FNearOne 1 A₂
 

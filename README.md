@@ -256,6 +256,19 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `τ = 2/(πNδ) ≤ δ`, `cπ = δ`. G3 is known mathematics (a uniform windowed leading-order variant
   of Goldston–Montgomery 1987, Lemma 4; Chan's Lemma 3.5). `GMConverseStatement` still needs G1
   and G2, which need Montgomery's explicit formula; nothing here bears on `AvgPairHyp η`.
+- `MPCClean/GMConverseSplit.lean`: run 29, angle 13 step 18. Proves `gmConverse_of_split`:
+  `GMConverseStatement` follows from G1 (run 12's `TruncationStatement`,
+  `F(X, T) = (2/π) ∫₀ᵀ |Z(X, t)|² dt + O(log³ T)` with `Z` the full zero sum), G2
+  (`PrimesToFejerStatement`: under RH, `RelVarAsymp A₂` gives the Fejér integral of
+  `f_X = 4|Z(X, ·)|²` (`montF`) on `[(2X log X)⁻¹, 2X^{-1/A₂} log² X]`), `ZeroSumConvergesStatement`
+  (the truncations `zeroCauchySum` converge), `ZeroSumBoundStatement` (`|Z(X, t)|² ≤ C₀ log²(t + 2)`
+  with `C₀` independent of `X`, Chan's Lemma 3.7) and G3 (`fejerTauber_holds`). Also proved:
+  `f_X` is measurable (`measurable_montF`, as a pointwise limit of the truncations), so it meets
+  G3's growth condition (`montF_logSqBounded`); G3's window at `T` lies inside G2's range at
+  `X = T^α` for `1 ≤ α ≤ A₂` (`window_nest`); the final estimate (`gmConverse_final_bound`); and
+  the backbone `fNearOne_of_avgPair_g12` with those four named inputs besides RH and `AvgPairHyp η`.
+  All four inputs are known mathematics that Mathlib cannot yet state proofs of (no zero counting,
+  no explicit formula); nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
