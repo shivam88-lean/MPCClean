@@ -93,7 +93,7 @@ theorem normSq_oneSidedSum_le_tailMaj (s : Multiset ℝ) {T : ℝ} (hs : ∀ γ 
   · have hT' : T < t := by
       by_contra hle
       push_neg at hle
-      exact ht ⟨h0, hle⟩
+      exact ht (Set.mem_Ioc.mpr ⟨h0, hle⟩)
     have h1 : (s.map (fun γ => 1 / (1 + (t - γ) ^ 2))).sum
         ≤ (s.map (fun γ => 1 / (1 + (T - γ) ^ 2))).sum := by
       refine Multiset.sum_map_le_sum_map _ _ (fun γ hγ => ?_)
@@ -127,23 +127,27 @@ theorem integral_tailMaj (s : Multiset ℝ) {T : ℝ} (hs : ∀ γ ∈ s, 0 < γ
   have hi2 : ∀ γ ∈ s, Integrable (fun t : ℝ => 2 * (1 / ((1 + (T - γ)) ^ 2 + (t - T) ^ 2))) :=
     fun γ hγ => (integrable_scaledCauchy
       (by linarith [(hs γ hγ).2] : (1 : ℝ) ≤ 1 + (T - γ)) T).const_mul 2
-  have hB1 := integrable_msum_map_mem s (fun γ t => 2 * (1 / ((1 + γ) ^ 2 + (t - 0) ^ 2))) hi1
-  have hB2 := integrable_msum_map_mem s
-    (fun γ t => 2 * (1 / ((1 + (T - γ)) ^ 2 + (t - T) ^ 2))) hi2
+  have hB1 : Integrable (fun t : ℝ => (s.map (fun γ => 2 * (1 / ((1 + γ) ^ 2 + (t - 0) ^ 2)))).sum) :=
+    integrable_msum_map_mem s (fun γ t => 2 * (1 / ((1 + γ) ^ 2 + (t - 0) ^ 2))) hi1
+  have hB2 : Integrable
+      (fun t : ℝ => (s.map (fun γ => 2 * (1 / ((1 + (T - γ)) ^ 2 + (t - T) ^ 2)))).sum) :=
+    integrable_msum_map_mem s (fun γ t => 2 * (1 / ((1 + (T - γ)) ^ 2 + (t - T) ^ 2))) hi2
   have hval1 : ∫ t : ℝ, (s.map (fun γ => 2 * (1 / ((1 + γ) ^ 2 + (t - 0) ^ 2)))).sum
       = (s.map (fun γ => 2 * (π / (1 + γ)))).sum := by
     refine Eq.trans (integral_msum_map_mem s
       (fun γ t => 2 * (1 / ((1 + γ) ^ 2 + (t - 0) ^ 2))) hi1) ?_
     refine congrArg Multiset.sum (Multiset.map_congr rfl (fun γ hγ => ?_))
     show ∫ t : ℝ, 2 * (1 / ((1 + γ) ^ 2 + (t - 0) ^ 2)) = 2 * (π / (1 + γ))
-    rw [integral_const_mul, integral_scaledCauchy (by linarith [(hs γ hγ).1]) 0]
+    rw [integral_const_mul,
+      integral_scaledCauchy (by linarith [(hs γ hγ).1] : (1 : ℝ) ≤ 1 + γ) 0]
   have hval2 : ∫ t : ℝ, (s.map (fun γ => 2 * (1 / ((1 + (T - γ)) ^ 2 + (t - T) ^ 2)))).sum
       = (s.map (fun γ => 2 * (π / (1 + (T - γ))))).sum := by
     refine Eq.trans (integral_msum_map_mem s
       (fun γ t => 2 * (1 / ((1 + (T - γ)) ^ 2 + (t - T) ^ 2))) hi2) ?_
     refine congrArg Multiset.sum (Multiset.map_congr rfl (fun γ hγ => ?_))
     show ∫ t : ℝ, 2 * (1 / ((1 + (T - γ)) ^ 2 + (t - T) ^ 2)) = 2 * (π / (1 + (T - γ)))
-    rw [integral_const_mul, integral_scaledCauchy (by linarith [(hs γ hγ).2]) T]
+    rw [integral_const_mul,
+      integral_scaledCauchy (by linarith [(hs γ hγ).2] : (1 : ℝ) ≤ 1 + (T - γ)) T]
   have hI1 := hB1.const_mul ((s.map (fun γ => 1 / (1 + (0 - γ) ^ 2))).sum)
   have hI2 := hB2.const_mul ((s.map (fun γ => 1 / (1 + (T - γ) ^ 2))).sum)
   refine ⟨hI1.add hI2, ?_⟩
@@ -235,11 +239,11 @@ theorem tail_integral_le_log (s : Multiset ℝ) {T : ℝ} (hT : 0 ≤ T)
         = 2 * π * (s.map (fun γ => 1 / (1 + |γ - T|))).sum := by
       rw [← Multiset.sum_map_mul_left]
       refine congrArg Multiset.sum (Multiset.map_congr rfl (fun γ hγ => ?_))
-      rw [abs_of_nonpos (by linarith [(hs γ hγ).2]), neg_sub]
+      rw [abs_of_nonpos (by linarith [(hs γ hγ).2] : γ - T ≤ 0), neg_sub]
       ring
     rw [e]
     refine sum_two_pi_le hC0 hC hT (by rw [abs_of_nonneg hT]) (fun γ hγ => ?_)
-    rw [abs_of_nonpos (by linarith [(hs γ hγ).2]), neg_sub]
+    rw [abs_of_nonpos (by linarith [(hs γ hγ).2] : γ - T ≤ 0), neg_sub]
     push_cast
     linarith [Nat.le_ceil T, (hs γ hγ).1]
   have hS10 : 0 ≤ (s.map (fun γ => 2 * (π / (1 + γ)))).sum :=

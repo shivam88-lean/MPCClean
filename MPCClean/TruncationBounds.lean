@@ -305,7 +305,6 @@ theorem integral_scaledCauchy {w : ℝ} (hw : 1 ≤ w) (c : ℝ) :
     have hq : w ^ 2 + (t - c) ^ 2 ≠ 0 := (show (0 : ℝ) < w ^ 2 + (t - c) ^ 2 by
       nlinarith [sq_nonneg (t - c)]).ne'
     field_simp
-    ring
   have htop : Tendsto (fun t : ℝ => Real.arctan ((t - c) / w) / w) atTop (𝓝 (π / 2 / w)) := by
     have h1 : Tendsto (fun t : ℝ => (t - c) / w) atTop atTop :=
       tendsto_atTop_atTop.mpr (fun b => ⟨b * w + c, fun t ht => by
@@ -350,15 +349,21 @@ theorem integral_msum_map_mem (s : Multiset ℝ) (f : ℝ → ℝ → ℝ) :
 
 theorem continuousOn_inv_one_add {T : ℝ} (hT : 0 ≤ T) :
     ContinuousOn (fun t : ℝ => (1 + t)⁻¹) (Set.uIcc 0 T) := by
-  refine ContinuousOn.inv₀ (by fun_prop) (fun t ht => ?_)
-  rw [Set.uIcc_of_le hT] at ht
-  exact (by linarith [ht.1] : (0 : ℝ) < 1 + t).ne'
+  have h1 : ContinuousOn (fun t : ℝ => 1 + t) (Set.uIcc 0 T) := by fun_prop
+  have h2 : Set.MapsTo (fun t : ℝ => 1 + t) (Set.uIcc 0 T) {0}ᶜ := by
+    intro t ht
+    rw [Set.uIcc_of_le hT] at ht
+    exact Set.mem_compl_singleton_iff.mpr (by linarith [ht.1] : (0 : ℝ) < 1 + t).ne'
+  exact continuousOn_inv₀.comp h1 h2
 
 theorem continuousOn_inv_one_add_sub {T : ℝ} (hT : 0 ≤ T) :
     ContinuousOn (fun t : ℝ => (1 + T - t)⁻¹) (Set.uIcc 0 T) := by
-  refine ContinuousOn.inv₀ (by fun_prop) (fun t ht => ?_)
-  rw [Set.uIcc_of_le hT] at ht
-  exact (by linarith [ht.2] : (0 : ℝ) < 1 + T - t).ne'
+  have h1 : ContinuousOn (fun t : ℝ => 1 + T - t) (Set.uIcc 0 T) := by fun_prop
+  have h2 : Set.MapsTo (fun t : ℝ => 1 + T - t) (Set.uIcc 0 T) {0}ᶜ := by
+    intro t ht
+    rw [Set.uIcc_of_le hT] at ht
+    exact Set.mem_compl_singleton_iff.mpr (by linarith [ht.2] : (0 : ℝ) < 1 + T - t).ne'
+  exact continuousOn_inv₀.comp h1 h2
 
 theorem intervalIntegrable_inv_pair {T : ℝ} (hT : 0 ≤ T) :
     IntervalIntegrable (fun t : ℝ => (1 + t)⁻¹ + (1 + T - t)⁻¹) volume 0 T :=
