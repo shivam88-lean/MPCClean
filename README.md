@@ -288,10 +288,18 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   telescoping bounds `∑_{j<J} 1/(1 + j²) ≤ 4` and `∑_{j<J} log(j + 2)/(1 + j²) ≤ 8`, and the general
   bound `∑_{γ∈s} 1/(1 + (t - γ)²) ≤ 32 C log(|t| + 2)` for every finite multiset with block counts
   `≤ C log(|u| + 2)` (`cauchySum_le_of_blockCount`). Also `oneSidedSum_bound_of_localCount`
-  (`‖∑_{γ∈Γ T} x^{iγ}/(1 + (t - γ)²)‖ ≤ C log(|t| + 2)`, one piece of `TruncationStatement`), and
+  (`‖∑_{γ∈Γ T} x^{iγ}/(1 + (t - γ)²)‖ ≤ C log(|t| + 2)`, an ingredient toward `TruncationStatement`,
+  not yet used; `TruncationStatement` stays an assumed input), and
   `gmConverse_of_lzc` and the backbone `fNearOne_of_avgPair_lzc` with named inputs
   `TruncationStatement` (G1), `LocalZeroCountStatement` and `PrimesToFejerStatement` (G2), besides RH
-  and `AvgPairHyp η`.
+  and `AvgPairHyp η`. This swaps one classical input (Chan's lemma) for a more elementary one by
+  routine unit-block summation; it does not reduce the number of unproved inputs.
+- `MPCClean/CauchyDecay.lean`: run 30, toward `TruncationStatement`. The decay bound
+  `cauchySum_le_of_blockCount_far`: with block counts `≤ C log(|u| + 2)`, if every point is at
+  distance `≥ m + 1` from `t`, then `∑ 1/(1 + (t - γ)²) ≤ 8 C (log(|t| + 2) + log(m + 1) + 2)/(m + 1)`.
+  Steps: `exists_block`, the majorant from index `m` (`cauchy_le_blocks_from`), and shifted
+  telescoping sums (`sum_inv_one_add_sq_from`, `sum_log_div_one_add_sq_from`). Not yet applied to
+  `TruncationStatement`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every

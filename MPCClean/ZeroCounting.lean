@@ -26,7 +26,9 @@ The argument, all proved here:
   `1/(1 + (t + γ)²) ≤ 1/(1 + (t - γ)²)` for `t ≥ 0 < γ`.
 * `oneSidedSum_bound_of_localCount`: the one-sided truncated sum of eq. 4.2,
   `S_T(x, t) = ∑_{γ∈Γ T} x^{iγ}/(1 + (t - γ)²)`, has `‖S_T(x, t)‖ ≤ C' log(|t| + 2)` for all
-  `T, x, t`. This is one of the three pieces of `TruncationStatement` (run 29's plan, step 4).
+  `T, x, t`. An ingredient toward `TruncationStatement` (for the cross terms on `[0, T]`), not yet
+  used: a uniform bound is not square-integrable, so the tails `t ∉ [0, T]` need the decay bound
+  of `CauchyDecay.lean`, and `TruncationStatement` stays an assumed input.
 * `gmConverse_of_lzc`, `fNearOne_of_avgPair_lzc`: `GMConverseStatement` and the backbone with
   `TruncationStatement` (G1), `LocalZeroCountStatement` and `PrimesToFejerStatement` (G2).
 
@@ -46,7 +48,7 @@ noncomputable def blockCount (s : Multiset ℝ) (u : ℝ) : ℕ :=
 /-- The indicator of the unit block `(u, u + 1]`. -/
 noncomputable def blockInd (u γ : ℝ) : ℝ := if u < γ ∧ γ ≤ u + 1 then 1 else 0
 
-/-- STATEMENT of a known theorem (Titchmarsh, Thm 9.2; Davenport, ch. 15:
+/-- STATEMENT of a consequence of a known theorem (Titchmarsh, Thm 9.2; Davenport, ch. 15:
 `N(T + 1) - N(T) = O(log T)`), on the zero data: there is `C` with
 `#{γ ∈ Γ T : u < γ ≤ u + 1} ≤ C log(|u| + 2)` for all `T` and all real `u`, counted with
 multiplicity. The zero data list only zeros on the critical line with `0 < γ ≤ T`, a subset of
@@ -74,18 +76,15 @@ theorem sum_map_blockInd (s : Multiset ℝ) (u : ℝ) :
         unfold blockInd
         exact if_pos h
       rw [hb]
-      first
-        | (rw [Multiset.filter_cons_of_pos (p := fun γ => u < γ ∧ γ ≤ u + 1) s h,
-            Multiset.card_cons, Nat.cast_succ]; ring)
-        | (simp [Multiset.filter_cons, h]; ring)
-        | simp [Multiset.filter_cons, h, add_comm]
+      rw [Multiset.filter_cons_of_pos (p := fun γ => u < γ ∧ γ ≤ u + 1) s h,
+        Multiset.card_cons, Nat.cast_succ]
+      ring
     · have hb : blockInd u a = 0 := by
         unfold blockInd
         exact if_neg h
       rw [hb]
-      first
-        | (rw [Multiset.filter_cons_of_neg (p := fun γ => u < γ ∧ γ ≤ u + 1) s h]; ring)
-        | simp [Multiset.filter_cons, h]
+      rw [Multiset.filter_cons_of_neg (p := fun γ => u < γ ∧ γ ≤ u + 1) s h]
+      ring
 
 /-- Two indicators against a weight: `∑_{γ∈s} a (1_u(γ) + 1_v(γ)) = a (n_u + n_v)`. -/
 theorem sum_map_block_pair (s : Multiset ℝ) (a u v : ℝ) :
@@ -148,10 +147,7 @@ theorem cauchy_le_blocks (t γ : ℝ) (J : ℕ) (hJ : |γ - t| < J) :
   rcases lt_or_ge t γ with h | h
   · -- `γ > t`: the block `(t + j, t + j + 1]` with `j = ⌈γ - t⌉₊ - 1`
     have hx0 : 0 < γ - t := by linarith
-    have hc : 0 < ⌈γ - t⌉₊ := by
-      first
-        | exact Nat.ceil_pos.mpr hx0
-        | exact Nat.lt_ceil.mpr (by simpa using hx0)
+    have hc : 0 < ⌈γ - t⌉₊ := Nat.ceil_pos.mpr hx0
     obtain ⟨j, hj⟩ : ∃ j : ℕ, ⌈γ - t⌉₊ = j + 1 := ⟨⌈γ - t⌉₊ - 1, by omega⟩
     have hjx : (j : ℝ) < γ - t := Nat.lt_ceil.mp (by omega)
     have hxj : γ - t ≤ (j : ℝ) + 1 := by
@@ -191,9 +187,7 @@ theorem inv_one_add_sq_le (x : ℝ) (hx : 0 ≤ x) :
   have hpos : 0 < (x + 1) * (x + 2) / 4 :=
     div_pos (mul_pos (by linarith) (by linarith)) (by norm_num)
   have e : 4 * (1 / ((x + 1) * (x + 2))) = 1 / ((x + 1) * (x + 2) / 4) := by
-    first
-      | rw [one_div_div, mul_one_div]
-      | field_simp
+    rw [one_div_div, mul_one_div]
   rw [e]
   exact one_div_le_one_div_of_le hpos (by nlinarith [sq_nonneg (x - 1 / 2)])
 
@@ -205,9 +199,8 @@ theorem sum_inv_succ_mul_le (J : ℕ) :
   | succ J ih =>
     rw [Finset.sum_range_succ]
     have hcast : ((J + 1 : ℕ) : ℝ) + 1 = (J : ℝ) + 2 := by
-      first
-        | (rw [Nat.cast_succ]; ring)
-        | (push_cast; ring)
+      rw [Nat.cast_succ]
+      ring
     rw [hcast]
     have hJ : (0 : ℝ) ≤ J := Nat.cast_nonneg J
     have ha : (0 : ℝ) < (J : ℝ) + 1 := by positivity
@@ -239,9 +232,8 @@ theorem sum_log_succ_mul_le (J : ℕ) :
   | succ J ih =>
     rw [Finset.sum_range_succ]
     have hcast : ((J + 1 : ℕ) : ℝ) + 1 = (J : ℝ) + 2 := by
-      first
-        | (rw [Nat.cast_succ]; ring)
-        | (push_cast; ring)
+      rw [Nat.cast_succ]
+      ring
     rw [hcast]
     have hJ : (0 : ℝ) ≤ J := Nat.cast_nonneg J
     have ha : (0 : ℝ) < (J : ℝ) + 1 := by positivity
@@ -250,10 +242,9 @@ theorem sum_log_succ_mul_le (J : ℕ) :
       rw [← Real.log_div hb.ne' ha.ne']
       have h1 := Real.log_le_sub_one_of_pos (div_pos hb ha)
       have e : ((J : ℝ) + 2) / ((J : ℝ) + 1) - 1 = 1 / ((J : ℝ) + 1) := by
-        first
-          | (rw [div_sub_one ha.ne']; congr 1; ring)
-          | (field_simp; ring)
-          | field_simp
+        rw [div_sub_one ha.ne']
+        congr 1
+        ring
       linarith
     have h3 : ((J : ℝ) + 2) * (Real.log ((J : ℝ) + 2) - Real.log ((J : ℝ) + 1)) ≤ 2 := by
       have h4 : ((J : ℝ) + 2) * (1 / ((J : ℝ) + 1)) ≤ 2 := by
@@ -341,9 +332,7 @@ theorem cauchySum_le_of_blockCount (s : Multiset ℝ) {C : ℝ} (hC0 : 0 ≤ C)
     have hCL := mul_le_mul_of_nonneg_left hL hC0
     have hsum : (blockCount s (t + j) : ℝ) + (blockCount s (t - j - 1) : ℝ)
         ≤ 2 * C * (Real.log (|t| + 2) + Real.log ((j : ℝ) + 2)) := by
-      first
-        | linarith
-        | nlinarith
+      linarith
     calc 1 / (1 + (j : ℝ) ^ 2) * ((blockCount s (t + j) : ℝ) + (blockCount s (t - j - 1) : ℝ))
         ≤ 1 / (1 + (j : ℝ) ^ 2) * (2 * C * (Real.log (|t| + 2) + Real.log ((j : ℝ) + 2))) :=
           mul_le_mul_of_nonneg_left hsum (by positivity)
@@ -421,7 +410,7 @@ theorem chanLemma37_of_localCount (h : LocalZeroCountStatement) : ChanLemma37Sta
   rw [abs_of_nonneg ht] at h2
   linarith
 
-/-! ## The one-sided truncated sum (a piece of `TruncationStatement`) -/
+/-! ## The one-sided truncated sum (an ingredient toward `TruncationStatement`) -/
 
 /-- The one-sided truncated zero sum of eq. 4.2,
 `S(s, x, t) = ∑_{γ∈s} x^{iγ}/(1 + (t - γ)²)`. -/
