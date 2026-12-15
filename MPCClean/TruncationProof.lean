@@ -8,7 +8,10 @@ with the passage to all zeros that eq. 4.5 uses) says: for zero data `Γ`, `T �
 full zero sum `Z(t) = lim_{T'→∞} ∑_{0<γ≤T'} (x^{iγ}/(1 + (t - γ)²) + x^{-iγ}/(1 + (t + γ)²))`,
 `|F(x, T) - (2/π) ∫₀ᵀ |Z(t)|² dt| ≤ C log³ T`, where `F(x, T) = pairSumW (Γ T) (log x)`.
 It was an assumed input of the backbone since run 12. Here it is proved from
-`LocalZeroCountStatement` alone (`truncation_of_localCount`); RH is not used.
+`LocalZeroCountStatement` alone (`truncation_of_localCount`). The `RiemannHypothesis →` hypothesis
+of `TruncationStatement` is not used, but only because the zero data list critical-line zeros, so
+`|x^{iγ}| = 1` by definition; this is not an unconditional truncation over all zeros (off the line
+the weights would be `x^{ρ - 1/2}`).
 
 Write `S(t) = ∑_{γ∈Γ T} x^{iγ}/(1 + (t - γ)²)` and `L = log(T + 2)`. By eq. 4.2
 (`pairSumW_eq_integral_normSq`), `F(x, T) = (2/π) ∫_ℝ |S|²`. Split `ℝ = (0, T] ∪ (0, T]ᶜ`.
@@ -98,9 +101,8 @@ theorem normSq_oneSidedSum_le_tailMaj (s : Multiset ℝ) {T : ℝ} (hs : ∀ γ 
         ≤ (s.map (fun γ => 1 / (1 + (T - γ) ^ 2))).sum := by
       refine Multiset.sum_map_le_sum_map _ _ (fun γ hγ => ?_)
       have hγT := (hs γ hγ).2
-      exact one_div_le_one_div_of_le (by positivity)
-        (by nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ t - T)
-          (by linarith : (0 : ℝ) ≤ t + T - 2 * γ)])
+      have hm := mul_nonneg (by linarith : (0 : ℝ) ≤ t - T) (by linarith : (0 : ℝ) ≤ t + T - 2 * γ)
+      exact one_div_le_one_div_of_le (by positivity) (by nlinarith [hm])
     have h2 : (s.map (fun γ => 1 / (1 + (t - γ) ^ 2))).sum
         ≤ (s.map (fun γ => 2 * (1 / ((1 + (T - γ)) ^ 2 + (t - T) ^ 2)))).sum := by
       refine Multiset.sum_map_le_sum_map _ _ (fun γ hγ => ?_)
@@ -458,8 +460,9 @@ theorem truncation_arith {IS IZ Ic a b : ℝ} (hc0 : 0 ≤ Ic) (hc : Ic ≤ 2048
       _ ≤ b := by linarith
   exact (abs_add_le _ _).trans (add_le_add h1 h2)
 
-/-- **`TruncationStatement` (G1) from the local zero count.** RH is not used; the constant is
-`14·10⁶ max(C, 0)²`, with `C` the constant of `LocalZeroCountStatement`. -/
+/-- **`TruncationStatement` (G1) from the local zero count.** The `RiemannHypothesis →` hypothesis
+is not used (the zero data are critical-line ordinates); the constant is `14·10⁶ max(C, 0)²`, with
+`C` the constant of `LocalZeroCountStatement`. -/
 theorem truncation_of_localCount (h : LocalZeroCountStatement) : TruncationStatement := by
   intro _ Γ hΓ
   obtain ⟨C₀, hC₀⟩ := h Γ hΓ

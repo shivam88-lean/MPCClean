@@ -254,8 +254,9 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`fejerTauber_holds`), by the sandwich `(1 - τ) 1_{(0,T]} ≤ φ_{N,1+δ}(·/T)` and
   `φ_{N,1-δ}(·/T) - c ∫₀² K(λ, ·/T) dλ ≤ 1_{(0,T]}` with `δ = min(ε', 1)/8`, `N = 8/(3δ³)`,
   `τ = 2/(πNδ) ≤ δ`, `cπ = δ`. G3 is known mathematics (a uniform windowed leading-order variant
-  of Goldston–Montgomery 1987, Lemma 4; Chan's Lemma 3.5). `GMConverseStatement` still needs G1
-  and G2, which need Montgomery's explicit formula; nothing here bears on `AvgPairHyp η`.
+  of Goldston–Montgomery 1987, Lemma 4; Chan's Lemma 3.5). `GMConverseStatement` still needed G1
+  (zero counting) and G2 (Montgomery's explicit formula) at run 28; nothing here bears on
+  `AvgPairHyp η`.
 - `MPCClean/GMConverseSplit.lean`: run 29, angle 13 step 18. Proves `gmConverse_of_split`:
   `GMConverseStatement` follows from G1 (run 12's `TruncationStatement`,
   `F(X, T) = (2/π) ∫₀ᵀ |Z(X, t)|² dt + O(log³ T)` with `Z` the full zero sum), G2
@@ -269,8 +270,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   the backbone `fNearOne_of_avgPair_g12` with those four named inputs besides RH and `AvgPairHyp η`.
   G1 and the two zero-sum facts are classical; G2 is known in substance (Goldston–Montgomery 1987,
   Chan §4) but not stated in this exact form in the literature. The two zero-sum facts are proved
-  from one input in `ZeroSumChan.lean` (below); G1 and G2 are not proved, since Mathlib has no
-  zero-counting estimate and no explicit formula. Nothing here bears on `AvgPairHyp η`.
+  from one input in `ZeroSumChan.lean` (below); G1 is proved from `LocalZeroCountStatement` in run 31
+  (`TruncationProof.lean`), and G2 is not proved, since Mathlib has no explicit formula. Nothing here bears on `AvgPairHyp η`.
 - `MPCClean/ZeroSumChan.lean`: run 29, per review. Proves `ZeroSumConvergesStatement`
   (`zeroSumConverges_of_chan`) and `ZeroSumBoundStatement` (`zeroSumBound_of_chan`, `C₀ = C²`) from
   `ChanLemma37Statement`, Chan's Lemma 3.7 on the truncations,
@@ -289,7 +290,7 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   bound `∑_{γ∈s} 1/(1 + (t - γ)²) ≤ 32 C log(|t| + 2)` for every finite multiset with block counts
   `≤ C log(|u| + 2)` (`cauchySum_le_of_blockCount`). Also `oneSidedSum_bound_of_localCount`
   (`‖∑_{γ∈Γ T} x^{iγ}/(1 + (t - γ)²)‖ ≤ C log(|t| + 2)`, an ingredient toward `TruncationStatement`,
-  not yet used; `TruncationStatement` stays an assumed input), and
+  used in run 31's `TruncationProof.lean`), and
   `gmConverse_of_lzc` and the backbone `fNearOne_of_avgPair_lzc` with named inputs
   `TruncationStatement` (G1), `LocalZeroCountStatement` and `PrimesToFejerStatement` (G2), besides RH
   and `AvgPairHyp η`. This swaps one classical input (Chan's lemma) for a more elementary one by
@@ -310,7 +311,9 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`integral_inv_pair`), the split `zeroCauchySum = oneSidedSum + reflSum`, and integrability of
   `|S_T|²` on `ℝ`.
 - `MPCClean/TruncationProof.lean`: run 31, angle 13 step 20. Proves `TruncationStatement` (G1) from
-  `LocalZeroCountStatement` alone (`truncation_of_localCount`; RH not used; constant
+  `LocalZeroCountStatement` alone (`truncation_of_localCount`; the `RiemannHypothesis →` hypothesis of
+  `TruncationStatement` is not used, because the zero data list critical-line zeros, so
+  `|x^{iγ}| = 1` by definition; constant
   `14·10⁶ max(C, 0)²`). The tails `t ∉ (0, T]` cost `≤ 2048 π C² log³(T + 2)`
   (`tail_integral_le_log`, via the integrable majorant `tailMaj`); on `[0, T]`,
   `‖Z(t) - S_T(t)‖ ≤ 640 C log(T + 2)((1 + t)⁻¹ + (1 + T - t)⁻¹)` (`norm_zeroSum_sub_le`), so the

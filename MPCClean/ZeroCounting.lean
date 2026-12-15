@@ -26,9 +26,10 @@ The argument, all proved here:
   `1/(1 + (t + γ)²) ≤ 1/(1 + (t - γ)²)` for `t ≥ 0 < γ`.
 * `oneSidedSum_bound_of_localCount`: the one-sided truncated sum of eq. 4.2,
   `S_T(x, t) = ∑_{γ∈Γ T} x^{iγ}/(1 + (t - γ)²)`, has `‖S_T(x, t)‖ ≤ C' log(|t| + 2)` for all
-  `T, x, t`. An ingredient toward `TruncationStatement` (for the cross terms on `[0, T]`), not yet
-  used: a uniform bound is not square-integrable, so the tails `t ∉ [0, T]` need the decay bound
-  of `CauchyDecay.lean`, and `TruncationStatement` stays an assumed input.
+  `T, x, t`. An ingredient toward `TruncationStatement` (for the cross terms on `[0, T]`): a
+  uniform bound is not square-integrable, so the tails `t ∉ [0, T]` need the decay bound of
+  `CauchyDecay.lean`. Run 31 proves `TruncationStatement` from `LocalZeroCountStatement`
+  (`truncation_of_localCount`, `TruncationProof.lean`).
 * `gmConverse_of_lzc`, `fNearOne_of_avgPair_lzc`: `GMConverseStatement` and the backbone with
   `TruncationStatement` (G1), `LocalZeroCountStatement` and `PrimesToFejerStatement` (G2).
 

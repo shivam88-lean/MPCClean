@@ -8,7 +8,8 @@ Montgomery's proof of `F(α) = α + o(1)` (Goldston's notes, arXiv math/0412313,
 1. eq. 4.2, the Cauchy-kernel identity: `F(x, T) = (2/π) ∫_ℝ |∑_{0<γ≤T} x^{iγ}/(1 + (t-γ)²)|² dt`.
    **Lean-checked** in `CauchyKernel.lean` (`integral_cauchy_sq_eq`, `montgomeryF_eq_integral`);
 2. eq. 4.4, truncation: the `t`-integral may be cut to `[0, T]` (and the zero sum extended to all
-   zeros) at a cost `O(log³ T)` (`TruncationStatement`);
+   zeros) at a cost `O(log³ T)` (`TruncationStatement`; proved in run 31 from
+   `LocalZeroCountStatement`, `truncation_of_localCount` in `TruncationProof.lean`);
 3. eq. 3.11, Montgomery's explicit-formula lemma, turning the zero sum into a prime sum
    (`ExplicitFormulaLemmaStatement`);
 4. eq. 4.6, the Montgomery–Vaughan mean value theorem (`MontgomeryVaughanStatement`; run 13 reduces
@@ -16,8 +17,9 @@ Montgomery's proof of `F(α) = α + o(1)` (Goldston's notes, arXiv math/0412313,
    in `MeanValue.lean`);
 5. the prime number theorem, in the form `∑_{m≤n} Λ(m)² ~ n log n` (`VonMangoldtSqStatement`).
 
-Steps 2–5 are stated here as `Prop`s, with exact hypotheses. Steps 2–4 are not proved (step 4 holds
-conditionally on `HilbertMVStatement`); step 5 is proved in `Diagonal.lean` (see below). The assembly
+Steps 2–5 are stated here as `Prop`s, with exact hypotheses. Steps 3–4 are not proved (step 4 holds
+conditionally on `HilbertMVStatement`); step 2 follows from `LocalZeroCountStatement`
+(`truncation_of_localCount`, run 31); step 5 is proved in `Diagonal.lean` (see below). The assembly
 (eqs. 4.5–4.7: squaring the explicit formula, integrating, the diagonal from step 4 evaluated with
 step 5, Cauchy–Schwarz for the cross terms) is the named statement `MontgomeryAssemblyStatement`,
 also unproved.
@@ -83,7 +85,9 @@ zeros in `(0, T]` to all zeros that eq. 4.5 uses): under RH, uniformly for `x �
 `F(x, T) = (2/π) ∫₀ᵀ |Z(x, t)|² dt + O(log³ T)`, where `F(x, T) = pairSumW (Γ T) (log x)` and
 `Z(x, t)` is the full zero sum. The source states the restricted-sum form; this form was checked
 in run 12's review (the zeros outside `(0, T]` cost `O(log³ T)` uniformly in `x`). Not proved
-here. -/
+here; `truncation_of_localCount` (`TruncationProof.lean`, run 31) proves it from
+`LocalZeroCountStatement`. The `RiemannHypothesis →` hypothesis is not used there: the zero data
+list critical-line zeros, so `|x^{iγ}| = 1` by definition. -/
 def TruncationStatement : Prop :=
   RiemannHypothesis →
     ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →
