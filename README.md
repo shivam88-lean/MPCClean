@@ -298,8 +298,25 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `cauchySum_le_of_blockCount_far`: with block counts `≤ C log(|u| + 2)`, if every point is at
   distance `≥ m + 1` from `t`, then `∑ 1/(1 + (t - γ)²) ≤ 8 C (log(|t| + 2) + log(m + 1) + 2)/(m + 1)`.
   Steps: `exists_block`, the majorant from index `m` (`cauchy_le_blocks_from`), and shifted
-  telescoping sums (`sum_inv_one_add_sq_from`, `sum_log_div_one_add_sq_from`). Not yet applied to
-  `TruncationStatement`.
+  telescoping sums (`sum_inv_one_add_sq_from`, `sum_log_div_one_add_sq_from`). Applied to
+  `TruncationStatement` in run 31 (`TruncationProof.lean`).
+- `MPCClean/TruncationBounds.lean`: run 31, the elementary inputs of `TruncationProof.lean`: block
+  counts are monotone (`blockCount_mono`), zeros added between heights `T ≤ T'` lie above `T`
+  (`zeroData_split_gt`), `∑_{j<J} 1/(j + 1) ≤ 2 log(J + 1)`, the weighted block sum
+  `∑_{γ∈s} 1/(1 + |γ - t|) ≤ 4 C log(|t| + J + 2) log(J + 1)` (`sum_inv_one_add_abs_le`), the decay
+  bound at a real distance `d ≥ 0`, `∑ 1/(1 + (t - γ)²) ≤ 64 C (log(|t| + 2) + log(d + 1) + 2)/(1 + d)`
+  (`cauchySum_le_of_blockCount_dist`), the scaled Cauchy integral `∫_ℝ dt/(w² + (t - c)²) = π/w` for
+  `w ≥ 1` (`integral_scaledCauchy`), `∫₀ᵀ ((1 + t)⁻¹ + (1 + T - t)⁻¹) = 2 log(1 + T)`
+  (`integral_inv_pair`), the split `zeroCauchySum = oneSidedSum + reflSum`, and integrability of
+  `|S_T|²` on `ℝ`.
+- `MPCClean/TruncationProof.lean`: run 31, angle 13 step 20. Proves `TruncationStatement` (G1) from
+  `LocalZeroCountStatement` alone (`truncation_of_localCount`; RH not used; constant
+  `14·10⁶ max(C, 0)²`). The tails `t ∉ (0, T]` cost `≤ 2048 π C² log³(T + 2)`
+  (`tail_integral_le_log`, via the integrable majorant `tailMaj`); on `[0, T]`,
+  `‖Z(t) - S_T(t)‖ ≤ 640 C log(T + 2)((1 + t)⁻¹ + (1 + T - t)⁻¹)` (`norm_zeroSum_sub_le`), so the
+  cross terms cost `≤ 1720320 C² log³(T + 2)` (`cross_term_le`). Hence `gmConverse_of_lzc_g2` and the
+  backbone `fNearOne_of_avgPair_lzc_g2` need two named inputs, `LocalZeroCountStatement` and
+  `PrimesToFejerStatement` (G2), besides RH and `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
