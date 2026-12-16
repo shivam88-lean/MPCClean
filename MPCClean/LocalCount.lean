@@ -65,7 +65,7 @@ theorem norm_riemannZeta_ge_of_re_eq_two {s : ℂ} (hs : s.re = 2) :
     exact hR.summable
   have hsum : Summable (fun n : ℕ => (1 : ℂ) / (n : ℂ) ^ s) := hsumN.of_norm
   have hz : riemannZeta s = 1 + ∑' n : ℕ, (if n = 1 then (0 : ℂ) else 1 / (n : ℂ) ^ s) := by
-    rw [zeta_eq_tsum_one_div_nat_cpow hsre, tsum_eq_add_tsum_ite hsum 1]
+    rw [zeta_eq_tsum_one_div_nat_cpow hsre, hsum.tsum_eq_add_tsum_ite 1]
     simp
   rw [hz]
   have hite : ∀ n : ℕ, ‖if n = 1 then (0 : ℂ) else 1 / (n : ℂ) ^ s‖
@@ -88,7 +88,7 @@ theorem norm_riemannZeta_ge_of_re_eq_two {s : ℂ} (hs : s.re = 2) :
     rw [e]
     exact hsumI
   have e1 : Real.pi ^ 2 / 6 = 1 + ∑' n : ℕ, if n = 1 then (0 : ℝ) else 1 / (n : ℝ) ^ 2 := by
-    rw [← hR.tsum_eq, tsum_eq_add_tsum_ite hR.summable 1]
+    rw [← hR.tsum_eq, hR.summable.tsum_eq_add_tsum_ite 1]
     norm_num
   have hXle : ‖∑' n : ℕ, if n = 1 then (0 : ℂ) else 1 / (n : ℂ) ^ s‖
       ≤ Real.pi ^ 2 / 6 - 1 := by
@@ -134,6 +134,7 @@ theorem jensen_count {f : ℂ → ℂ} {c : ℂ} {r R M : ℝ} (hr : 0 < r) (hrR
     (hS : ∀ z ∈ S, z ∈ Metric.closedBall c r) :
     (∑ z ∈ S, (analyticOrderNatAt f z : ℝ)) * Real.log (R / r)
       ≤ Real.log M - Real.log ‖f c‖ := by
+  classical
   have hR0 : 0 < R := hr.trans hrR
   have habs : |R| = R := abs_of_pos hR0
   have hf' : AnalyticOnNhd ℂ f (Metric.closedBall c |R|) := by rw [habs]; exact hf
@@ -295,7 +296,7 @@ theorem blockCount_le_sum_order {T : ℝ} {s : Multiset ℝ} (hs : IsCriticalOrd
   apply Finset.sum_le_sum
   intro γ hγ
   have hp : u < γ ∧ γ ≤ u + 1 := (Multiset.mem_filter.mp (Multiset.mem_toFinset.mp hγ)).2
-  rw [Multiset.count_filter_of_pos hp, hs γ]
+  rw [Multiset.count_filter_of_pos (p := fun x => u < x ∧ x ≤ u + 1) (a := γ) hp, hs γ]
   unfold critOrder
   split_ifs
   · exact le_rfl
