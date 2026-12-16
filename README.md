@@ -330,7 +330,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `2 + i(u + 1/2)` avoids `s = 1` and its circle lies in the strip, and the disc of radius `8/5`
   holds `1/2 + i(u, u + 1]`; for `u < 3` the block count is at most `#Γ(4)`. Hence
   `fNearOne_of_avgPair_growth_g2` needs `ZetaStripGrowthStatement` and `PrimesToFejerStatement` (G2)
-  besides RH and `AvgPairHyp η`.
+  besides RH and `AvgPairHyp η`. This swaps `LocalZeroCountStatement` for a more elementary classical
+  input; the number of unproved named inputs stays at two.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every

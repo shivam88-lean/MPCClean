@@ -24,7 +24,7 @@ The argument, all proved here:
   This is Jensen's inequality, proved here from Mathlib's Jensen formula; Mathlib also states it
   with the divisor of the small disc (`AnalyticOnNhd.sum_divisor_le`).
 * For `u ≥ 3` the disc of radius `7/4` about `c_u = 2 + i(u + 1/2)` avoids `s = 1`, its circle lies
-  in `1/4 ≤ Re s ≤ 15/4`, `u - 5/4 ≤ Im s ≤ u + 9/4`, and the disc of radius `8/5` contains the
+  in `1/4 ≤ Re s ≤ 4`, `u - 5/4 ≤ Im s ≤ u + 9/4` (in fact `Re s ≤ 15/4`), and the disc of radius `8/5` contains the
   segment `1/2 + i(u, u + 1]`. Jensen with `R/r = 35/32` gives the block count
   `≤ (log A₁ + K log(u + 5) - log(2 - π²/6))/log(35/32) ≪ log(u + 2)`.
 * For `u < 3` the block lies in `(0, 4]`, so its count is at most `#Γ(4)`.
@@ -32,7 +32,9 @@ The argument, all proved here:
   backbone `fNearOne_of_avgPair_growth_g2` with inputs `ZetaStripGrowthStatement` and
   `PrimesToFejerStatement` (G2), besides RH and `AvgPairHyp η`.
 
-Classical and only formalized here; nothing here bears on `AvgPairHyp η`.
+This swaps one classical input (`LocalZeroCountStatement`) for a more elementary one
+(`ZetaStripGrowthStatement`): the backbone still has two unproved named inputs besides RH and
+`AvgPairHyp η`. Classical and only formalized here; nothing here bears on `AvgPairHyp η`.
 -/
 
 open Filter Topology
@@ -303,7 +305,7 @@ theorem blockCount_le_sum_order {T : ℝ} {s : Multiset ℝ} (hs : IsCriticalOrd
   · exact le_rfl
   · exact_mod_cast Nat.zero_le _
 
-/-- A block below height `U - 1` holds at most `#Γ(U)` points. -/
+/-- A block `(u, u + 1]` with `u + 1 ≤ U` holds at most `#Γ(U)` points. -/
 theorem blockCount_le_card {Γ : ℝ → Multiset ℝ} (hΓ : ∀ T, IsCriticalOrdinates T (Γ T))
     {T u U : ℝ} (hu : u + 1 ≤ U) : blockCount (Γ T) u ≤ (Γ U).card := by
   unfold blockCount

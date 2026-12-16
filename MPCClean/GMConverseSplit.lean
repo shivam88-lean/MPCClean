@@ -75,7 +75,9 @@ noncomputable def montF (Z : ℝ → ℂ) (t : ℝ) : ℝ := 4 * Complex.normSq 
 /-- STATEMENT of a classical fact: the full zero sum exists. Under RH, for zero data `Γ` and
 `x ≥ 1`, the symmetric truncations `zeroCauchySum (Γ T) x t` converge as `T → ∞` for every `t`.
 They converge absolutely, since `|x^{iγ}| = 1` and `∑_γ 1/(1 + (t ∓ γ)²) < ∞` (`∑_ρ |ρ|⁻²`
-converges; Davenport, ch. 12). Not proved here: Mathlib has no zero-counting estimate. -/
+converges; Davenport, ch. 12). Not proved in this file; `zeroSumConverges_of_chan` (`ZeroSumChan.lean`)
+derives it from `ChanLemma37Statement`, which follows from `LocalZeroCountStatement`
+(`ZeroCounting.lean`) and so from `ZetaStripGrowthStatement` (`LocalCount.lean`). -/
 def ZeroSumConvergesStatement : Prop :=
   RiemannHypothesis → ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →
     ∀ x : ℝ, 1 ≤ x → ∃ Z : ℝ → ℂ, IsZeroSum Γ x Z
