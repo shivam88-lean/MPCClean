@@ -237,11 +237,7 @@ theorem integral_winInd_mul (κ a b : ℝ) :
   rw [integral_indicator measurableSet_Ico]
   have hvol : ∫ _ in Set.Ico (max a b - 2 * κ) (min a b), (1 : ℝ)
       = max (min a b - (max a b - 2 * κ)) 0 := by
-    first
-      | (rw [setIntegral_const, smul_eq_mul, mul_one, Real.volume_real_Ico])
-      | (rw [setIntegral_const, smul_eq_mul, mul_one, measureReal_def, Real.volume_Ico,
-          ENNReal.toReal_ofReal'])
-      | (rw [setIntegral_const, smul_eq_mul, mul_one, Real.volume_Ico, ENNReal.toReal_ofReal'])
+    rw [setIntegral_const, smul_eq_mul, mul_one, Real.volume_real_Ico]
   rw [hvol]
   unfold triW
   congr 1
@@ -273,9 +269,7 @@ theorem integrable_fsum {ι β : Type*} [DecidableEq ι] [MeasurableSpace β] {�
   refine Finset.induction_on s ?_ ?_
   · intro _
     simp only [Finset.sum_empty]
-    first
-      | exact integrable_zero _ _ _
-      | simp
+    exact integrable_zero _ _ _
   · intro i s hi ih hf
     simp only [Finset.sum_insert hi]
     exact (hf i (Finset.mem_insert_self i s)).add
@@ -395,19 +389,15 @@ theorem sq_integral_eq_prod {μ : Measure α} [SFinite μ] (f : α → ℝ) :
 
 /-- `f ∘ Prod.fst` is a.e. strongly measurable for the product measure. -/
 theorem aesm_comp_fst {β γ : Type*} [MeasurableSpace β] [MeasurableSpace γ] {μ : Measure β}
-    {ν : Measure γ} [SFinite μ] [SFinite ν] {f : β → ℝ} (hf : AEStronglyMeasurable f μ) :
-    AEStronglyMeasurable (fun p : β × γ => f p.1) (μ.prod ν) := by
-  first
-    | exact hf.comp_fst
-    | exact hf.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst
+    {ν : Measure γ} {f : β → ℝ} (hf : AEStronglyMeasurable f μ) :
+    AEStronglyMeasurable (fun p : β × γ => f p.1) (μ.prod ν) :=
+  hf.comp_fst
 
 /-- `f ∘ Prod.snd` is a.e. strongly measurable for the product measure. -/
 theorem aesm_comp_snd {β γ : Type*} [MeasurableSpace β] [MeasurableSpace γ] {μ : Measure β}
-    {ν : Measure γ} [SFinite μ] [SFinite ν] {f : γ → ℝ} (hf : AEStronglyMeasurable f ν) :
-    AEStronglyMeasurable (fun p : β × γ => f p.2) (μ.prod ν) := by
-  first
-    | exact hf.comp_snd
-    | exact hf.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd
+    {ν : Measure γ} {f : γ → ℝ} (hf : AEStronglyMeasurable f ν) :
+    AEStronglyMeasurable (fun p : β × γ => f p.2) (μ.prod ν) :=
+  hf.comp_snd
 
 /-- **Fejér–Plancherel for measures.** For `μ` s-finite, `ρ ∈ L¹(μ)` real, `φ` measurable and
 `κ ≥ 0`, with `|D(t)|² = C(t)² + S(t)²` for `D(t) = ∫ ρ(a) e^{-iφ(a)t} dμ(a)`:
@@ -557,14 +547,10 @@ theorem normSq_dirichlet_real (s : Finset ℕ) (hs : ∀ n ∈ s, 0 < n) (c : �
       = ((c n * Real.cos (Real.log n * t) : ℝ) : ℂ)
         + ((-(c n * Real.sin (Real.log n * t)) : ℝ) : ℂ) * Complex.I := by
     intro n hn
-    rw [natCast_cpow_neg_mul_I (hs n hn)]
-    first
-      | (rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_neg,
-          Real.sin_neg]
-         push_cast
-         ring)
-      | (apply Complex.ext <;> simp [Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im,
-          Real.cos_neg, Real.sin_neg])
+    rw [natCast_cpow_neg_mul_I (hs n hn), Complex.exp_mul_I, ← Complex.ofReal_cos,
+      ← Complex.ofReal_sin, Real.cos_neg, Real.sin_neg]
+    push_cast
+    ring
   rw [Finset.sum_congr rfl e, Finset.sum_add_distrib, ← Finset.sum_mul, ← Complex.ofReal_sum,
     ← Complex.ofReal_sum, Complex.normSq_add_mul_I, Finset.sum_neg_distrib, neg_sq]
 
