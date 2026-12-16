@@ -345,6 +345,20 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   backbone `fNearOne_of_avgPair_g2` needs one named
   input, `PrimesToFejerStatement` (G2), besides RH and `AvgPairHyp η`. Classical (Titchmarsh §2.1),
   only formalized here.
+- `MPCClean/FejerPlancherel.lean`: run 34, angle 13 step 23, the Fourier part of G2. The cosine
+  transform of the Fejér kernel, `∫_{t>0} (sin κt/t)² cos(ut) dt = (π/4)(2κ - |u|)₊` for `κ ≥ 0`
+  (`integral_fejerKer_mul_cos`, from `∫_{t>0} (1 - cos at)/t² dt = π|a|/2`, `integral_oneCosKer`);
+  the window overlap `∫_ℝ 1{u < a ≤ u + 2κ} 1{u < b ≤ u + 2κ} du = (2κ - |a - b|)₊`
+  (`integral_winInd_mul`); and the Fejér–Plancherel identity
+  `∫_{t>0} (sin κt/t)² |D(t)|² dt = (π/4) ∫_ℝ W(u)² du`, `W(u)` the mass of the window `(u, u + 2κ]`,
+  for finite sums with real coefficients and real frequencies (`fejerPlancherel_finite`), for
+  `D(t) = ∫ ρ e^{-iφt} dμ` with `μ` s-finite, `ρ ∈ L¹(μ)` real and `φ` measurable, by Fubini
+  (`fejerPlancherel_measure`), and for Dirichlet polynomials in `fejerInt` form
+  (`fejerPlancherel_dirichlet`; `winInd_log_eq`: the window is `e^u < n ≤ e^{2κ} e^u`, so
+  `1 + δ = e^{2κ}`). States, without proof, the two classical RH inputs the rest of G2 needs besides
+  `ExplicitFormulaLemmaStatement`: `VonKochStatement` (`|ψ(x) - x| ≤ C √x log² x`) and
+  `SelbergVarianceStatement` (`I(X, δ) ≤ C δ X² log²(2/δ)` for `0 < δ ≤ 1`, Saffari–Vaughan 1977).
+  G2 itself is not yet derived in Lean. Classical, only formalized here.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every

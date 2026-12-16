@@ -106,7 +106,9 @@ does not reach `A₁ = 1`, and for `Y` beyond about `X log X/5` it needs the cla
 and the trivial bound below that. This exact form (qualitative error, `A₁ = 1`, this `κ`-range)
 is not stated in the literature; run 29's review checked the constants and the range. The upper
 end of the range is about `A₂²` times what G3 needs, which is harmless. Not proved here; Mathlib
-has no explicit formula. -/
+has no explicit formula. The Plancherel step is a theorem since run 34 (`fejerPlancherel_measure`,
+`fejerPlancherel_dirichlet`, `FejerPlancherel.lean`), which also states the two remaining classical
+RH inputs, `VonKochStatement` and `SelbergVarianceStatement`. -/
 def PrimesToFejerStatement : Prop :=
   RiemannHypothesis → ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →
     ∀ A₂ : ℝ, 1 ≤ A₂ → RelVarAsymp A₂ →
