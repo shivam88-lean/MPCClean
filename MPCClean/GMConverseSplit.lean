@@ -101,14 +101,16 @@ every `ε > 0` and all large `X`,
 turns the Fejér integral into the relative prime variance `I(Y, δ)` weighted by `min(Y/X, X/Y)²`,
 which in fact uses only `Y ≥ X` (Goldston's notes, eq. 9.9); near `Y = X` this needs the exact
 explicit formula in `L²(e^{-2|y|} dy)` (or Goldston's Proposition 1), since Chan's truncated form
-does not reach `A₁ = 1`, and for `Y` beyond about `X log X/5` it needs the classical RH upper bound
-`I(Y, δ) ≪ δY² log²(2/δ)` for `δ ≥ 1/Y` (Selberg 1943; Saffari–Vaughan; Goldston–Montgomery),
-and the trivial bound below that. This exact form (qualitative error, `A₁ = 1`, this `κ`-range)
+does not reach `A₁ = 1`, and for `Y ≥ X (log X/8)^{A₂}`, where `RelVarAsymp A₂` stops applying at
+the top of the `κ`-range, it needs the RH upper bound `I(Y, δ) ≪ δY² log²(2/δ)` for `0 < δ ≤ 1`
+(Saffari–Vaughan 1977; Chan's eq. (2); `SaffariVaughanBoundStatement`). This exact form (qualitative error, `A₁ = 1`, this `κ`-range)
 is not stated in the literature; run 29's review checked the constants and the range. The upper
 end of the range is about `A₂²` times what G3 needs, which is harmless. Not proved here; Mathlib
-has no explicit formula. The Plancherel step is a theorem since run 34 (`fejerPlancherel_measure`,
-`fejerPlancherel_dirichlet`, `FejerPlancherel.lean`), which also states the two remaining classical
-RH inputs, `VonKochStatement` and `SelbergVarianceStatement`. -/
+has no explicit formula. Since run 34 the Plancherel identity is a theorem in general form
+(`fejerPlancherel_measure`, `fejerPlancherel_dirichlet`, `FejerPlancherel.lean`); its application to
+the explicit formula's measure (prime atoms minus the continuous main term) is not yet in Lean.
+That file also states the two other classical RH inputs of run 34's chain for G2,
+`VonKochStatement` and `SaffariVaughanBoundStatement`. -/
 def PrimesToFejerStatement : Prop :=
   RiemannHypothesis → ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →
     ∀ A₂ : ℝ, 1 ≤ A₂ → RelVarAsymp A₂ →

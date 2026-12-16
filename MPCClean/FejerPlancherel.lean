@@ -32,9 +32,10 @@ With `K_κ(t) = (sin κt / t)²` (`fejerKer`) and the window `1{u < y ≤ u + 2�
   the window is `e^u < n ≤ e^{2κ} e^u`, the relative window `(Y, (1 + δ)Y]` with `Y = e^u` and
   `1 + δ = e^{2κ}`, as in `PrimesToFejerStatement`.
 
-`VonKochStatement` and `SelbergVarianceStatement` are stated (not proved) here: the two classical RH
-inputs that the rest of G2 needs besides `ExplicitFormulaLemmaStatement` (run 34's notes give the
-chain). All of this is classical mathematics, only formalized; nothing here bears on whether
+`VonKochStatement` and `SaffariVaughanBoundStatement` are stated (not proved) here: the two classical
+RH inputs that the rest of G2 needs besides `ExplicitFormulaLemmaStatement` (run 34's notes give the
+chain). `fejerPlancherel_measure` is not yet applied to the explicit formula's measure (prime atoms
+minus the continuous main term), so G2 is not yet derived in Lean. All of this is classical mathematics, only formalized; nothing here bears on whether
 `AvgPairHyp η` (the core barrier) holds.
 -/
 
@@ -591,9 +592,10 @@ def VonKochStatement : Prop :=
 /-- STATEMENT of a known theorem (Saffari–Vaughan 1977, Ann. Inst. Fourier 27; quoted as eq. (2)
 of Chan, arXiv math/0206292, and used by Goldston–Montgomery 1987): under RH,
 `I(X, δ) = ∫₁^X (ψ((1 + δ)y) - ψ(y) - δy)² dy ≤ C δ X² log²(2/δ)` for `0 < δ ≤ 1`. Needed in run
-34's chain for G2 for the tail `Y ≥ X (log X)^{A₂}` of `4X³ ∫_X^∞ I(Y, δ) Y⁻⁵ dY`, where
-`RelVarAsymp A₂` no longer applies. Not proved here. -/
-def SelbergVarianceStatement : Prop :=
+34's chain for G2 for the tail `Y ≥ X (log X/8)^{A₂}` of `4X³ ∫_X^∞ I(Y, δ) Y⁻⁵ dY`, where
+`RelVarAsymp A₂` no longer applies at the top of the `κ`-range. Selberg (1943) proved a related
+RH mean-square bound; the relative form here is Saffari–Vaughan's. Not proved here. -/
+def SaffariVaughanBoundStatement : Prop :=
   RiemannHypothesis → ∃ C : ℝ, ∀ X : ℝ, 2 ≤ X → ∀ δ : ℝ, 0 < δ → δ ≤ 1 →
     relVar X δ ≤ C * δ * X ^ 2 * Real.log (2 / δ) ^ 2
 

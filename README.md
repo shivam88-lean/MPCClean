@@ -357,8 +357,9 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`fejerPlancherel_dirichlet`; `winInd_log_eq`: the window is `e^u < n ≤ e^{2κ} e^u`, so
   `1 + δ = e^{2κ}`). States, without proof, the two classical RH inputs the rest of G2 needs besides
   `ExplicitFormulaLemmaStatement`: `VonKochStatement` (`|ψ(x) - x| ≤ C √x log² x`) and
-  `SelbergVarianceStatement` (`I(X, δ) ≤ C δ X² log²(2/δ)` for `0 < δ ≤ 1`, Saffari–Vaughan 1977).
-  G2 itself is not yet derived in Lean. Classical, only formalized here.
+  `SaffariVaughanBoundStatement` (`I(X, δ) ≤ C δ X² log²(2/δ)` for `0 < δ ≤ 1`, Saffari–Vaughan
+  1977). The identity is not yet applied to the explicit formula's measure, and G2 itself is not yet
+  derived in Lean. Classical, only formalized here.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
