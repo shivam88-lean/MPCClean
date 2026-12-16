@@ -77,7 +77,8 @@ noncomputable def montF (Z : ℝ → ℂ) (t : ℝ) : ℝ := 4 * Complex.normSq 
 They converge absolutely, since `|x^{iγ}| = 1` and `∑_γ 1/(1 + (t ∓ γ)²) < ∞` (`∑_ρ |ρ|⁻²`
 converges; Davenport, ch. 12). Not proved in this file; `zeroSumConverges_of_chan` (`ZeroSumChan.lean`)
 derives it from `ChanLemma37Statement`, which follows from `LocalZeroCountStatement`
-(`ZeroCounting.lean`) and so from `ZetaStripGrowthStatement` (`LocalCount.lean`). -/
+(`ZeroCounting.lean`) and so from `ZetaStripGrowthStatement` (`LocalCount.lean`), proved in run 33
+(`ZetaGrowth.lean`). -/
 def ZeroSumConvergesStatement : Prop :=
   RiemannHypothesis → ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →
     ∀ x : ℝ, 1 ≤ x → ∃ Z : ℝ → ℂ, IsZeroSum Γ x Z

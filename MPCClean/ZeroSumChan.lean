@@ -42,7 +42,8 @@ truncations: there is `C` with `∑_{γ∈Γ T} (1/(1 + (t - γ)²) + 1/(1 + (t 
 for all `T` and `t ≥ 0`. The source sums over the ordinates `γ` of all nontrivial zeros (both signs); the truncated sum is
 part of it. It needs only `N(t + 1) - N(t) ≪ log(t + 2)`, so RH is a hypothesis here only to match
 the other inputs. Not proved in this file; `chanLemma37_of_localCount` (`ZeroCounting.lean`) derives
-it from `LocalZeroCountStatement`, which follows from `ZetaStripGrowthStatement` (`LocalCount.lean`). -/
+it from `LocalZeroCountStatement`, which follows from `ZetaStripGrowthStatement` (`LocalCount.lean`);
+both are theorems since run 33 (`chanLemma37_holds`, `ZetaGrowth.lean`). -/
 def ChanLemma37Statement : Prop :=
   RiemannHypothesis → ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →
     ∃ C : ℝ, ∀ T : ℝ, ∀ t : ℝ, 0 ≤ t → cauchyMaj (Γ T) t ≤ C * Real.log (t + 2)

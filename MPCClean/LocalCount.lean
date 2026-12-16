@@ -33,8 +33,9 @@ The argument, all proved here:
   `PrimesToFejerStatement` (G2), besides RH and `AvgPairHyp η`.
 
 This swaps one classical input (`LocalZeroCountStatement`) for a more elementary one
-(`ZetaStripGrowthStatement`): the backbone still has two unproved named inputs besides RH and
-`AvgPairHyp η`. Classical and only formalized here; nothing here bears on `AvgPairHyp η`.
+(`ZetaStripGrowthStatement`). Run 33 proves `ZetaStripGrowthStatement` (`ZetaGrowth.lean`), so
+`LocalZeroCountStatement` is a theorem (`localZeroCount_holds`). Classical and only formalized here;
+nothing here bears on `AvgPairHyp η`.
 -/
 
 open Filter Topology
@@ -328,7 +329,8 @@ theorem blockCount_le_card {Γ : ℝ → Multiset ℝ} (hΓ : ∀ T, IsCriticalO
 (`Re s > 0`; Titchmarsh, *The Theory of the Riemann Zeta-Function*, §2.1 and §3.5;
 Montgomery–Vaughan, *Multiplicative Number Theory I*, §1.3) one gets
 `|ζ(s)| ≤ |s|/|s - 1| + |s|/Re s ≤ 5(|Im s| + 4) ≤ 10(|Im s| + 2)`, so `A = 10`, `K = 1` work.
-Not proved here: Mathlib v4.36 has no growth bound for `riemannZeta` in vertical strips. -/
+Not proved in this file (Mathlib v4.36 has no growth bound for `riemannZeta` in vertical strips);
+run 33 proves it with `A = 10`, `K = 1` (`zetaStripGrowth_holds`, `ZetaGrowth.lean`). -/
 def ZetaStripGrowthStatement : Prop :=
   ∃ A : ℝ, ∃ K : ℕ, ∀ s : ℂ, 1 / 4 ≤ s.re → s.re ≤ 4 → 1 ≤ |s.im| →
     ‖riemannZeta s‖ ≤ A * (|s.im| + 2) ^ K

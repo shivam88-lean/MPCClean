@@ -332,6 +332,18 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `fNearOne_of_avgPair_growth_g2` needs `ZetaStripGrowthStatement` and `PrimesToFejerStatement` (G2)
   besides RH and `AvgPairHyp η`. This swaps `LocalZeroCountStatement` for a more elementary classical
   input; the number of unproved named inputs stays at two.
+- `MPCClean/ZetaGrowth.lean`: run 33, angle 13 step 22. Proves `ZetaStripGrowthStatement` with
+  `A = 10`, `K = 1` (`zetaStripGrowth_holds`): `‖ζ(s)‖ ≤ 10(|Im s| + 2)` for `1/4 ≤ Re s ≤ 4`,
+  `|Im s| ≥ 1` (`norm_riemannZeta_le_strip`). Steps: for `Re s > 1`, `ζ(s) = s/(s - 1) - s G(s)` with
+  `G(s) = ∫_{t>1} {t} t^{-s-1} dt` (`riemannZeta_eq_of_one_lt_re`, from Mathlib's Abel-summation
+  formula `LSeries_eq_mul_integral`); `G` is the Mellin transform of `{t}·1_{t>1}` at `-s`, so it is
+  complex differentiable on `Re s > 0` (`differentiableAt_fracIntegral`); the identity theorem on the
+  convex open sets `{Re s > 0, ±Im s > 1/2}` extends the formula there (`riemannZeta_eq_fracIntegral`);
+  `‖G(s)‖ ≤ 1/Re s` (`norm_fracIntegral_le`). Hence `LocalZeroCountStatement`,
+  `TruncationStatement` (G1) and `ChanLemma37Statement` are theorems (`localZeroCount_holds`,
+  `truncation_holds`, `chanLemma37_holds`), and the backbone `fNearOne_of_avgPair_g2` needs one named
+  input, `PrimesToFejerStatement` (G2), besides RH and `AvgPairHyp η`. Classical (Titchmarsh §2.1),
+  only formalized here.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every

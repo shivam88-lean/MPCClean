@@ -56,7 +56,8 @@ multiplicity. The zero data list only zeros on the critical line with `0 < γ �
 all zeros, so this follows from the sources (for `|u|` bounded the count is bounded because zeros
 are isolated; for `u ≤ -1` it is `0`). Unconditional. Not proved in this file. Run 32 proves it
 from `ZetaStripGrowthStatement` (a polynomial growth bound for `ζ` in a vertical strip) and
-Mathlib's Jensen formula (`localZeroCount_of_growth`, `LocalCount.lean`). -/
+Mathlib's Jensen formula (`localZeroCount_of_growth`, `LocalCount.lean`), and run 33 proves the
+growth bound, so this statement is a theorem (`localZeroCount_holds`, `ZetaGrowth.lean`). -/
 def LocalZeroCountStatement : Prop :=
   ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →
     ∃ C : ℝ, ∀ T u : ℝ, (blockCount (Γ T) u : ℝ) ≤ C * Real.log (|u| + 2)
