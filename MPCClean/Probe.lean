@@ -35,6 +35,7 @@ elab "#probe_types " s:str : command => do
       match env.find? n with
       | some ci => msgs := msgs.push m!"{n} : {← ppExpr ci.type}"
       | none => pure ()
+    logInfo m!"PROBE TYPES [{s.getString}] {out.length}:\n{MessageData.joinSep msgs.toList "\n\n"}"
 
 #probe_types "MeasureTheory.integral_prod_mul"
 #probe_types "MeasureTheory.Integrable.mul_prod"
@@ -58,3 +59,11 @@ elab "#probe_types " s:str : command => do
 #probe_types "Complex.exp_ofReal_mul_I_re"
 #probe_types "Measurable.ite"
 #probe_types "MeasureTheory.Integrable.mono'"
+#probe_types "AEStronglyMeasurable&comp_fst"
+#probe_types "AEStronglyMeasurable&comp_snd"
+#probe_types "Measure.quasiMeasurePreserving_fst"
+#probe_names "le_or_gt"
+#probe_names "integral_finset"
+#probe_names "integrable_finset"
+#probe_types "MeasureTheory.integral_zero"
+#probe_types "MeasureTheory.integrable_zero"

@@ -126,18 +126,21 @@ noncomputable def triW (κ d : ℝ) : ℝ := max (2 * κ - |d|) 0
 theorem abs_combo {κ : ℝ} (hκ : 0 ≤ κ) (u : ℝ) :
     |2 * κ - u| + |2 * κ + u| - 2 * |u| = 2 * triW κ u := by
   unfold triW
-  rcases le_or_lt 0 u with hu | hu
+  by_cases hu : 0 ≤ u
   · rw [abs_of_nonneg hu, abs_of_nonneg (by linarith : 0 ≤ 2 * κ + u)]
-    rcases le_or_lt u (2 * κ) with h | h
+    by_cases h : u ≤ 2 * κ
     · rw [abs_of_nonneg (by linarith : 0 ≤ 2 * κ - u), max_eq_left (by linarith)]
       ring
-    · rw [abs_of_neg (by linarith : 2 * κ - u < 0), max_eq_right (by linarith)]
+    · have h' : 2 * κ < u := not_le.mp h
+      rw [abs_of_neg (by linarith : 2 * κ - u < 0), max_eq_right (by linarith)]
       ring
-  · rw [abs_of_neg hu, abs_of_nonneg (by linarith : 0 ≤ 2 * κ - u)]
-    rcases le_or_lt (-u) (2 * κ) with h | h
+  · have hu' : u < 0 := not_le.mp hu
+    rw [abs_of_neg hu', abs_of_nonneg (by linarith : 0 ≤ 2 * κ - u)]
+    by_cases h : -u ≤ 2 * κ
     · rw [abs_of_nonneg (by linarith : 0 ≤ 2 * κ + u), max_eq_left (by linarith)]
       ring
-    · rw [abs_of_neg (by linarith : 2 * κ + u < 0), max_eq_right (by linarith)]
+    · have h' : 2 * κ < -u := not_le.mp h
+      rw [abs_of_neg (by linarith : 2 * κ + u < 0), max_eq_right (by linarith)]
       ring
 
 /-- **The cosine transform of the Fejér kernel**: for `κ ≥ 0` and real `u`,
@@ -262,6 +265,35 @@ theorem integral_winInd {κ : ℝ} (hκ : 0 ≤ κ) (a : ℝ) : ∫ u, winInd κ
 
 /-! ## Finite sums -/
 
+/-- A finite sum of integrable functions is integrable (by induction on `s`). -/
+theorem integrable_fsum {ι β : Type*} [DecidableEq ι] [MeasurableSpace β] {μ : Measure β}
+    (s : Finset ι) (f : ι → β → ℝ) (hf : ∀ i ∈ s, Integrable (f i) μ) :
+    Integrable (fun x => ∑ i ∈ s, f i x) μ := by
+  revert hf
+  refine Finset.induction_on s ?_ ?_
+  · intro _
+    simp only [Finset.sum_empty]
+    first
+      | exact integrable_zero _ _ _
+      | simp
+  · intro i s hi ih hf
+    simp only [Finset.sum_insert hi]
+    exact (hf i (Finset.mem_insert_self i s)).add
+      (ih (fun j hj => hf j (Finset.mem_insert_of_mem hj)))
+
+/-- `∫ ∑_{i∈s} f_i = ∑_{i∈s} ∫ f_i` for integrable `f_i` (by induction on `s`). -/
+theorem integral_fsum {ι β : Type*} [DecidableEq ι] [MeasurableSpace β] {μ : Measure β}
+    (s : Finset ι) (f : ι → β → ℝ) (hf : ∀ i ∈ s, Integrable (f i) μ) :
+    ∫ x, ∑ i ∈ s, f i x ∂μ = ∑ i ∈ s, ∫ x, f i x ∂μ := by
+  revert hf
+  refine Finset.induction_on s ?_ ?_
+  · intro _
+    simp
+  · intro i s hi ih hf
+    have hfs : ∀ j ∈ s, Integrable (f j) μ := fun j hj => hf j (Finset.mem_insert_of_mem hj)
+    simp only [Finset.sum_insert hi]
+    rw [integral_add (hf i (Finset.mem_insert_self i s)) (integrable_fsum s f hfs), ih hfs]
+
 theorem trig_sum_sq {ι : Type*} (s : Finset ι) (c y : ι → ℝ) (t : ℝ) :
     (∑ i ∈ s, c i * Real.cos (y i * t)) ^ 2 + (∑ i ∈ s, c i * Real.sin (y i * t)) ^ 2
       = ∑ i ∈ s, ∑ j ∈ s, c i * c j * Real.cos ((y i - y j) * t) := by
@@ -283,6 +315,7 @@ theorem fejerPlancherel_finite {ι : Type*} (s : Finset ι) (c y : ι → ℝ) {
     ∫ t in Ioi (0 : ℝ), fejerKer κ t
         * ((∑ i ∈ s, c i * Real.cos (y i * t)) ^ 2 + (∑ i ∈ s, c i * Real.sin (y i * t)) ^ 2)
       = π / 4 * ∫ u, (∑ i ∈ s, c i * winInd κ (y i) u) ^ 2 := by
+  classical
   have hL : ∫ t in Ioi (0 : ℝ), fejerKer κ t
         * ((∑ i ∈ s, c i * Real.cos (y i * t)) ^ 2 + (∑ i ∈ s, c i * Real.sin (y i * t)) ^ 2)
       = ∑ i ∈ s, ∑ j ∈ s, c i * c j * (π / 4 * triW κ (y i - y j)) := by
@@ -296,15 +329,15 @@ theorem fejerPlancherel_finite {ι : Type*} (s : Finset ι) (c y : ι → ℝ) {
       refine Finset.sum_congr rfl (fun j _ => ?_)
       ring
     simp only [e]
-    rw [integral_finset_sum]
+    rw [integral_fsum]
     · refine Finset.sum_congr rfl (fun i _ => ?_)
-      rw [integral_finset_sum]
+      rw [integral_fsum]
       · refine Finset.sum_congr rfl (fun j _ => ?_)
         rw [integral_const_mul, integral_fejerKer_mul_cos hκ]
       · intro j _
         exact Integrable.const_mul (integrableOn_fejerKer_mul_cos κ (y i - y j)) (c i * c j)
     · intro i _
-      exact integrable_finset_sum _ (fun j _ =>
+      exact integrable_fsum _ _ (fun j _ =>
         Integrable.const_mul (integrableOn_fejerKer_mul_cos κ (y i - y j)) (c i * c j))
   have hR : ∫ u, (∑ i ∈ s, c i * winInd κ (y i) u) ^ 2
       = ∑ i ∈ s, ∑ j ∈ s, c i * c j * triW κ (y i - y j) := by
@@ -315,15 +348,15 @@ theorem fejerPlancherel_finite {ι : Type*} (s : Finset ι) (c y : ι → ℝ) {
       refine Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => ?_))
       ring
     simp only [e]
-    rw [integral_finset_sum]
+    rw [integral_fsum]
     · refine Finset.sum_congr rfl (fun i _ => ?_)
-      rw [integral_finset_sum]
+      rw [integral_fsum]
       · refine Finset.sum_congr rfl (fun j _ => ?_)
         rw [integral_const_mul, integral_winInd_mul]
       · intro j _
         exact (integrable_winInd_mul κ (y i) (y j)).const_mul (c i * c j)
     · intro i _
-      exact integrable_finset_sum _ (fun j _ =>
+      exact integrable_fsum _ _ (fun j _ =>
         (integrable_winInd_mul κ (y i) (y j)).const_mul (c i * c j))
   rw [hL, hR, Finset.mul_sum]
   refine Finset.sum_congr rfl (fun i _ => ?_)
@@ -360,6 +393,22 @@ theorem sq_integral_eq_prod {μ : Measure α} [SFinite μ] (f : α → ℝ) :
     (∫ a, f a ∂μ) ^ 2 = ∫ p, f p.1 * f p.2 ∂(μ.prod μ) := by
   rw [sq, integral_prod_mul]
 
+/-- `f ∘ Prod.fst` is a.e. strongly measurable for the product measure. -/
+theorem aesm_comp_fst {β γ : Type*} [MeasurableSpace β] [MeasurableSpace γ] {μ : Measure β}
+    {ν : Measure γ} [SFinite μ] [SFinite ν] {f : β → ℝ} (hf : AEStronglyMeasurable f μ) :
+    AEStronglyMeasurable (fun p : β × γ => f p.1) (μ.prod ν) := by
+  first
+    | exact hf.comp_fst
+    | exact hf.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst
+
+/-- `f ∘ Prod.snd` is a.e. strongly measurable for the product measure. -/
+theorem aesm_comp_snd {β γ : Type*} [MeasurableSpace β] [MeasurableSpace γ] {μ : Measure β}
+    {ν : Measure γ} [SFinite μ] [SFinite ν] {f : γ → ℝ} (hf : AEStronglyMeasurable f ν) :
+    AEStronglyMeasurable (fun p : β × γ => f p.2) (μ.prod ν) := by
+  first
+    | exact hf.comp_snd
+    | exact hf.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd
+
 /-- **Fejér–Plancherel for measures.** For `μ` s-finite, `ρ ∈ L¹(μ)` real, `φ` measurable and
 `κ ≥ 0`, with `|D(t)|² = C(t)² + S(t)²` for `D(t) = ∫ ρ(a) e^{-iφ(a)t} dμ(a)`:
 `∫_{t>0} (sin κt/t)² |D(t)|² dt = (π/4) ∫_ℝ W(u)² du`, `W(u) = ∫_{u < φ(a) ≤ u + 2κ} ρ dμ`. -/
@@ -394,9 +443,9 @@ theorem fejerPlancherel_measure {μ : Measure α} [SFinite μ] {ρ φ : α → �
         ((volume.restrict (Ioi (0 : ℝ))).prod (μ.prod μ)) :=
       ((measurable_fejerKer κ).comp measurable_fst).aestronglyMeasurable
     have h2 : AEStronglyMeasurable (fun z : ℝ × (α × α) => ρ z.2.1)
-        ((volume.restrict (Ioi (0 : ℝ))).prod (μ.prod μ)) := hρ.1.fst.snd
+        ((volume.restrict (Ioi (0 : ℝ))).prod (μ.prod μ)) := aesm_comp_snd (aesm_comp_fst hρ.1)
     have h3 : AEStronglyMeasurable (fun z : ℝ × (α × α) => ρ z.2.2)
-        ((volume.restrict (Ioi (0 : ℝ))).prod (μ.prod μ)) := hρ.1.snd.snd
+        ((volume.restrict (Ioi (0 : ℝ))).prod (μ.prod μ)) := aesm_comp_snd (aesm_comp_snd hρ.1)
     have h4 : Measurable (fun z : ℝ × (α × α) => Real.cos ((φ z.2.1 - φ z.2.2) * z.1)) :=
       Real.measurable_cos.comp (((hφ.comp (measurable_fst.comp measurable_snd)).sub
         (hφ.comp (measurable_snd.comp measurable_snd))).mul measurable_fst)
@@ -439,13 +488,13 @@ theorem fejerPlancherel_measure {μ : Measure α} [SFinite μ] {ρ φ : α → �
     have hw2 : Measurable (fun z : (α × α) × ℝ => winInd κ (φ z.1.2) z.2) :=
       measurable_winInd_comp (hφ.comp (measurable_snd.comp measurable_fst)) measurable_snd κ
     have hn1 : AEStronglyMeasurable (fun z : (α × α) × ℝ => ‖ρ z.1.1‖) ((μ.prod μ).prod volume) :=
-      hρ.1.norm.fst.fst
+      aesm_comp_fst (aesm_comp_fst hρ.1.norm)
     have hn2 : AEStronglyMeasurable (fun z : (α × α) × ℝ => ‖ρ z.1.2‖) ((μ.prod μ).prod volume) :=
-      hρ.1.norm.snd.fst
+      aesm_comp_fst (aesm_comp_snd hρ.1.norm)
     have hr1 : AEStronglyMeasurable (fun z : (α × α) × ℝ => ρ z.1.1) ((μ.prod μ).prod volume) :=
-      hρ.1.fst.fst
+      aesm_comp_fst (aesm_comp_fst hρ.1)
     have hr2 : AEStronglyMeasurable (fun z : (α × α) × ℝ => ρ z.1.2) ((μ.prod μ).prod volume) :=
-      hρ.1.snd.fst
+      aesm_comp_fst (aesm_comp_snd hρ.1)
     have hBm : AEStronglyMeasurable
         (fun z : (α × α) × ℝ => ‖ρ z.1.1‖ * ‖ρ z.1.2‖ * winInd κ (φ z.1.1) z.2)
         ((μ.prod μ).prod volume) := (hn1.mul hn2).mul hw1.aestronglyMeasurable
@@ -581,10 +630,14 @@ end MPCClean
 #print axioms MPCClean.integrable_winInd
 #print axioms MPCClean.integral_winInd_mul
 #print axioms MPCClean.integral_winInd
+#print axioms MPCClean.integrable_fsum
+#print axioms MPCClean.integral_fsum
 #print axioms MPCClean.trig_sum_sq
 #print axioms MPCClean.sum_sq_eq_double
 #print axioms MPCClean.fejerPlancherel_finite
 #print axioms MPCClean.integrable_mul_bdd
+#print axioms MPCClean.aesm_comp_fst
+#print axioms MPCClean.aesm_comp_snd
 #print axioms MPCClean.sq_integral_eq_prod
 #print axioms MPCClean.fejerPlancherel_measure
 #print axioms MPCClean.normSq_dirichlet_real
