@@ -320,6 +320,17 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   cross terms cost `≤ 1720320 C² log³(T + 2)` (`cross_term_le`). Hence `gmConverse_of_lzc_g2` and the
   backbone `fNearOne_of_avgPair_lzc_g2` need two named inputs, `LocalZeroCountStatement` and
   `PrimesToFejerStatement` (G2), besides RH and `AvgPairHyp η`.
+- `MPCClean/LocalCount.lean`: run 32, angle 13 step 21. Proves `LocalZeroCountStatement` from one
+  named analytic input, `ZetaStripGrowthStatement` (`‖ζ(s)‖ ≤ A(|Im s| + 2)^K` for
+  `1/4 ≤ Re s ≤ 4`, `|Im s| ≥ 1`; classical, not in Mathlib), with Mathlib's Jensen formula
+  (`AnalyticOnNhd.circleAverage_log_norm`): `localZeroCount_of_growth`. Steps: `‖ζ(s)‖ ≥ 2 - π²/6`
+  on `Re s = 2` (`norm_riemannZeta_ge_of_re_eq_two`); the divisor of an analytic function is
+  `analyticOrderNatAt` (`divisor_eq_analyticOrderNatAt`); Jensen's inequality for a finite set of
+  points in the disc of radius `r` (`jensen_count`); for `u ≥ 3`, the disc of radius `7/4` about
+  `2 + i(u + 1/2)` avoids `s = 1` and its circle lies in the strip, and the disc of radius `8/5`
+  holds `1/2 + i(u, u + 1]`; for `u < 3` the block count is at most `#Γ(4)`. Hence
+  `fNearOne_of_avgPair_growth_g2` needs `ZetaStripGrowthStatement` and `PrimesToFejerStatement` (G2)
+  besides RH and `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
