@@ -2,7 +2,7 @@ import Mathlib
 import MPCClean.LocalCount
 
 /-!
-# Run 33, angle 13 step 22: the growth bound for `ζ` in the strip `1/4 ≤ Re s ≤ 4`
+# Run 33, angle 13 step 22: the growth bound for `ζ` in the strip `1/4 ≤ Re s ≤ 4`, `|Im s| ≥ 1`
 
 `ZetaStripGrowthStatement` (run 32) asks for `A` and `K` with `‖ζ(s)‖ ≤ A(|Im s| + 2)^K` for
 `1/4 ≤ Re s ≤ 4`, `|Im s| ≥ 1`. It is proved here with `A = 10`, `K = 1`, by the classical
@@ -22,7 +22,8 @@ route (Titchmarsh, *The Theory of the Riemann Zeta-Function*, §2.1 and §3.5; M
 * `norm_riemannZeta_le_strip`: `‖ζ(s)‖ ≤ ‖s‖/‖s - 1‖ + ‖s‖/Re s ≤ 5(|Im s| + 4) ≤ 10(|Im s| + 2)`.
 
 Consequences: `zetaStripGrowth_holds`, `localZeroCount_holds` (via run 32's
-`localZeroCount_of_growth`), `truncation_holds`, `chanLemma37_holds`, and the backbone
+`localZeroCount_of_growth`), `truncation_holds`, `chanLemma37_holds`, `zeroSumConverges_holds`,
+`zeroSumBound_holds`, and the backbone
 `fNearOne_of_avgPair_g2`, whose only named input besides RH and `AvgPairHyp η` is
 `PrimesToFejerStatement` (G2). Classical mathematics, only formalized here; nothing here bears on
 `AvgPairHyp η`.
@@ -306,13 +307,22 @@ theorem truncation_holds : TruncationStatement :=
 theorem chanLemma37_holds : ChanLemma37Statement :=
   chanLemma37_of_localCount localZeroCount_holds
 
+/-- **The full zero sum exists** (`ZeroSumConvergesStatement`), from run 29's `zeroSumConverges_of_chan`. -/
+theorem zeroSumConverges_holds : ZeroSumConvergesStatement :=
+  zeroSumConverges_of_chan chanLemma37_holds
+
+/-- **The growth bound for the full zero sum** (`ZeroSumBoundStatement`), from run 29's
+`zeroSumBound_of_chan`. -/
+theorem zeroSumBound_holds : ZeroSumBoundStatement :=
+  zeroSumBound_of_chan chanLemma37_holds
+
 /-- **`GMConverseStatement` from G2 alone.** -/
 theorem gmConverse_of_g2 (hG2 : PrimesToFejerStatement) : GMConverseStatement :=
   gmConverse_of_growth_g2 zetaStripGrowth_holds hG2
 
-/-- **The backbone with one named input**: under RH (inside `FNearOne`), the open hypothesis
-`AvgPairHyp η` and `PrimesToFejerStatement` (G2) give `F(α) = 1 + o(1)` uniformly on
-`[1, 1 + η']` for every `η' ∈ (0, η)`. -/
+/-- **The backbone with one named input**: for `0 < η < 1`, under RH (inside `FNearOne`), the
+open hypothesis `AvgPairHyp η` and `PrimesToFejerStatement` (G2) give `F(α) = 1 + o(1)` uniformly
+on `[1, 1 + η']` for every `η' ∈ (0, η)`. -/
 theorem fNearOne_of_avgPair_g2 (hG2 : PrimesToFejerStatement) {η : ℝ} (hη0 : 0 < η)
     (hη1 : η < 1) (hP : AvgPairHyp η) : ∀ η' ∈ Set.Ioo 0 η, FNearOne 1 (1 + η') :=
   fNearOne_of_avgPair_growth_g2 zetaStripGrowth_holds hG2 hη0 hη1 hP
@@ -339,5 +349,7 @@ end MPCClean
 #print axioms MPCClean.localZeroCount_holds
 #print axioms MPCClean.truncation_holds
 #print axioms MPCClean.chanLemma37_holds
+#print axioms MPCClean.zeroSumConverges_holds
+#print axioms MPCClean.zeroSumBound_holds
 #print axioms MPCClean.gmConverse_of_g2
 #print axioms MPCClean.fNearOne_of_avgPair_g2

@@ -86,8 +86,9 @@ zeros in `(0, T]` to all zeros that eq. 4.5 uses): under RH, uniformly for `x �
 `Z(x, t)` is the full zero sum. The source states the restricted-sum form; this form was checked
 in run 12's review (the zeros outside `(0, T]` cost `O(log³ T)` uniformly in `x`). Not proved
 here; `truncation_of_localCount` (`TruncationProof.lean`, run 31) proves it from
-`LocalZeroCountStatement`. The `RiemannHypothesis →` hypothesis is not used there: the zero data
-list critical-line zeros, so `|x^{iγ}| = 1` by definition. -/
+`LocalZeroCountStatement`, and since run 33 it is a theorem (`truncation_holds`, `ZetaGrowth.lean`).
+The `RiemannHypothesis →` hypothesis is not used there: the zero data list critical-line zeros, so
+`|x^{iγ}| = 1` by definition. -/
 def TruncationStatement : Prop :=
   RiemannHypothesis →
     ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →

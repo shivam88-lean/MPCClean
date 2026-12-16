@@ -341,7 +341,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   convex open sets `{Re s > 0, ±Im s > 1/2}` extends the formula there (`riemannZeta_eq_fracIntegral`);
   `‖G(s)‖ ≤ 1/Re s` (`norm_fracIntegral_le`). Hence `LocalZeroCountStatement`,
   `TruncationStatement` (G1) and `ChanLemma37Statement` are theorems (`localZeroCount_holds`,
-  `truncation_holds`, `chanLemma37_holds`), and the backbone `fNearOne_of_avgPair_g2` needs one named
+  `truncation_holds`, `chanLemma37_holds`; also `zeroSumConverges_holds`, `zeroSumBound_holds`), and the
+  backbone `fNearOne_of_avgPair_g2` needs one named
   input, `PrimesToFejerStatement` (G2), besides RH and `AvgPairHyp η`. Classical (Titchmarsh §2.1),
   only formalized here.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
