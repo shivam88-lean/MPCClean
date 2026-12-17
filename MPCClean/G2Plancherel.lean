@@ -190,12 +190,18 @@ theorem measurable_g2Phi : Measurable g2Phi := by
 theorem measurableEmbedding_g2inl : MeasurableEmbedding (Sum.inl : ℕ → ℕ ⊕ ℝ) := by
   first
     | exact MeasurableEmbedding.inl
-    | exact measurableEmbedding_inl
+    | exact MeasurableEmbedding.sumInl
+    | exact measurableEmbedding_sumInl
+    | exact ⟨Sum.inl_injective, measurable_inl, fun s hs => MeasurableSet.inl_image hs⟩
+    | exact ⟨Sum.inl_injective, measurable_inl, fun s hs => measurableSet_inl_image hs⟩
 
 theorem measurableEmbedding_g2inr : MeasurableEmbedding (Sum.inr : ℝ → ℕ ⊕ ℝ) := by
   first
     | exact MeasurableEmbedding.inr
-    | exact measurableEmbedding_inr
+    | exact MeasurableEmbedding.sumInr
+    | exact measurableEmbedding_sumInr
+    | exact ⟨Sum.inr_injective, measurable_inr, fun s hs => MeasurableSet.inr_image hs⟩
+    | exact ⟨Sum.inr_injective, measurable_inr, fun s hs => measurableSet_inr_image hs⟩
 
 /-- `ρ ∈ L¹(μ)`. -/
 theorem integrable_g2Rho {X : ℝ} (hX : 0 < X) : Integrable (g2Rho X) g2Measure := by
@@ -233,14 +239,13 @@ theorem integral_g2 {X : ℝ} (hX : 0 < X) {g : ℕ ⊕ ℝ → ℝ} (hg : Measu
     exact h
   have hA : ∫ n, g2Rho X (Sum.inl n) * g (Sum.inl n) ∂(Measure.count : Measure ℕ)
       = ∑' n : ℕ, (Λ n : ℝ) * montWeight X n * g (Sum.inl n) := by
-    first
-      | (rw [integral_countable' h1]
-         refine tsum_congr (fun n => ?_)
-         simp [g2Rho])
-      | (rw [integral_count]
-         rfl)
-      | (rw [integral_count]
-         simp [g2Rho])
+    have hs : HasSum (fun n : ℕ => g2Rho X (Sum.inl n) * g (Sum.inl n))
+        (∫ n, g2Rho X (Sum.inl n) * g (Sum.inl n) ∂(Measure.count : Measure ℕ)) := by
+      have h := hasSum_integral_measure (μ := fun n : ℕ => (Measure.dirac n : Measure ℕ)) h1
+      simp only [integral_dirac] at h
+      exact h
+    rw [← hs.tsum_eq]
+    exact tsum_congr (fun n => rfl)
   have hB : ∫ v, g2Rho X (Sum.inr v) * g (Sum.inr v) ∂((volume : Measure ℝ).restrict (Ioi 0))
       = -∫ v in Ioi (0 : ℝ), contWeight X v * g (Sum.inr v) := by
     rw [← integral_neg]
@@ -489,9 +494,10 @@ theorem mellin_contWeight {X : ℝ} (hX : 0 < X) (t : ℝ) :
     congr 1
     push_cast
     ring
-  rw [← Ioc_union_Ioi_eq_Ioi hX.le, setIntegral_union
-      (Set.disjoint_left.mpr (fun x hx1 hx2 => absurd hx1.2 (not_le.mpr hx2)))
-      measurableSet_Ioi hIoc hIoi, J1, J2, hB, hd1, hd2]
+  have hdisj : Disjoint (Ioc (0 : ℝ) X) (Ioi X) :=
+    Set.disjoint_left.mpr (fun x hx1 hx2 => absurd hx1.2 (not_le.mpr hx2))
+  rw [← Ioc_union_Ioi_eq_Ioi hX.le, setIntegral_union hdisj measurableSet_Ioi hIoc hIoi,
+    J1, J2, hB, hd1, hd2]
   unfold mainTerm
   exact mellin_algebra hsqXne hane hbne (by ring) hE
 
