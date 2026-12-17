@@ -358,7 +358,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `1 + δ = e^{2κ}`). States, without proof, the two classical RH inputs the rest of G2 needs besides
   `ExplicitFormulaLemmaStatement`: `VonKochStatement` (`|ψ(x) - x| ≤ C √x log² x`) and
   `SaffariVaughanBoundStatement` (`I(X, δ) ≤ C δ X² log²(2/δ)` for `0 < δ ≤ 1`, Saffari–Vaughan
-  1977). The identity is applied to the explicit formula's measure in `G2Plancherel.lean` (run 35);
+  1977). The identity is applied to the explicit formula's prime-minus-main-term side in
+  `G2Plancherel.lean` (run 35);
   G2 itself is not yet derived in Lean. Classical, only formalized here.
 - `MPCClean/G2Plancherel.lean`: run 35, angle 13 step 24, G2b. Applies `fejerPlancherel_measure` to
   the prime-minus-main-term side of Montgomery's explicit formula, a measure on `ℕ ⊕ ℝ`
@@ -372,9 +373,25 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`primeDirichlet`, `mainTerm`) and `W_X(u) = ∑_{e^u < n ≤ e^{2κ} e^u} Λ(n) a_n(X) -
   ∫_{e^u}^{e^{2κ} e^u} a(v/X) dv` (`windowMass`) (`g2b_holds`). Also: `t ↦ D_X(t) - M_X(t)` is
   continuous and the Fejér integrand is integrable on `t > 0` (`continuous_primeDirichlet_sub_mainTerm`,
-  `integrableOn_fejer_normSq`). G2a and G2c–G2e (the explicit
-  formula's error, weight removal, partial summation, the asymptotics) are not in Lean, so G2 is not
-  yet derived. Classical (Goldston–Montgomery 1987; Goldston's notes §9), only formalized here.
+  `integrableOn_fejer_normSq`). G2a is in `G2Explicit.lean` (run 36, conditional on
+  `ExplicitFormulaLemmaStatement`); G2c–G2e (weight removal, partial summation, the asymptotics) are
+  not in Lean, so G2 is not yet derived. Classical (Goldston–Montgomery 1987; Goldston's notes §9),
+  only formalized here.
+- `MPCClean/G2Explicit.lean`: run 36, angle 13 step 25, G2a. Assuming RH and the stated (unproved)
+  input `ExplicitFormulaLemmaStatement`, compares the zero-sum side with the prime side inside the
+  Fejér integral. With `f_X = 4|Z(X, ·)|²`, `B_X = D_X - M_X` and
+  `E = C₁ crudeMaj(κ)/X` (`crudeMaj κ = κL² + κ(L² + 2L + 2)`, `L = log(1/κ + 2)`), there is `C₁ ≥ 0`
+  depending only on the explicit formula's constant such that for `X ≥ 1` and `κ > 0`:
+  `|√(X I_{f_X}(κ)) - √(I_{|B_X|²}(κ))| ≤ √E` (`g2a_of_explicitFormula`),
+  `|X I_{f_X}(κ) - I_{|B_X|²}(κ)| ≤ E + 2√(I_{|B_X|²}(κ) E)` (`g2a_sq_of_explicitFormula`), and, with
+  `g2b_holds`, the same with `(π/4) ∫ W_X²` in place of `I_{|B_X|²}(κ)` (`g2a_window_of_explicitFormula`).
+  Inputs proved here: `|X^{1/2-it}| = √X` (`norm_cpow_half_sub`), `|2X^{1/2-it}Z|² = X f_X`
+  (`normSq_zeroSide`), the pointwise remainder bound `X^{-1/2}(log(|t| + 2) + 2|C|)`
+  (`norm_add_le_of_explicit`), `|a|² ≤ (1 + l)|b|² + (1 + 1/l)|a + b|²` (`normSq_le_weighted`) and
+  its optimization over `l` (`sqrt_le_of_forall_weighted`). Also, unconditionally, `u ↦ W_X(u)²` is
+  integrable for `X > 0`, `κ ≥ 0` (`integrable_windowMass_sq`, via `integrable_fWin_sq`), the `u`-side
+  regularity G2c needs. Classical (Montgomery 1973;
+  Goldston–Montgomery 1987), only formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
