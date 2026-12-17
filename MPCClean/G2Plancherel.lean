@@ -4,19 +4,20 @@ import MPCClean.MontgomeryInputs
 import MPCClean.MeanValue
 
 /-!
-# Angle 13 step 24 (run 35): G2b, the Plancherel step of G2 applied to the explicit formula
+# Angle 13 step 24 (run 35): G2b, the Plancherel step of G2 for the explicit formula's prime side
 
 G2 (`PrimesToFejerStatement`, `GMConverseSplit.lean`) is the one named input left in the backbone
 `fNearOne_of_avgPair_g2` (`ZetaGrowth.lean`) besides RH and the open hypothesis `AvgPairHyp η`.
 Run 34 proved the Fejér–Plancherel identity for a real density against an s-finite measure
-(`fejerPlancherel_measure`, `FejerPlancherel.lean`). This file applies it to the measure of
-Montgomery's explicit formula (Goldston's notes, arXiv math/0412313, eq. 3.11): prime atoms
-`Λ(n) a_n(X)` at `log n`, minus the continuous main term `a(v/X) dv` on `v > 0`, where
+(`fejerPlancherel_measure`, `FejerPlancherel.lean`). This file applies it to the prime-minus-main-term
+side of Montgomery's explicit formula (Goldston's notes, arXiv math/0412313, eq. 3.11), the measure
+with prime atoms `Λ(n) a_n(X)` at `log n` minus the continuous main term `a(v/X) dv` on `v > 0`, where
 `a(v) = min(v^{1/2}, v^{-3/2})` and `a_n(X) = a(n/X)` (`montWeight`). With
 
 * `D_X(t) = ∑_n Λ(n) a_n(X) n^{-it}` (`primeDirichlet`),
-* `M_X(t) = 2X^{1-it}/((1/2 + it)(3/2 - it))` (`mainTerm`), the two terms of
-  `ExplicitFormulaLemmaStatement` besides the zero sum, and
+* `M_X(t) = 2X^{1-it}/((1/2 + it)(3/2 - it))` (`mainTerm`), two of the three terms of
+  `ExplicitFormulaLemmaStatement` besides the zero sum (the third, `X^{-1/2} log(|t| + 2)`, belongs
+  to G2a's error term), and
 * `W_X(u) = ∑_{e^u < n ≤ e^{2κ} e^u} Λ(n) a_n(X) - ∫_{e^u}^{e^{2κ} e^u} a(v/X) dv` (`windowMass`),
 
 the main theorem is
@@ -32,10 +33,17 @@ splitting at `v = X`); so `|D_X(t) - M_X(t)|² = C(t)² + S(t)²` for the cosine
 `ρ dμ` (`normSq_primeDirichlet_sub_mainTerm`), and the window mass of `ρ dμ` is `W_X(u)`
 (`fWin_g2_eq`).
 
-This is step G2b of run 34's chain for G2 (known in substance: Goldston–Montgomery 1987; Goldston's
-notes §9, eqs. 9.6–9.8; Chan, arXiv math/0206292, §4). It is classical mathematics, only
-formalized; the other steps of G2 (G2a, G2c–G2e) and the RH inputs they use are not in Lean, and
-nothing here bears on whether `AvgPairHyp η` (the core barrier) holds.
+For the next steps (G2a, G2c) the file also exports the regularity of the `t`-side:
+`t ↦ D_X(t) - M_X(t)` is continuous (`continuous_primeDirichlet_sub_mainTerm`) and the Fejér
+integrand `(sin κt/t)² |D_X(t) - M_X(t)|²` is integrable on `t > 0` (`integrableOn_fejer_normSq`).
+The integrability of `u ↦ W_X(u)²` is not yet exported.
+
+This is step G2b of run 34's chain for G2: Plancherel for the Mellin transform, the standard device of
+Goldston–Montgomery 1987 (Goldston's notes §9; Chan, arXiv math/0206292, §4). It is unconditional,
+classical mathematics, only formalized. The other steps of G2 (G2a, G2c–G2e) are not in Lean, and the
+RH inputs they use (`ExplicitFormulaLemmaStatement`, `VonKochStatement`,
+`SaffariVaughanBoundStatement`) are stated as `Prop`s but not proved. Nothing here bears on whether
+`AvgPairHyp η` (the core barrier) holds.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -581,6 +589,114 @@ theorem g2b_holds {X : ℝ} (hX : 0 < X) {κ : ℝ} (hκ : 0 ≤ κ) :
   simp only [h1, h2]
   exact fejerPlancherel_measure (integrable_g2Rho hX) measurable_g2Phi hκ
 
+/-! ## Regularity of the `t`-side (for G2a and G2c) -/
+
+section Regularity
+
+variable {α : Type*} [MeasurableSpace α]
+
+/-- `t ↦ ∫ ρ(a) cos(φ(a) t) dμ(a)` is continuous, by dominated convergence (bound `|ρ|`). -/
+theorem continuous_fCos {μ : Measure α} {ρ φ : α → ℝ} (hρ : Integrable ρ μ) (hφ : Measurable φ) :
+    Continuous (fCos μ ρ φ) := by
+  show Continuous (fun t => ∫ a, ρ a * Real.cos (φ a * t) ∂μ)
+  refine continuous_of_dominated (bound := fun a => ‖ρ a‖) (fun t => ?_)
+    (fun t => ae_of_all _ (fun a => ?_)) hρ.norm (ae_of_all _ (fun a => ?_))
+  · exact hρ.1.mul (Real.measurable_cos.comp (hφ.mul_const t)).aestronglyMeasurable
+  · show ‖ρ a * Real.cos (φ a * t)‖ ≤ ‖ρ a‖
+    rw [norm_mul, Real.norm_eq_abs (Real.cos _)]
+    exact mul_le_of_le_one_right (norm_nonneg _) (Real.abs_cos_le_one _)
+  · show Continuous (fun t : ℝ => ρ a * Real.cos (φ a * t))
+    fun_prop
+
+/-- `t ↦ ∫ ρ(a) sin(φ(a) t) dμ(a)` is continuous, by dominated convergence (bound `|ρ|`). -/
+theorem continuous_fSin {μ : Measure α} {ρ φ : α → ℝ} (hρ : Integrable ρ μ) (hφ : Measurable φ) :
+    Continuous (fSin μ ρ φ) := by
+  show Continuous (fun t => ∫ a, ρ a * Real.sin (φ a * t) ∂μ)
+  refine continuous_of_dominated (bound := fun a => ‖ρ a‖) (fun t => ?_)
+    (fun t => ae_of_all _ (fun a => ?_)) hρ.norm (ae_of_all _ (fun a => ?_))
+  · exact hρ.1.mul (Real.measurable_sin.comp (hφ.mul_const t)).aestronglyMeasurable
+  · show ‖ρ a * Real.sin (φ a * t)‖ ≤ ‖ρ a‖
+    rw [norm_mul, Real.norm_eq_abs (Real.sin _)]
+    exact mul_le_of_le_one_right (norm_nonneg _) (Real.abs_sin_le_one _)
+  · show Continuous (fun t : ℝ => ρ a * Real.sin (φ a * t))
+    fun_prop
+
+theorem abs_fCos_le {μ : Measure α} {ρ : α → ℝ} (φ : α → ℝ) (hρ : Integrable ρ μ) (t : ℝ) :
+    |fCos μ ρ φ t| ≤ ∫ a, ‖ρ a‖ ∂μ := by
+  have h : ‖∫ a, ρ a * Real.cos (φ a * t) ∂μ‖ ≤ ∫ a, ‖ρ a‖ ∂μ :=
+    norm_integral_le_of_norm_le hρ.norm (ae_of_all _ (fun a => by
+      show ‖ρ a * Real.cos (φ a * t)‖ ≤ ‖ρ a‖
+      rw [norm_mul, Real.norm_eq_abs (Real.cos _)]
+      exact mul_le_of_le_one_right (norm_nonneg _) (Real.abs_cos_le_one _)))
+  rw [Real.norm_eq_abs] at h
+  exact h
+
+theorem abs_fSin_le {μ : Measure α} {ρ : α → ℝ} (φ : α → ℝ) (hρ : Integrable ρ μ) (t : ℝ) :
+    |fSin μ ρ φ t| ≤ ∫ a, ‖ρ a‖ ∂μ := by
+  have h : ‖∫ a, ρ a * Real.sin (φ a * t) ∂μ‖ ≤ ∫ a, ‖ρ a‖ ∂μ :=
+    norm_integral_le_of_norm_le hρ.norm (ae_of_all _ (fun a => by
+      show ‖ρ a * Real.sin (φ a * t)‖ ≤ ‖ρ a‖
+      rw [norm_mul, Real.norm_eq_abs (Real.sin _)]
+      exact mul_le_of_le_one_right (norm_nonneg _) (Real.abs_sin_le_one _)))
+  rw [Real.norm_eq_abs] at h
+  exact h
+
+/-- The Fejér integrand `(sin κt/t)² (C(t)² + S(t)²)` is integrable on `t > 0`: it is measurable
+and at most `(sin κt/t)² · 2‖ρ‖₁²`. -/
+theorem integrableOn_fejer_fCos_fSin {μ : Measure α} {ρ φ : α → ℝ} (hρ : Integrable ρ μ)
+    (hφ : Measurable φ) (κ : ℝ) :
+    IntegrableOn (fun t => fejerKer κ t * (fCos μ ρ φ t ^ 2 + fSin μ ρ φ t ^ 2)) (Ioi 0) := by
+  have hc := continuous_fCos hρ hφ
+  have hs := continuous_fSin hρ hφ
+  refine Integrable.mono' ((integrableOn_fejerKer κ).mul_const (2 * (∫ a, ‖ρ a‖ ∂μ) ^ 2))
+    ((measurable_fejerKer κ).mul ((hc.pow 2).add (hs.pow 2)).measurable).aestronglyMeasurable
+    (ae_of_all _ (fun t => ?_))
+  show ‖fejerKer κ t * (fCos μ ρ φ t ^ 2 + fSin μ ρ φ t ^ 2)‖
+    ≤ fejerKer κ t * (2 * (∫ a, ‖ρ a‖ ∂μ) ^ 2)
+  have h1 := abs_le.mp (abs_fCos_le φ hρ t)
+  have h2 := abs_le.mp (abs_fSin_le φ hρ t)
+  have hc2 : fCos μ ρ φ t ^ 2 ≤ (∫ a, ‖ρ a‖ ∂μ) ^ 2 := sq_le_sq' h1.1 h1.2
+  have hs2 : fSin μ ρ φ t ^ 2 ≤ (∫ a, ‖ρ a‖ ∂μ) ^ 2 := sq_le_sq' h2.1 h2.2
+  have hK := fejerKer_nonneg κ t
+  rw [norm_mul, Real.norm_of_nonneg hK,
+    Real.norm_of_nonneg (add_nonneg (sq_nonneg (fCos μ ρ φ t)) (sq_nonneg (fSin μ ρ φ t)))]
+  exact mul_le_mul_of_nonneg_left (by linarith) hK
+
+end Regularity
+
+/-- `D_X(t) - M_X(t) = C(t) - i S(t)` for the cosine and sine transforms of `ρ dμ`. -/
+theorem primeDirichlet_sub_mainTerm_eq {X : ℝ} (hX : 0 < X) (t : ℝ) :
+    primeDirichlet X t - mainTerm X t
+      = ((fCos g2Measure (g2Rho X) g2Phi t : ℝ) : ℂ)
+        - ((fSin g2Measure (g2Rho X) g2Phi t : ℝ) : ℂ) * Complex.I := by
+  rw [primeDirichlet_eq hX t, mainTerm_eq hX t, fCos_g2 hX t, fSin_g2 hX t]
+  push_cast
+  ring
+
+/-- `t ↦ D_X(t) - M_X(t)` is continuous. -/
+theorem continuous_primeDirichlet_sub_mainTerm {X : ℝ} (hX : 0 < X) :
+    Continuous (fun t => primeDirichlet X t - mainTerm X t) := by
+  have hc := continuous_fCos (integrable_g2Rho hX) measurable_g2Phi
+  have hs := continuous_fSin (integrable_g2Rho hX) measurable_g2Phi
+  have e : (fun t => primeDirichlet X t - mainTerm X t)
+      = fun t => ((fCos g2Measure (g2Rho X) g2Phi t : ℝ) : ℂ)
+        - ((fSin g2Measure (g2Rho X) g2Phi t : ℝ) : ℂ) * Complex.I :=
+    funext (primeDirichlet_sub_mainTerm_eq hX)
+  rw [e]
+  exact (Complex.continuous_ofReal.comp hc).sub
+    ((Complex.continuous_ofReal.comp hs).mul continuous_const)
+
+/-- The Fejér integrand of G2b, `(sin κt/t)² |D_X(t) - M_X(t)|²`, is integrable on `t > 0`. -/
+theorem integrableOn_fejer_normSq {X : ℝ} (hX : 0 < X) (κ : ℝ) :
+    IntegrableOn (fun t => fejerKer κ t * Complex.normSq (primeDirichlet X t - mainTerm X t))
+      (Ioi 0) := by
+  have e : (fun t => fejerKer κ t * Complex.normSq (primeDirichlet X t - mainTerm X t))
+      = fun t => fejerKer κ t * (fCos g2Measure (g2Rho X) g2Phi t ^ 2
+          + fSin g2Measure (g2Rho X) g2Phi t ^ 2) :=
+    funext (fun t => by rw [normSq_primeDirichlet_sub_mainTerm hX t])
+  rw [e]
+  exact integrableOn_fejer_fCos_fSin (integrable_g2Rho hX) measurable_g2Phi κ
+
 end MPCClean
 
 #print axioms MPCClean.montWeight_eq_contWeight
@@ -613,3 +729,11 @@ end MPCClean
 #print axioms MPCClean.winInd_log_real
 #print axioms MPCClean.fWin_g2_eq
 #print axioms MPCClean.g2b_holds
+#print axioms MPCClean.continuous_fCos
+#print axioms MPCClean.continuous_fSin
+#print axioms MPCClean.abs_fCos_le
+#print axioms MPCClean.abs_fSin_le
+#print axioms MPCClean.integrableOn_fejer_fCos_fSin
+#print axioms MPCClean.primeDirichlet_sub_mainTerm_eq
+#print axioms MPCClean.continuous_primeDirichlet_sub_mainTerm
+#print axioms MPCClean.integrableOn_fejer_normSq
