@@ -52,3 +52,5 @@ import MPCClean.ZetaGrowth
 import MPCClean.FejerPlancherel
 import MPCClean.G2Plancherel
 import MPCClean.G2Explicit
+import MPCClean.G2WeightRemoval
+import MPCClean.Probe
