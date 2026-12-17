@@ -50,3 +50,4 @@ import MPCClean.TruncationProof
 import MPCClean.LocalCount
 import MPCClean.ZetaGrowth
 import MPCClean.FejerPlancherel
+import MPCClean.G2Plancherel

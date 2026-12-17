@@ -34,8 +34,9 @@ With `K_κ(t) = (sin κt / t)²` (`fejerKer`) and the window `1{u < y ≤ u + 2�
 
 `VonKochStatement` and `SaffariVaughanBoundStatement` are stated (not proved) here: the two classical
 RH inputs that the rest of G2 needs besides `ExplicitFormulaLemmaStatement` (run 34's notes give the
-chain). `fejerPlancherel_measure` is not yet applied to the explicit formula's measure (prime atoms
-minus the continuous main term), so G2 is not yet derived in Lean. All of this is classical mathematics, only formalized; nothing here bears on whether
+chain). `fejerPlancherel_measure` is applied to the explicit formula's measure (prime atoms minus
+the continuous main term) in `G2Plancherel.lean` (`g2b_holds`, run 35); G2 is not yet derived in
+Lean. All of this is classical mathematics, only formalized; nothing here bears on whether
 `AvgPairHyp η` (the core barrier) holds.
 -/
 

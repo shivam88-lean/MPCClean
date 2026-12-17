@@ -358,8 +358,20 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `1 + δ = e^{2κ}`). States, without proof, the two classical RH inputs the rest of G2 needs besides
   `ExplicitFormulaLemmaStatement`: `VonKochStatement` (`|ψ(x) - x| ≤ C √x log² x`) and
   `SaffariVaughanBoundStatement` (`I(X, δ) ≤ C δ X² log²(2/δ)` for `0 < δ ≤ 1`, Saffari–Vaughan
-  1977). The identity is not yet applied to the explicit formula's measure, and G2 itself is not yet
-  derived in Lean. Classical, only formalized here.
+  1977). The identity is applied to the explicit formula's measure in `G2Plancherel.lean` (run 35);
+  G2 itself is not yet derived in Lean. Classical, only formalized here.
+- `MPCClean/G2Plancherel.lean`: run 35, angle 13 step 24, G2b. Applies `fejerPlancherel_measure` to
+  the measure of Montgomery's explicit formula on `ℕ ⊕ ℝ` (`g2Measure`: counting measure on the prime
+  atoms, Lebesgue measure on `(0, ∞)`; density `Λ(n) a_n(X)` at `log n` and `-a(v/X)` at `log v`,
+  `a(v) = min(v^{1/2}, v^{-3/2})`, `contWeight`). Proves the density is in `L¹`
+  (`integrable_g2Rho`, from `Λ(n) a_n(X) ≤ 4X^{3/2} n^{-5/4}`), the Mellin transform
+  `∫_0^∞ a(v/X) v^{-it} dv = 2X^{1-it}/((1/2 + it)(3/2 - it))` (`mellin_contWeight`), and, for
+  `X > 0` and `κ ≥ 0`, `∫_{t>0} (sin κt/t)² |D_X(t) - M_X(t)|² dt = (π/4) ∫_ℝ W_X(u)² du` with
+  `D_X(t) = ∑ Λ(n) a_n(X) n^{-it}` and `M_X(t)` the main term of `ExplicitFormulaLemmaStatement`
+  (`primeDirichlet`, `mainTerm`) and `W_X(u) = ∑_{e^u < n ≤ e^{2κ} e^u} Λ(n) a_n(X) -
+  ∫_{e^u}^{e^{2κ} e^u} a(v/X) dv` (`windowMass`) (`g2b_holds`). G2a and G2c–G2e (the explicit
+  formula's error, weight removal, partial summation, the asymptotics) are not in Lean, so G2 is not
+  yet derived. Classical (Goldston–Montgomery 1987; Goldston's notes §9), only formalized here.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
