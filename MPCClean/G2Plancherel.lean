@@ -40,8 +40,8 @@ The integrability of `u ↦ W_X(u)²` is not yet exported.
 
 This is step G2b of run 34's chain for G2: Plancherel for the Mellin transform, the standard device of
 Goldston–Montgomery 1987 (Goldston's notes §9; Chan, arXiv math/0206292, §4). It is unconditional,
-classical mathematics, only formalized. The other steps of G2 (G2a, G2c–G2e) are not in Lean, and the
-RH inputs they use (`ExplicitFormulaLemmaStatement`, `VonKochStatement`,
+classical mathematics, only formalized. G2a is proved from `ExplicitFormulaLemmaStatement` in
+`G2Explicit.lean` (run 36); G2c–G2e are not in Lean, and the RH inputs the chain uses (`ExplicitFormulaLemmaStatement`, `VonKochStatement`,
 `SaffariVaughanBoundStatement`) are stated as `Prop`s but not proved. Nothing here bears on whether
 `AvgPairHyp η` (the core barrier) holds.
 -/

@@ -29,22 +29,34 @@ The argument:
 3. Pointwise, `|a|² ≤ (1 + l)|b|² + (1 + 1/l)|a + b|²` for every `l > 0` (`normSq_le_weighted`).
    Integrating against the Fejér kernel, with `(log(t + 2) + 2|C|)² ≤ C₁ log²(t + 2)`,
    `C₁ = 2 + 2(2|C|)²/log²2` (`logSqBounded_logPlusSq`) and run 25's crude bound
-   (`fejerCrudeBound_holds`), gives `g2a_weighted`: for every `l > 0`,
+   (`fejerCrudeBound_holds`), gives `g2a_weighted_of_explicitFormula`: for every `l > 0`,
    `X I_{f_X}(κ) ≤ (1 + l) I_{|B_X|²}(κ) + (1 + 1/l) C₁ crudeMaj(κ)/X` and the same with the two
    Fejér integrals swapped.
-4. Optimizing over `l` (`sqrt_le_of_forall_weighted`, Minkowski's inequality in this form) gives
-   `g2a_holds`: `|√(X I_{f_X}(κ)) - √(I_{|B_X|²}(κ))| ≤ √(C₁ crudeMaj(κ)/X)` for `X ≥ 1`, `κ > 0`.
-   Squared (`g2a_sq_holds`): `|X I_{f_X}(κ) - I_{|B_X|²}(κ)| ≤ E + 2√(I_{|B_X|²}(κ) E)`,
+4. Optimizing over `l` (`sqrt_le_of_forall_weighted`, the scalar step of Minkowski's inequality in
+   `L²((sin κt/t)² dt)`) gives
+   `g2a_of_explicitFormula`: `|√(X I_{f_X}(κ)) - √(I_{|B_X|²}(κ))| ≤ √(C₁ crudeMaj(κ)/X)` for
+   `X ≥ 1`, `κ > 0`. Squared (`g2a_sq_of_explicitFormula`):
+   `|X I_{f_X}(κ) - I_{|B_X|²}(κ)| ≤ E + 2√(I_{|B_X|²}(κ) E)`,
    `E = C₁ crudeMaj(κ)/X`.
-5. With `g2b_holds`, `I_{|B_X|²}(κ) = (π/4) ∫ W_X²` (`g2a_window_holds`):
+5. With `g2b_holds`, `I_{|B_X|²}(κ) = (π/4) ∫ W_X²` (`g2a_window_of_explicitFormula`):
    `|X I_{f_X}(κ) - (π/4) ∫ W_X²| ≤ E + 2√((π/4) ∫ W_X² · E)`.
 
-Scale. On G2's range `I_{f_X}(κ) ≍ κ log(1/κ)`, so `X I_{f_X}(κ) ≍ Xκ log(1/κ)` while
-`E ≍ κ log²(1/κ)/X`: the error is smaller by a factor about `log(1/κ)/X²`, as G2 needs.
+The file also exports the `u`-side regularity G2c needs: `u ↦ W(u)²` is integrable for any window
+mass of an `L¹` density against an s-finite measure (`integrable_fWin_sq`), so for `W_X`
+(`integrable_windowMass_sq`, `X > 0`, `κ ≥ 0`). This part is unconditional.
 
-`C₁` depends only on the explicit formula's constant `C`. Everything here is classical (Goldston's
-notes §9; Chan, arXiv math/0206292, §4), only formalized; the content rests on
-`ExplicitFormulaLemmaStatement`, which is unproved here. G2c–G2e (weight removal, partial summation,
+Scale (not part of any theorem). `E ≤ C₁' κ log²(1/κ)/X` for small `κ`. A priori only
+`I_{f_X}(κ) ≪ κ log²(1/κ)` is known (the crude bound). If `I_{f_X}(κ)` has G2's target size
+`(π/2) κ log(1/κ)`, then `X I_{f_X}(κ) ≍ Xκ log(1/κ)` and the relative error of the usable bound,
+dominated by the cross term `2√(I_{|B_X|²}(κ) E)`, is about `√(log(1/κ))/X`, which tends to `0` on
+G2's range `κ ≥ (2X log X)⁻¹`.
+
+`C₁` depends only on the explicit formula's constant `C`. The theorems are named `…_of_explicitFormula`
+because they are conditional on `ExplicitFormulaLemmaStatement`, which is unproved here.
+Everything here is classical (Montgomery 1973, Proc. Symp. Pure Math. 24, the comparison of `|A|²`
+with `|A + B|²` inside the integral; Goldston–Montgomery 1987, Progr. Math. 70, the Fejér-weighted
+version; Goldston's notes §9 sketch it; compare Chan, arXiv math/0206292, §4, which uses a truncated
+explicit formula), only formalized. G2c–G2e (weight removal, partial summation,
 the asymptotics) are not in Lean, so G2 is not yet derived. Nothing here bears on whether
 `AvgPairHyp η` (the core barrier) holds.
 -/
@@ -84,7 +96,7 @@ theorem le_sq_add_of_forall_weighted {P q s : ℝ} (hq : 0 ≤ q) (hs : 0 ≤ s)
     P ≤ (q + s) ^ 2 := by
   suffices hmain : ∀ δ : ℝ, 0 < δ → P ≤ (q + s) ^ 2 + δ by
     by_contra hcon
-    push_neg at hcon
+    have hlt : (q + s) ^ 2 < P := not_le.mp hcon
     have := hmain ((P - (q + s) ^ 2) / 2) (by linarith)
     linarith
   intro δ hδ
@@ -104,7 +116,7 @@ theorem le_sq_add_of_forall_weighted {P q s : ℝ} (hq : 0 ≤ q) (hs : 0 ≤ s)
     nlinarith [mul_nonneg hqe.le (mul_nonneg hs hε0.le)]
   nlinarith [h1, k1, k2, hεδ]
 
-/-- Minkowski's inequality in the form used here: if `P ≤ (1 + l) Q + (1 + 1/l) S` for every
+/-- The scalar step of Minkowski's inequality: if `P ≤ (1 + l) Q + (1 + 1/l) S` for every
 `l > 0`, with `Q, S ≥ 0`, then `√P ≤ √Q + √S`. -/
 theorem sqrt_le_of_forall_weighted {P Q S : ℝ} (hQ : 0 ≤ Q) (hS : 0 ≤ S)
     (h : ∀ l : ℝ, 0 < l → P ≤ (1 + l) * Q + (1 + 1 / l) * S) :
@@ -160,7 +172,8 @@ theorem norm_cpow_half_sub {X : ℝ} (hX : 0 < X) (t : ℝ) :
     ‖(X : ℂ) ^ ((1 / 2 : ℂ) - (t : ℂ) * Complex.I)‖ = Real.sqrt X := by
   have hs : (1 / 2 : ℂ) - (t : ℂ) * Complex.I
       = ((1 / 2 : ℝ) : ℂ) + ((-t : ℝ) : ℂ) * Complex.I := by
-    first | (push_cast; ring; done) | (push_cast; done) | (simp; done)
+    push_cast
+    ring
   rw [hs, Complex.norm_cpow_eq_rpow_re_of_pos hX, Real.sqrt_eq_rpow]
   congr 1
   rw [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
@@ -171,7 +184,7 @@ theorem norm_cpow_half_sub {X : ℝ} (hX : 0 < X) (t : ℝ) :
 theorem normSq_zeroSide {X : ℝ} (hX : 0 < X) (Z : ℝ → ℂ) (t : ℝ) :
     Complex.normSq (zeroSide X Z t) = X * montF Z t := by
   have h2 : ‖(2 : ℂ)‖ = 2 := by
-    first | (norm_num; done) | (simp; done) | exact Complex.norm_two
+    norm_num
   unfold zeroSide montF
   rw [Complex.normSq_eq_norm_sq, Complex.normSq_eq_norm_sq, norm_mul, norm_mul,
     norm_cpow_half_sub hX t, h2, mul_pow, mul_pow, Real.sq_sqrt hX.le]
@@ -183,10 +196,8 @@ theorem measurable_zeroSide {Γ : ℝ → Multiset ℝ} {X : ℝ} (hX : 0 < X) {
   have hc : Continuous (fun t : ℝ => (1 / 2 : ℂ) - (t : ℂ) * Complex.I) :=
     continuous_const.sub (Complex.continuous_ofReal.mul continuous_const)
   have hX0 : (X : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hX.ne'
-  have hp : Measurable (fun t : ℝ => (X : ℂ) ^ ((1 / 2 : ℂ) - (t : ℂ) * Complex.I)) := by
-    first
-    | exact (hc.const_cpow (Or.inl hX0)).measurable
-    | exact measurable_const.pow hc.measurable
+  have hp : Measurable (fun t : ℝ => (X : ℂ) ^ ((1 / 2 : ℂ) - (t : ℂ) * Complex.I)) :=
+    (hc.const_cpow (Or.inl hX0)).measurable
   have hm : Measurable (fun t : ℝ => 2 * (X : ℂ) ^ ((1 / 2 : ℂ) - (t : ℂ) * Complex.I) * Z t) :=
     (measurable_const.mul hp).mul (measurable_of_isZeroSum hZ)
   exact hm
@@ -272,8 +283,8 @@ only on the explicit formula's constant) such that for `X ≥ 1`, the full zero 
 `κ > 0` and every `l > 0`, with `B_X = D_X - M_X` and `E = C₁ crudeMaj(κ)/X`:
 `X I_{f_X}(κ) ≤ (1 + l) I_{|B_X|²}(κ) + (1 + 1/l) E` and
 `I_{|B_X|²}(κ) ≤ (1 + l) X I_{f_X}(κ) + (1 + 1/l) E`. -/
-theorem g2a_weighted (hEF : ExplicitFormulaLemmaStatement) (hRH : RiemannHypothesis)
-    (Γ : ℝ → Multiset ℝ) (hΓ : ∀ T, IsCriticalOrdinates T (Γ T)) :
+theorem g2a_weighted_of_explicitFormula (hEF : ExplicitFormulaLemmaStatement)
+    (hRH : RiemannHypothesis) (Γ : ℝ → Multiset ℝ) (hΓ : ∀ T, IsCriticalOrdinates T (Γ T)) :
     ∃ C₁ : ℝ, 0 ≤ C₁ ∧ ∀ X : ℝ, 1 ≤ X → ∀ Z : ℝ → ℂ, IsZeroSum Γ X Z → ∀ κ : ℝ, 0 < κ →
       ∀ l : ℝ, 0 < l →
         X * fejerInt (montF Z) κ
@@ -387,7 +398,7 @@ theorem g2a_weighted (hEF : ExplicitFormulaLemmaStatement) (hRH : RiemannHypothe
       _ ≤ (2 + 2 * (2 * |C|) ^ 2 / Real.log 2 ^ 2) * crudeMaj κ * X⁻¹ :=
           mul_le_mul_of_nonneg_right hcrude (inv_nonneg.mpr hX0.le)
       _ = (2 + 2 * (2 * |C|) ^ 2 / Real.log 2 ^ 2) * crudeMaj κ / X := by
-          rw [div_eq_mul_inv]
+          ring
   have hcoef : 0 ≤ 1 + 1 / l := add_nonneg zero_le_one (one_div_nonneg.mpr hl.le)
   constructor
   · -- `X I_f ≤ (1 + l) I_B + (1 + 1/l) I_R`
@@ -395,10 +406,10 @@ theorem g2a_weighted (hEF : ExplicitFormulaLemmaStatement) (hRH : RiemannHypothe
           ((1 + l) * (fejerKer κ t * Complex.normSq (primeDirichlet X t - mainTerm X t))
             + (1 + 1 / l) * (fejerKer κ t
               * Complex.normSq (zeroSide X Z t + (primeDirichlet X t - mainTerm X t))))
-        = (1 + l) * ∫ t in Ioi (0 : ℝ),
-              fejerKer κ t * Complex.normSq (primeDirichlet X t - mainTerm X t)
-          + (1 + 1 / l) * ∫ t in Ioi (0 : ℝ),
-              fejerKer κ t * Complex.normSq (zeroSide X Z t + (primeDirichlet X t - mainTerm X t)) := by
+        = (1 + l) * (∫ t in Ioi (0 : ℝ),
+              fejerKer κ t * Complex.normSq (primeDirichlet X t - mainTerm X t))
+          + (1 + 1 / l) * (∫ t in Ioi (0 : ℝ),
+              fejerKer κ t * Complex.normSq (zeroSide X Z t + (primeDirichlet X t - mainTerm X t))) := by
       have h := integral_add (Integrable.const_mul hBint (1 + l))
         (Integrable.const_mul hRint (1 + 1 / l))
       rw [integral_const_mul, integral_const_mul] at h
@@ -420,13 +431,13 @@ theorem g2a_weighted (hEF : ExplicitFormulaLemmaStatement) (hRH : RiemannHypothe
       nlinarith [mul_le_mul_of_nonneg_left h1 hK]
     rw [hPeq, hQeq]
     calc ∫ t in Ioi (0 : ℝ), fejerKer κ t * Complex.normSq (zeroSide X Z t)
-        ≤ (1 + l) * ∫ t in Ioi (0 : ℝ),
-              fejerKer κ t * Complex.normSq (primeDirichlet X t - mainTerm X t)
-          + (1 + 1 / l) * ∫ t in Ioi (0 : ℝ),
-              fejerKer κ t * Complex.normSq (zeroSide X Z t + (primeDirichlet X t - mainTerm X t)) :=
+        ≤ (1 + l) * (∫ t in Ioi (0 : ℝ),
+              fejerKer κ t * Complex.normSq (primeDirichlet X t - mainTerm X t))
+          + (1 + 1 / l) * (∫ t in Ioi (0 : ℝ),
+              fejerKer κ t * Complex.normSq (zeroSide X Z t + (primeDirichlet X t - mainTerm X t))) :=
           hmono.trans_eq hrhs
-      _ ≤ (1 + l) * ∫ t in Ioi (0 : ℝ),
-              fejerKer κ t * Complex.normSq (primeDirichlet X t - mainTerm X t)
+      _ ≤ (1 + l) * (∫ t in Ioi (0 : ℝ),
+              fejerKer κ t * Complex.normSq (primeDirichlet X t - mainTerm X t))
           + (1 + 1 / l) * ((2 + 2 * (2 * |C|) ^ 2 / Real.log 2 ^ 2) * crudeMaj κ / X) := by
           have := mul_le_mul_of_nonneg_left hS hcoef
           linarith
@@ -435,9 +446,9 @@ theorem g2a_weighted (hEF : ExplicitFormulaLemmaStatement) (hRH : RiemannHypothe
           ((1 + l) * (fejerKer κ t * Complex.normSq (zeroSide X Z t))
             + (1 + 1 / l) * (fejerKer κ t
               * Complex.normSq (zeroSide X Z t + (primeDirichlet X t - mainTerm X t))))
-        = (1 + l) * ∫ t in Ioi (0 : ℝ), fejerKer κ t * Complex.normSq (zeroSide X Z t)
-          + (1 + 1 / l) * ∫ t in Ioi (0 : ℝ),
-              fejerKer κ t * Complex.normSq (zeroSide X Z t + (primeDirichlet X t - mainTerm X t)) := by
+        = (1 + l) * (∫ t in Ioi (0 : ℝ), fejerKer κ t * Complex.normSq (zeroSide X Z t))
+          + (1 + 1 / l) * (∫ t in Ioi (0 : ℝ),
+              fejerKer κ t * Complex.normSq (zeroSide X Z t + (primeDirichlet X t - mainTerm X t))) := by
       have h := integral_add (Integrable.const_mul hAint (1 + l))
         (Integrable.const_mul hRint (1 + 1 / l))
       rw [integral_const_mul, integral_const_mul] at h
@@ -461,11 +472,11 @@ theorem g2a_weighted (hEF : ExplicitFormulaLemmaStatement) (hRH : RiemannHypothe
       nlinarith [mul_le_mul_of_nonneg_left h1 hK]
     rw [hPeq, hQeq]
     calc ∫ t in Ioi (0 : ℝ), fejerKer κ t * Complex.normSq (primeDirichlet X t - mainTerm X t)
-        ≤ (1 + l) * ∫ t in Ioi (0 : ℝ), fejerKer κ t * Complex.normSq (zeroSide X Z t)
-          + (1 + 1 / l) * ∫ t in Ioi (0 : ℝ),
-              fejerKer κ t * Complex.normSq (zeroSide X Z t + (primeDirichlet X t - mainTerm X t)) :=
+        ≤ (1 + l) * (∫ t in Ioi (0 : ℝ), fejerKer κ t * Complex.normSq (zeroSide X Z t))
+          + (1 + 1 / l) * (∫ t in Ioi (0 : ℝ),
+              fejerKer κ t * Complex.normSq (zeroSide X Z t + (primeDirichlet X t - mainTerm X t))) :=
           hmono.trans_eq hrhs
-      _ ≤ (1 + l) * ∫ t in Ioi (0 : ℝ), fejerKer κ t * Complex.normSq (zeroSide X Z t)
+      _ ≤ (1 + l) * (∫ t in Ioi (0 : ℝ), fejerKer κ t * Complex.normSq (zeroSide X Z t))
           + (1 + 1 / l) * ((2 + 2 * (2 * |C|) ^ 2 / Real.log 2 ^ 2) * crudeMaj κ / X) := by
           have := mul_le_mul_of_nonneg_left hS hcoef
           linarith
@@ -473,13 +484,13 @@ theorem g2a_weighted (hEF : ExplicitFormulaLemmaStatement) (hRH : RiemannHypothe
 /-- **G2a.** Under RH and `ExplicitFormulaLemmaStatement`, there is `C₁ ≥ 0` such that for `X ≥ 1`,
 the full zero sum `Z = Z(X, ·)` and `κ > 0`, with `f_X = 4|Z|²` and `B_X = D_X - M_X`:
 `|√(X I_{f_X}(κ)) - √(I_{|B_X|²}(κ))| ≤ √(C₁ crudeMaj(κ)/X)`. -/
-theorem g2a_holds (hEF : ExplicitFormulaLemmaStatement) (hRH : RiemannHypothesis)
-    (Γ : ℝ → Multiset ℝ) (hΓ : ∀ T, IsCriticalOrdinates T (Γ T)) :
+theorem g2a_of_explicitFormula (hEF : ExplicitFormulaLemmaStatement)
+    (hRH : RiemannHypothesis) (Γ : ℝ → Multiset ℝ) (hΓ : ∀ T, IsCriticalOrdinates T (Γ T)) :
     ∃ C₁ : ℝ, 0 ≤ C₁ ∧ ∀ X : ℝ, 1 ≤ X → ∀ Z : ℝ → ℂ, IsZeroSum Γ X Z → ∀ κ : ℝ, 0 < κ →
       |Real.sqrt (X * fejerInt (montF Z) κ)
           - Real.sqrt (fejerInt (fun t => Complex.normSq (primeDirichlet X t - mainTerm X t)) κ)|
         ≤ Real.sqrt (C₁ * crudeMaj κ / X) := by
-  obtain ⟨C₁, hC₁, h⟩ := g2a_weighted hEF hRH Γ hΓ
+  obtain ⟨C₁, hC₁, h⟩ := g2a_weighted_of_explicitFormula hEF hRH Γ hΓ
   refine ⟨C₁, hC₁, fun X hX Z hZ κ hκ => ?_⟩
   have hX0 : 0 < X := by linarith
   have hP : 0 ≤ X * fejerInt (montF Z) κ := mul_nonneg hX0.le (fejerInt_montF_nonneg Z κ)
@@ -490,15 +501,15 @@ theorem g2a_holds (hEF : ExplicitFormulaLemmaStatement) (hRH : RiemannHypothesis
 
 /-- **G2a, squared form.** With `E = C₁ crudeMaj(κ)/X`:
 `|X I_{f_X}(κ) - I_{|B_X|²}(κ)| ≤ E + 2√(I_{|B_X|²}(κ) E)`. -/
-theorem g2a_sq_holds (hEF : ExplicitFormulaLemmaStatement) (hRH : RiemannHypothesis)
-    (Γ : ℝ → Multiset ℝ) (hΓ : ∀ T, IsCriticalOrdinates T (Γ T)) :
+theorem g2a_sq_of_explicitFormula (hEF : ExplicitFormulaLemmaStatement)
+    (hRH : RiemannHypothesis) (Γ : ℝ → Multiset ℝ) (hΓ : ∀ T, IsCriticalOrdinates T (Γ T)) :
     ∃ C₁ : ℝ, 0 ≤ C₁ ∧ ∀ X : ℝ, 1 ≤ X → ∀ Z : ℝ → ℂ, IsZeroSum Γ X Z → ∀ κ : ℝ, 0 < κ →
       |X * fejerInt (montF Z) κ
           - fejerInt (fun t => Complex.normSq (primeDirichlet X t - mainTerm X t)) κ|
         ≤ C₁ * crudeMaj κ / X
           + 2 * Real.sqrt (fejerInt (fun t => Complex.normSq (primeDirichlet X t - mainTerm X t)) κ
             * (C₁ * crudeMaj κ / X)) := by
-  obtain ⟨C₁, hC₁, h⟩ := g2a_holds hEF hRH Γ hΓ
+  obtain ⟨C₁, hC₁, h⟩ := g2a_of_explicitFormula hEF hRH Γ hΓ
   refine ⟨C₁, hC₁, fun X hX Z hZ κ hκ => ?_⟩
   have hX0 : 0 < X := by linarith
   have hP : 0 ≤ X * fejerInt (montF Z) κ := mul_nonneg hX0.le (fejerInt_montF_nonneg Z κ)
@@ -508,19 +519,98 @@ theorem g2a_sq_holds (hEF : ExplicitFormulaLemmaStatement) (hRH : RiemannHypothe
 
 /-- **G2a with G2b**: `|X I_{f_X}(κ) - (π/4) ∫ W_X²| ≤ E + 2√((π/4) ∫ W_X² · E)` with
 `E = C₁ crudeMaj(κ)/X`, `W_X` the window mass of `g2b_holds`. -/
-theorem g2a_window_holds (hEF : ExplicitFormulaLemmaStatement) (hRH : RiemannHypothesis)
-    (Γ : ℝ → Multiset ℝ) (hΓ : ∀ T, IsCriticalOrdinates T (Γ T)) :
+theorem g2a_window_of_explicitFormula (hEF : ExplicitFormulaLemmaStatement)
+    (hRH : RiemannHypothesis) (Γ : ℝ → Multiset ℝ) (hΓ : ∀ T, IsCriticalOrdinates T (Γ T)) :
     ∃ C₁ : ℝ, 0 ≤ C₁ ∧ ∀ X : ℝ, 1 ≤ X → ∀ Z : ℝ → ℂ, IsZeroSum Γ X Z → ∀ κ : ℝ, 0 < κ →
       |X * fejerInt (montF Z) κ - π / 4 * (∫ u, windowMass X κ u ^ 2)|
         ≤ C₁ * crudeMaj κ / X
           + 2 * Real.sqrt (π / 4 * (∫ u, windowMass X κ u ^ 2) * (C₁ * crudeMaj κ / X)) := by
-  obtain ⟨C₁, hC₁, h⟩ := g2a_sq_holds hEF hRH Γ hΓ
+  obtain ⟨C₁, hC₁, h⟩ := g2a_sq_of_explicitFormula hEF hRH Γ hΓ
   refine ⟨C₁, hC₁, fun X hX Z hZ κ hκ => ?_⟩
   have hX0 : 0 < X := by linarith
   have hb := g2b_holds hX0 hκ.le
   have h' := h X hX Z hZ κ hκ
   rw [hb] at h'
   exact h'
+
+/-! ## The window side: `u ↦ W(u)²` is integrable (regularity for G2c) -/
+
+section WindowSide
+
+variable {α : Type*} [MeasurableSpace α]
+
+/-- For `μ` s-finite, `ρ ∈ L¹(μ)` real, `φ` measurable and `κ ≥ 0`, `u ↦ W(u)²` is integrable, where
+`W(u) = ∫_{u < φ(a) ≤ u + 2κ} ρ dμ` (`fWin`). Write `W(u)² = ∫∫ ρ(a)ρ(b) 1{u < φ(a) ≤ u + 2κ}
+1{u < φ(b) ≤ u + 2κ} dμ(a) dμ(b)`; the integrand is dominated by `|ρ(a)||ρ(b)| 1{u < φ(a) ≤ u + 2κ}`,
+whose integral over `(a, b, u)` is `2κ ‖ρ‖₁²`, so it is integrable on the product (the same majorant
+as in `fejerPlancherel_measure`), and the `u`-marginal of an integrable function is integrable. -/
+theorem integrable_fWin_sq {μ : Measure α} [SFinite μ] {ρ φ : α → ℝ} (hρ : Integrable ρ μ)
+    (hφ : Measurable φ) {κ : ℝ} (hκ : 0 ≤ κ) :
+    Integrable (fun u => fWin μ ρ φ κ u ^ 2) := by
+  have hGint : Integrable (Function.uncurry fun (p : α × α) (u : ℝ) =>
+      ρ p.1 * winInd κ (φ p.1) u * (ρ p.2 * winInd κ (φ p.2) u)) ((μ.prod μ).prod volume) := by
+    have hw1 : Measurable (fun z : (α × α) × ℝ => winInd κ (φ z.1.1) z.2) :=
+      measurable_winInd_comp (hφ.comp (measurable_fst.comp measurable_fst)) measurable_snd κ
+    have hw2 : Measurable (fun z : (α × α) × ℝ => winInd κ (φ z.1.2) z.2) :=
+      measurable_winInd_comp (hφ.comp (measurable_snd.comp measurable_fst)) measurable_snd κ
+    have hn1 : AEStronglyMeasurable (fun z : (α × α) × ℝ => ‖ρ z.1.1‖) ((μ.prod μ).prod volume) :=
+      aesm_comp_fst (aesm_comp_fst hρ.1.norm)
+    have hn2 : AEStronglyMeasurable (fun z : (α × α) × ℝ => ‖ρ z.1.2‖) ((μ.prod μ).prod volume) :=
+      aesm_comp_fst (aesm_comp_snd hρ.1.norm)
+    have hr1 : AEStronglyMeasurable (fun z : (α × α) × ℝ => ρ z.1.1) ((μ.prod μ).prod volume) :=
+      aesm_comp_fst (aesm_comp_fst hρ.1)
+    have hr2 : AEStronglyMeasurable (fun z : (α × α) × ℝ => ρ z.1.2) ((μ.prod μ).prod volume) :=
+      aesm_comp_fst (aesm_comp_snd hρ.1)
+    have hBm : AEStronglyMeasurable
+        (fun z : (α × α) × ℝ => ‖ρ z.1.1‖ * ‖ρ z.1.2‖ * winInd κ (φ z.1.1) z.2)
+        ((μ.prod μ).prod volume) := (hn1.mul hn2).mul hw1.aestronglyMeasurable
+    have hB : Integrable (fun z : (α × α) × ℝ => ‖ρ z.1.1‖ * ‖ρ z.1.2‖ * winInd κ (φ z.1.1) z.2)
+        ((μ.prod μ).prod volume) := by
+      rw [integrable_prod_iff hBm]
+      constructor
+      · exact ae_of_all _ (fun p => (integrable_winInd κ (φ p.1)).const_mul (‖ρ p.1‖ * ‖ρ p.2‖))
+      · show Integrable (fun p : α × α => ∫ u, ‖‖ρ p.1‖ * ‖ρ p.2‖ * winInd κ (φ p.1) u‖)
+          (μ.prod μ)
+        have e : (fun p : α × α => ∫ u, ‖‖ρ p.1‖ * ‖ρ p.2‖ * winInd κ (φ p.1) u‖)
+            = fun p => ‖ρ p.1‖ * ‖ρ p.2‖ * (2 * κ) := by
+          funext p
+          have e1 : ∀ u, ‖‖ρ p.1‖ * ‖ρ p.2‖ * winInd κ (φ p.1) u‖
+              = ‖ρ p.1‖ * ‖ρ p.2‖ * winInd κ (φ p.1) u := fun u =>
+            Real.norm_of_nonneg (mul_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _))
+              (winInd_nonneg _ _ _))
+          simp only [e1]
+          rw [integral_const_mul, integral_winInd hκ]
+        rw [e]
+        exact (hρ.norm.mul_prod hρ.norm).mul_const _
+    refine hB.mono' ((hr1.mul hw1.aestronglyMeasurable).mul (hr2.mul hw2.aestronglyMeasurable))
+      (ae_of_all _ (fun z => ?_))
+    show ‖ρ z.1.1 * winInd κ (φ z.1.1) z.2 * (ρ z.1.2 * winInd κ (φ z.1.2) z.2)‖
+      ≤ ‖ρ z.1.1‖ * ‖ρ z.1.2‖ * winInd κ (φ z.1.1) z.2
+    have w1 := winInd_nonneg κ (φ z.1.1) z.2
+    have w2 := winInd_nonneg κ (φ z.1.2) z.2
+    have w2' := winInd_le_one κ (φ z.1.2) z.2
+    rw [norm_mul, norm_mul, norm_mul, Real.norm_of_nonneg w1, Real.norm_of_nonneg w2]
+    calc ‖ρ z.1.1‖ * winInd κ (φ z.1.1) z.2 * (‖ρ z.1.2‖ * winInd κ (φ z.1.2) z.2)
+        ≤ ‖ρ z.1.1‖ * winInd κ (φ z.1.1) z.2 * (‖ρ z.1.2‖ * 1) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left w2' (norm_nonneg _))
+            (mul_nonneg (norm_nonneg _) w1)
+      _ = ‖ρ z.1.1‖ * ‖ρ z.1.2‖ * winInd κ (φ z.1.1) z.2 := by ring
+  refine hGint.integral_prod_right.congr (ae_of_all _ (fun u => ?_))
+  show ∫ p, ρ p.1 * winInd κ (φ p.1) u * (ρ p.2 * winInd κ (φ p.2) u) ∂(μ.prod μ)
+    = fWin μ ρ φ κ u ^ 2
+  unfold fWin
+  rw [sq_integral_eq_prod]
+
+end WindowSide
+
+/-- **`u ↦ W_X(u)²` is integrable** for `X > 0` and `κ ≥ 0`, with `W_X` the window mass of
+`g2b_holds` (`windowMass`). So the right side `(π/4) ∫ W_X²` of G2b is a genuine integral. -/
+theorem integrable_windowMass_sq {X : ℝ} (hX : 0 < X) {κ : ℝ} (hκ : 0 ≤ κ) :
+    Integrable (fun u => windowMass X κ u ^ 2) := by
+  refine (integrable_fWin_sq (μ := g2Measure) (integrable_g2Rho hX) measurable_g2Phi hκ).congr
+    (ae_of_all _ (fun u => ?_))
+  show fWin g2Measure (g2Rho X) g2Phi κ u ^ 2 = windowMass X κ u ^ 2
+  rw [fWin_g2_eq hX κ u]
 
 end MPCClean
 
@@ -538,7 +628,9 @@ end MPCClean
 #print axioms MPCClean.crudeMaj_nonneg
 #print axioms MPCClean.fejerInt_normSq_nonneg
 #print axioms MPCClean.fejerInt_montF_nonneg
-#print axioms MPCClean.g2a_weighted
-#print axioms MPCClean.g2a_holds
-#print axioms MPCClean.g2a_sq_holds
-#print axioms MPCClean.g2a_window_holds
+#print axioms MPCClean.g2a_weighted_of_explicitFormula
+#print axioms MPCClean.g2a_of_explicitFormula
+#print axioms MPCClean.g2a_sq_of_explicitFormula
+#print axioms MPCClean.g2a_window_of_explicitFormula
+#print axioms MPCClean.integrable_fWin_sq
+#print axioms MPCClean.integrable_windowMass_sq
