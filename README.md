@@ -386,8 +386,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `|X I_{f_X}(κ) - I_{|B_X|²}(κ)| ≤ E + 2√(I_{|B_X|²}(κ) E)` (`g2a_sq_of_explicitFormula`), and, with
   `g2b_holds`, the same with `(π/4) ∫ W_X²` in place of `I_{|B_X|²}(κ)` (`g2a_window_of_explicitFormula`).
   Inputs proved here: `|X^{1/2-it}| = √X` (`norm_cpow_half_sub`), `|2X^{1/2-it}Z|² = X f_X`
-  (`normSq_zeroSide`), the pointwise remainder bound `X^{-1/2}(log(|t| + 2) + 2|C|)`
-  (`norm_add_le_of_explicit`), `|a|² ≤ (1 + l)|b|² + (1 + 1/l)|a + b|²` (`normSq_le_weighted`) and
+  (`normSq_zeroSide`), the reduction from the explicit formula's error to the pointwise remainder
+  bound `X^{-1/2}(log(|t| + 2) + 2|C|)` (`norm_add_le_of_explicit`), `|a|² ≤ (1 + l)|b|² + (1 + 1/l)|a + b|²` (`normSq_le_weighted`) and
   its optimization over `l` (`sqrt_le_of_forall_weighted`). Also, unconditionally, `u ↦ W_X(u)²` is
   integrable for `X > 0`, `κ ≥ 0` (`integrable_windowMass_sq`, via `integrable_fWin_sq`), the `u`-side
   regularity G2c needs. Classical (Montgomery 1973;

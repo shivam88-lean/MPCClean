@@ -110,7 +110,7 @@ has no explicit formula. Since run 34 the Plancherel identity is a theorem in ge
 (`fejerPlancherel_measure`, `fejerPlancherel_dirichlet`, `FejerPlancherel.lean`), and since run 35
 its application to the explicit formula's measure (prime atoms minus the continuous main term) is too
 (`g2b_holds`, `G2Plancherel.lean`): the Fejér integral of `|D_X - M_X|²` is `(π/4) ∫ W_X²`. Since
-run 36 the explicit formula's error (run 34's G2a) is a theorem conditional on
+run 36 the explicit formula's error (run 34's G2a) is a theorem conditional on RH and
 `ExplicitFormulaLemmaStatement` (`g2a_of_explicitFormula`, `g2a_window_of_explicitFormula`,
 `G2Explicit.lean`). Weight removal and the asymptotics (G2c–G2e) are not in Lean.
 That file also states the two other classical RH inputs of run 34's chain for G2,

@@ -36,7 +36,8 @@ splitting at `v = X`); so `|D_X(t) - M_X(t)|² = C(t)² + S(t)²` for the cosine
 For the next steps (G2a, G2c) the file also exports the regularity of the `t`-side:
 `t ↦ D_X(t) - M_X(t)` is continuous (`continuous_primeDirichlet_sub_mainTerm`) and the Fejér
 integrand `(sin κt/t)² |D_X(t) - M_X(t)|²` is integrable on `t > 0` (`integrableOn_fejer_normSq`).
-The integrability of `u ↦ W_X(u)²` is not yet exported.
+The integrability of `u ↦ W_X(u)²` is proved in `G2Explicit.lean` (`integrable_windowMass_sq`,
+run 36).
 
 This is step G2b of run 34's chain for G2: Plancherel for the Mellin transform, the standard device of
 Goldston–Montgomery 1987 (Goldston's notes §9; Chan, arXiv math/0206292, §4). It is unconditional,
