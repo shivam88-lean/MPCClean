@@ -37,17 +37,6 @@ elab "#probe_types " s:str : command => do
       | none => pure ()
     logInfo m!"PROBE TYPES [{s.getString}] {out.length}:\n{MessageData.joinSep msgs.toList "\n\n"}"
 
-#probe_names "Embedding&inl"
-#probe_names "Embedding&Sum"
-#probe_names "Embedding&sum"
-#probe_names "inl_image"
-#probe_types "measurable_inl"
-#probe_names "measurableSet_inl"
-#probe_types "MeasureTheory.hasSum_integral_measure"
-#probe_types "MeasureTheory.integral_dirac"
-#probe_types "MeasureTheory.integral_countable"
-#probe_types "MeasureTheory.count_real_singleton"
-#print MeasureTheory.Measure.count
-#probe_types "MeasureTheory.integral_map"
-#probe_types "MeasureTheory.integrable_map_measure"
-#probe_types "MeasureTheory.Measure.le_add_right"
+#probe_types "MeasureTheory.continuous_of_dominated"
+#probe_types "MeasureTheory.norm_integral_le_of_norm_le"
+#probe_types "sq_le_sq'"
