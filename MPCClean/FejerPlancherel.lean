@@ -8,7 +8,7 @@ import MPCClean.GMSplit
 
 G2 (`PrimesToFejerStatement`, `GMConverseSplit.lean`) is the one named input left in the backbone
 `fNearOne_of_avgPair_g2` (`ZetaGrowth.lean`) besides RH and the open hypothesis `AvgPairHyp η`.
-Its route (Goldston–Montgomery 1987; Goldston's notes, arXiv math/0412313, §9, eqs. 9.6–9.9;
+Its route (Goldston–Montgomery 1987; Goldston's notes, arXiv math/0412313, §9;
 Chan, arXiv math/0206292, §4) passes from the zeros to the primes by the explicit formula and then
 from a Fejér integral of a Dirichlet series to short-interval mean squares by Plancherel. This file
 proves the Plancherel step, in a form general enough for the explicit formula's mixture of prime

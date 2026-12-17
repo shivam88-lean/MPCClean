@@ -358,7 +358,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `1 + δ = e^{2κ}`). States, without proof, the two classical RH inputs the rest of G2 needs besides
   `ExplicitFormulaLemmaStatement`: `VonKochStatement` (`|ψ(x) - x| ≤ C √x log² x`) and
   `SaffariVaughanBoundStatement` (`I(X, δ) ≤ C δ X² log²(2/δ)` for `0 < δ ≤ 1`, Saffari–Vaughan
-  1977). The identity is applied to the explicit formula's measure in `G2Plancherel.lean` (run 35);
+  1977). The identity is applied to the explicit formula's prime-minus-main-term side in
+  `G2Plancherel.lean` (run 35);
   G2 itself is not yet derived in Lean. Classical, only formalized here.
 - `MPCClean/G2Plancherel.lean`: run 35, angle 13 step 24, G2b. Applies `fejerPlancherel_measure` to
   the prime-minus-main-term side of Montgomery's explicit formula, a measure on `ℕ ⊕ ℝ`
