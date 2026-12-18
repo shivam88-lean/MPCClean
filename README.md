@@ -445,7 +445,12 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   without RH (`integrableOn_weighted_relDelta_sq_uncond`), and G2d holds unconditionally
   (`g2d_uncond`: `∫_ℝ a(e^u/X)² Δ_κ(e^u)² du = 4X³ ∫_{Y>X} I₀(Y) Y⁻⁵ dY` for `X > 0`, `κ ≥ 0`).
   The bridge to Goldston's `relVar` with `δ = e^{2κ} - 1`: `I₀(Y) = relVar Y δ + ∫_{(0,1]} Δ²` for
-  `Y ≥ 1` (`integral_Ioc_relDelta_sq_eq`), hence `g2d_relVar` (`X ≥ 1`, `κ ≥ 0`). Classical
+  `Y ≥ 1` (`integral_Ioc_relDelta_sq_eq`), hence `g2d_relVar` (`X ≥ 1`, `κ ≥ 0`). Inputs for G2e, all
+  unconditional: `u ↦ a(e^u/X)² Δ_κ(e^u)²` is integrable (`integrable_weighted_windowDelta_sq_uncond`),
+  `Y ↦ I₀(Y) Y⁻⁵` and `Y ↦ relVar(Y, δ) Y⁻⁵` are integrable on `(X, ∞)`
+  (`integrableOn_I0_mul_inv_pow_five`, `integrableOn_relVar_mul_inv_pow_five`),
+  `∫_{(0,1]} Δ² ≤ ((log 4 + 5) e^{2κ})²` (`integral_Ioc_zero_one_relDelta_sq_le`) and
+  `∫_{Y>c} Y⁻³ dY = c⁻²/2` (`integral_Ioi_inv_pow_three`). Classical
   (Goldston–Montgomery 1987; Goldston's notes §9), only formalized; nothing here bears on
   `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a

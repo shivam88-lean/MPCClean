@@ -21,11 +21,17 @@ measure-theory `Prop` `TonelliWeightStatement`. This file proves it and draws th
   `ψ(x) ≤ (log 4 + 4)x` (`relDelta_sq_le`, `integrableOn_weighted_relDelta_sq_uncond`). So G2d holds
   unconditionally (`g2d_uncond`):
   `∫_ℝ a(e^u/X)² Δ_κ(e^u)² du = 4X³ ∫_{Y>X} I₀(Y) Y⁻⁵ dY`, `I₀(Y) = ∫_{(0,Y]} Δ²`;
-  `g2d_holds` is the same under the hypotheses of `g2d_of_tonelli`.
+  `g2d_holds` is the same under the hypotheses of `g2d_of_tonelli`. Also unconditional: the
+  `u`-side integrability (`integrable_weighted_windowDelta_sq_uncond`) and the integrability of the
+  right side, `Y ↦ I₀(Y) Y⁻⁵` on `(X, ∞)` (`integrableOn_tonelli_rhs`,
+  `integrableOn_I0_mul_inv_pow_five`).
 * The bridge to Goldston's `relVar` (eq. 9.1): with `δ = e^{2κ} - 1`, for `Y ≥ 1`,
   `I₀(Y) = relVar Y δ + ∫_{(0,1]} Δ²` (`integral_Ioc_relDelta_sq_eq`), so
   `∫_ℝ a(e^u/X)² Δ_κ(e^u)² du = 4X³ ∫_{Y>X} (relVar Y δ + ∫_{(0,1]} Δ²) Y⁻⁵ dY` for `X ≥ 1`
-  (`g2d_relVar`), Goldston's eq. 9.9 form with the unit interval split off.
+  (`g2d_relVar`), Goldston's eq. 9.9 form with the unit interval split off. For G2e:
+  `Y ↦ relVar(Y, δ) Y⁻⁵` is integrable on `(X, ∞)` for `X ≥ 1` (`integrableOn_relVar_mul_inv_pow_five`),
+  `∫_{(0,1]} Δ² ≤ ((log 4 + 5) e^{2κ})²` (`integral_Ioc_zero_one_relDelta_sq_le`), and
+  `∫_{Y>c} Y⁻³ dY = c⁻²/2` (`integral_Ioi_inv_pow_three`).
 
 Classical (Goldston–Montgomery 1987; Goldston's notes, arXiv math/0412313, §9), only formalized.
 Nothing here bears on whether `AvgPairHyp η` (the core barrier) holds.
@@ -61,6 +67,25 @@ theorem integral_Ioi_inv_pow_five {c : ℝ} (hc : 0 < c) :
     neg_div_neg_eq]
   norm_num
 
+/-- `Y ↦ Y⁻³` is integrable on `(c, ∞)` for `c > 0`. -/
+theorem integrableOn_inv_pow_three {c : ℝ} (hc : 0 < c) :
+    IntegrableOn (fun Y : ℝ => Y⁻¹ ^ 3) (Ioi c) := by
+  have h : IntegrableOn (fun Y : ℝ => Y ^ (-((3 : ℕ) : ℝ))) (Ioi c) :=
+    integrableOn_Ioi_rpow_of_lt (by norm_num) hc
+  exact h.congr_fun (fun Y hY => ton_rpow_neg_natCast (lt_trans hc hY).le 3) measurableSet_Ioi
+
+/-- `∫_{Y>c} Y⁻³ dY = c⁻²/2` for `c > 0` (the kernel of G2e's main term `½ δ Y² log(1/δ)`). -/
+theorem integral_Ioi_inv_pow_three {c : ℝ} (hc : 0 < c) :
+    ∫ Y in Ioi c, Y⁻¹ ^ 3 = c⁻¹ ^ 2 / 2 := by
+  have e : ∫ Y in Ioi c, Y⁻¹ ^ 3 = ∫ Y in Ioi c, Y ^ (-((3 : ℕ) : ℝ)) := by
+    refine integral_congr_ae ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with Y hY
+    exact (ton_rpow_neg_natCast (lt_trans hc hY).le 3).symm
+  have h2 : -((3 : ℕ) : ℝ) + 1 = -((2 : ℕ) : ℝ) := by norm_num
+  rw [e, integral_Ioi_rpow_of_lt (by norm_num) hc, h2, ton_rpow_neg_natCast hc.le 2,
+    neg_div_neg_eq]
+  norm_num
+
 /-! ## The Tonelli kernel -/
 
 /-- The Tonelli kernel: `K_g(y, Y) = g(y) Y⁻⁵` for `0 < y < Y`, and `0` otherwise. -/
@@ -77,18 +102,17 @@ theorem tonKer_nonneg {g : ℝ → ℝ} (hg : ∀ y, 0 ≤ g y) (y Y : ℝ) : 0 
 theorem tonKer_left (g : ℝ → ℝ) {y : ℝ} (hy : 0 < y) (Y : ℝ) :
     tonKer g y Y = g y * (Ioi y).indicator (fun Y : ℝ => Y⁻¹ ^ 5) Y := by
   unfold tonKer
-  by_cases h : y < Y
-  · rw [if_pos (show 0 < y ∧ y < Y from ⟨hy, h⟩), Set.indicator_of_mem (show Y ∈ Ioi y from h)]
-  · rw [if_neg (show ¬(0 < y ∧ y < Y) from fun hh => h hh.2),
-      Set.indicator_of_notMem (show Y ∉ Ioi y from h), mul_zero]
+  split_ifs with hc
+  · rw [Set.indicator_of_mem (show Y ∈ Ioi y from hc.2)]
+  · rw [Set.indicator_of_notMem (show Y ∉ Ioi y from fun h' => hc ⟨hy, h'⟩), mul_zero]
 
 /-- The `y`-section of the kernel is `1{0 < y < Y} g(y) Y⁻⁵`. -/
 theorem tonKer_right (g : ℝ → ℝ) (y Y : ℝ) :
     tonKer g y Y = (Ioo 0 Y).indicator g y * Y⁻¹ ^ 5 := by
   unfold tonKer
-  by_cases h : 0 < y ∧ y < Y
-  · rw [if_pos h, Set.indicator_of_mem (show y ∈ Ioo 0 Y from h)]
-  · rw [if_neg h, Set.indicator_of_notMem (show y ∉ Ioo 0 Y from h), zero_mul]
+  split_ifs with h
+  · rw [Set.indicator_of_mem (show y ∈ Ioo 0 Y from h)]
+  · rw [Set.indicator_of_notMem (show y ∉ Ioo 0 Y from h), zero_mul]
 
 theorem measurable_tonKer {g : ℝ → ℝ} (hg : Measurable g) :
     Measurable (Function.uncurry (tonKer g)) := by
@@ -180,7 +204,8 @@ theorem tonelliWeight_holds : TonelliWeightStatement := by
     integral_congr_ae (ae_of_all _ (fun Y => integral_tonKer_right g Y))
   rw [hL, integral_const_mul, hswap, hR]
 
-/-- **G2d** under the hypotheses of `g2d_of_tonelli`, with the Tonelli input proved. -/
+/-- **G2d** under the hypotheses of `g2d_of_tonelli`, with the Tonelli input proved. Superseded by
+`g2d_uncond` below, which needs neither RH nor `VonKochStatement` and holds for `X > 0`, `κ ≥ 0`. -/
 theorem g2d_holds (hVK : VonKochStatement) (hRH : RiemannHypothesis) {X : ℝ} (hX : 2 ≤ X)
     {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) :
     ∫ u, contWeight X (Real.exp u) ^ 2 * windowDelta κ u ^ 2
@@ -274,6 +299,33 @@ theorem g2d_uncond {X : ℝ} (hX : 0 < X) {κ : ℝ} (hκ : 0 ≤ κ) :
   exact tonelliWeight_holds X hX (fun y => relDelta κ y ^ 2) ((measurable_relDelta κ).pow_const 2)
     (fun y => sq_nonneg _) (integrableOn_weighted_relDelta_sq_uncond hX hκ)
 
+/-- The `u`-side integrand of G2d is integrable for `X > 0` and `κ ≥ 0`, without RH. -/
+theorem integrable_weighted_windowDelta_sq_uncond {X : ℝ} (hX : 0 < X) {κ : ℝ} (hκ : 0 ≤ κ) :
+    Integrable (fun u => contWeight X (Real.exp u) ^ 2 * windowDelta κ u ^ 2) := by
+  have h := (integrableOn_Ioi_iff_integrable_exp_mul
+    (fun y => relDelta κ y ^ 2 * psWeight X y)).mp (integrableOn_weighted_relDelta_sq_uncond hX hκ)
+  refine h.congr (ae_of_all _ (fun u => ?_))
+  show Real.exp u * (relDelta κ (Real.exp u) ^ 2 * psWeight X (Real.exp u))
+    = contWeight X (Real.exp u) ^ 2 * windowDelta κ u ^ 2
+  rw [contWeight_sq_eq_mul_psWeight hX (Real.exp_pos u), windowDelta_eq_relDelta]
+  ring
+
+/-- The right side of `TonelliWeightStatement` is a genuine integral: under its hypotheses,
+`Y ↦ (∫_{(0,Y]} g) Y⁻⁵` is integrable on `(X, ∞)` (the `Y`-marginal of the kernel). -/
+theorem integrableOn_tonelli_rhs {X : ℝ} (hX : 0 < X) {g : ℝ → ℝ} (hgm : Measurable g)
+    (hg : ∀ y, 0 ≤ g y) (hint : IntegrableOn (fun y => g y * psWeight X y) (Ioi 0)) :
+    IntegrableOn (fun Y => (∫ y in Ioc 0 Y, g y) * Y⁻¹ ^ 5) (Ioi X) := by
+  refine (integrable_tonKer hX hgm hg hint).integral_prod_right.congr (ae_of_all _ (fun Y => ?_))
+  show ∫ y in Ioi (0 : ℝ), tonKer g y Y = (∫ y in Ioc 0 Y, g y) * Y⁻¹ ^ 5
+  exact integral_tonKer_right g Y
+
+/-- `Y ↦ I₀(Y) Y⁻⁵` is integrable on `(X, ∞)` for `X > 0`, `κ ≥ 0`, with `I₀(Y) = ∫_{(0,Y]} Δ²`. -/
+theorem integrableOn_I0_mul_inv_pow_five {X : ℝ} (hX : 0 < X) {κ : ℝ} (hκ : 0 ≤ κ) :
+    IntegrableOn (fun Y => (∫ y in Ioc 0 Y, relDelta κ y ^ 2) * Y⁻¹ ^ 5) (Ioi X) :=
+  integrableOn_tonelli_rhs (g := fun y => relDelta κ y ^ 2) hX
+    ((measurable_relDelta κ).pow_const 2) (fun _ => sq_nonneg _)
+    (integrableOn_weighted_relDelta_sq_uncond hX hκ)
+
 /-! ## The bridge to `relVar` -/
 
 /-- With `δ = e^{2κ} - 1`, Goldston's integrand `(ψ((1 + δ)y) - ψ(y) - δy)²` is `Δ(y)²`. -/
@@ -322,6 +374,46 @@ theorem integral_Ioc_relDelta_sq_eq {κ : ℝ} (hκ : 0 ≤ κ) {Y : ℝ} (hY : 
     ← intervalIntegral.integral_add_adjacent_intervals h01 h1Y]
   ring
 
+/-- The unit-interval constant `c₀ = ∫_{(0,1]} Δ²` is at most `((log 4 + 5) e^{2κ})²` for `κ ≥ 0`. -/
+theorem integral_Ioc_zero_one_relDelta_sq_le {κ : ℝ} (hκ : 0 ≤ κ) :
+    ∫ y in Ioc 0 1, relDelta κ y ^ 2 ≤ ((Real.log 4 + 5) * Real.exp (2 * κ)) ^ 2 := by
+  have hconst : IntegrableOn (fun _ : ℝ => ((Real.log 4 + 5) * Real.exp (2 * κ)) ^ 2)
+      (Ioc 0 1) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mp intervalIntegrable_const
+  have hle : ∫ y in Ioc 0 1, relDelta κ y ^ 2
+      ≤ ∫ y in Ioc (0 : ℝ) 1, ((Real.log 4 + 5) * Real.exp (2 * κ)) ^ 2 := by
+    refine setIntegral_mono_on (integrableOn_relDelta_sq_Ioc hκ le_rfl 1) hconst
+      measurableSet_Ioc (fun y hy => ?_)
+    have hy0 : 0 < y := hy.1
+    have hy1 : y ≤ 1 := hy.2
+    have hy2 : y ^ 2 ≤ 1 := by nlinarith
+    calc relDelta κ y ^ 2 ≤ ((Real.log 4 + 5) * Real.exp (2 * κ) * y) ^ 2 :=
+          relDelta_sq_le hκ hy0.le
+      _ = ((Real.log 4 + 5) * Real.exp (2 * κ)) ^ 2 * y ^ 2 := by ring
+      _ ≤ ((Real.log 4 + 5) * Real.exp (2 * κ)) ^ 2 * 1 :=
+          mul_le_mul_of_nonneg_left hy2 (sq_nonneg _)
+      _ = ((Real.log 4 + 5) * Real.exp (2 * κ)) ^ 2 := mul_one _
+  have hval : ∫ y in Ioc (0 : ℝ) 1, ((Real.log 4 + 5) * Real.exp (2 * κ)) ^ 2
+      = ((Real.log 4 + 5) * Real.exp (2 * κ)) ^ 2 := by
+    rw [← intervalIntegral.integral_of_le zero_le_one, intervalIntegral.integral_const, sub_zero,
+      one_smul]
+  linarith
+
+/-- `Y ↦ relVar(Y, δ) Y⁻⁵` is integrable on `(X, ∞)` for `X ≥ 1`, `κ ≥ 0`, `δ = e^{2κ} - 1`. -/
+theorem integrableOn_relVar_mul_inv_pow_five {X : ℝ} (hX : 1 ≤ X) {κ : ℝ} (hκ : 0 ≤ κ) :
+    IntegrableOn (fun Y => relVar Y (Real.exp (2 * κ) - 1) * Y⁻¹ ^ 5) (Ioi X) := by
+  have hX0 : 0 < X := by linarith
+  have h1 := integrableOn_I0_mul_inv_pow_five hX0 hκ
+  have h2 : IntegrableOn (fun Y : ℝ => (∫ y in Ioc 0 1, relDelta κ y ^ 2) * Y⁻¹ ^ 5) (Ioi X) :=
+    Integrable.const_mul (integrableOn_inv_pow_five hX0) _
+  refine (Integrable.sub h1 h2).congr ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with Y hY
+  have hXY : X < Y := hY
+  show (∫ y in Ioc 0 Y, relDelta κ y ^ 2) * Y⁻¹ ^ 5 - (∫ y in Ioc 0 1, relDelta κ y ^ 2) * Y⁻¹ ^ 5
+    = relVar Y (Real.exp (2 * κ) - 1) * Y⁻¹ ^ 5
+  rw [integral_Ioc_relDelta_sq_eq hκ (hX.trans hXY.le)]
+  ring
+
 /-- **G2d in Goldston's `relVar` form**, unconditional: for `X ≥ 1` and `κ ≥ 0`, with
 `δ = e^{2κ} - 1`, `∫_ℝ a(e^u/X)² Δ_κ(e^u)² du = 4X³ ∫_{Y>X} (relVar Y δ + ∫_{(0,1]} Δ²) Y⁻⁵ dY`. -/
 theorem g2d_relVar {X : ℝ} (hX : 1 ≤ X) {κ : ℝ} (hκ : 0 ≤ κ) :
@@ -342,6 +434,8 @@ end MPCClean
 #print axioms MPCClean.ton_rpow_neg_natCast
 #print axioms MPCClean.integrableOn_inv_pow_five
 #print axioms MPCClean.integral_Ioi_inv_pow_five
+#print axioms MPCClean.integrableOn_inv_pow_three
+#print axioms MPCClean.integral_Ioi_inv_pow_three
 #print axioms MPCClean.tonKer_nonneg
 #print axioms MPCClean.tonKer_left
 #print axioms MPCClean.tonKer_right
@@ -356,7 +450,12 @@ end MPCClean
 #print axioms MPCClean.measurable_psWeight
 #print axioms MPCClean.integrableOn_weighted_relDelta_sq_uncond
 #print axioms MPCClean.g2d_uncond
+#print axioms MPCClean.integrable_weighted_windowDelta_sq_uncond
+#print axioms MPCClean.integrableOn_tonelli_rhs
+#print axioms MPCClean.integrableOn_I0_mul_inv_pow_five
 #print axioms MPCClean.relDelta_sq_eq
 #print axioms MPCClean.integrableOn_relDelta_sq_Ioc
 #print axioms MPCClean.integral_Ioc_relDelta_sq_eq
+#print axioms MPCClean.integral_Ioc_zero_one_relDelta_sq_le
+#print axioms MPCClean.integrableOn_relVar_mul_inv_pow_five
 #print axioms MPCClean.g2d_relVar
