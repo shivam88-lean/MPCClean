@@ -54,3 +54,4 @@ import MPCClean.G2Plancherel
 import MPCClean.G2Explicit
 import MPCClean.G2WeightRemoval
 import MPCClean.G2WeightIntegral
+import MPCClean.G2PartialSum
