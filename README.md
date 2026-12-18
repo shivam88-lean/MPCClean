@@ -376,8 +376,9 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `integrableOn_fejer_normSq`). G2a is in `G2Explicit.lean` (run 36, conditional on
   `ExplicitFormulaLemmaStatement`); weight removal (G2c) holds window by window in
   `G2WeightRemoval.lean` (run 37), and its `u`-integral holds conditional on RH and
-  `VonKochStatement` (`weightRemoval_of_vonKoch`, `G2WeightIntegral.lean`, run 38), but partial
-  summation and the asymptotics (G2d–G2e) are not in Lean, so G2 is not yet derived. Classical (Goldston–Montgomery 1987; Goldston's notes §9),
+  `VonKochStatement` (`weightRemoval_of_vonKoch`, `G2WeightIntegral.lean`, run 38), partial summation
+  (G2d) holds up to the stated `TonelliWeightStatement` (`g2d_of_tonelli`, `G2PartialSum.lean`), but the
+  asymptotics (G2e) are not in Lean, so G2 is not yet derived. Classical (Goldston–Montgomery 1987; Goldston's notes §9),
   only formalized here.
 - `MPCClean/G2Explicit.lean`: run 36, angle 13 step 25, G2a. Assuming RH and the stated (unproved)
   input `ExplicitFormulaLemmaStatement`, compares the zero-sum side with the prime side inside the
@@ -420,6 +421,20 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `18432 C₀² κ² X (log X + 4)⁴/(1 + (u - log X)²)` (`weightRemoval_sq_le`), whose integral is `π`
   times the constant (`integral_scaledCauchy`). Classical (Goldston's notes §9; Goldston–Montgomery
   1987), only formalized; nothing here bears on `AvgPairHyp η`.
+- `MPCClean/G2PartialSum.lean`: run 38, angle 13 step 28, G2d (partial summation), first half. With
+  `Δ(y) = ψ(e^{2κ} y) - ψ(y) - (e^{2κ} y - y)` (`relDelta`; `windowDelta κ u = Δ(e^u)`) and
+  `w_X(y) = X³ max(X, y)⁻⁴` (`psWeight`): `a(y/X)² = y w_X(y)` (`contWeight_sq_eq_mul_psWeight`), the
+  change of variables `∫_ℝ e^u g(e^u) du = ∫_{y>0} g` for every `g` and its `L¹` form
+  (`integral_exp_mul_comp_exp`, `integrableOn_Ioi_iff_integrable_exp_mul`, from Mathlib's
+  `integral_image_eq_integral_abs_deriv_smul`), hence
+  `∫_ℝ a(e^u/X)² Δ_κ(e^u)² du = ∫_{y>0} Δ(y)² w_X(y) dy` for `X > 0` (`integral_weighted_windowDelta_sq`).
+  Under RH and `VonKochStatement` the integrand is integrable for `X ≥ 2`, `0 < κ ≤ 1`
+  (`integrable_weighted_windowDelta_sq`, `integrableOn_weighted_relDelta_sq`; the elementary bound
+  `ψ(x) ≪ x` would make this unconditional). States, without proof, `TonelliWeightStatement`
+  (`∫_{y>0} g w_X = 4X³ ∫_{Y>X} (∫_{(0,Y]} g) Y⁻⁵ dY` for measurable `g ≥ 0` with `g w_X ∈ L¹`), and
+  derives G2d from it (`g2d_of_tonelli`: `∫_ℝ a(e^u/X)² Δ_κ(e^u)² du = 4X³ ∫_{Y>X} I₀(Y) Y⁻⁵ dY`,
+  `I₀(Y) = ∫_{(0,Y]} Δ²`, Goldston's eq. 9.9 form). Classical, only formalized; nothing here bears on
+  `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every

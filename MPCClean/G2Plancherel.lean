@@ -44,7 +44,8 @@ Goldston–Montgomery 1987 (Goldston's notes §9; Chan, arXiv math/0206292, §4)
 classical mathematics, only formalized. G2a is proved from `ExplicitFormulaLemmaStatement` in
 `G2Explicit.lean` (run 36); G2c holds window by window (`windowMass_sub_le`,
 `G2WeightRemoval.lean`, run 37) and its `u`-integral holds conditional on RH and `VonKochStatement`
-(`weightRemoval_of_vonKoch`, `G2WeightIntegral.lean`, run 38), but G2d–G2e are not in Lean, and the RH inputs the chain uses (`ExplicitFormulaLemmaStatement`, `VonKochStatement`,
+(`weightRemoval_of_vonKoch`, `G2WeightIntegral.lean`, run 38) and G2d holds up to the stated
+`TonelliWeightStatement` (`g2d_of_tonelli`, `G2PartialSum.lean`), but G2e is not in Lean, and the RH inputs the chain uses (`ExplicitFormulaLemmaStatement`, `VonKochStatement`,
 `SaffariVaughanBoundStatement`) are stated as `Prop`s but not proved. Nothing here bears on whether
 `AvgPairHyp η` (the core barrier) holds.
 -/
