@@ -56,3 +56,4 @@ import MPCClean.G2WeightRemoval
 import MPCClean.G2WeightIntegral
 import MPCClean.G2PartialSum
 import MPCClean.G2Tonelli
+import MPCClean.G2Asymp
