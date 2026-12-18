@@ -101,7 +101,7 @@ every `ε > 0` and all large `X`,
 turns the Fejér integral into the relative prime variance `I(Y, δ)` weighted by `min(Y/X, X/Y)²`,
 which in fact uses only `Y ≥ X` (Goldston's notes, eq. 9.9); near `Y = X` this needs the exact
 explicit formula in `L²(e^{-2|y|} dy)` (or Goldston's Proposition 1), since Chan's truncated form
-does not reach `A₁ = 1`, and for `Y ≥ X (log X/8)^{A₂}`, where `RelVarAsymp A₂` stops applying at
+does not reach `A₁ = 1`, and for `Y ≥ X (log X/5)^{A₂}` (the cut used in `G2Asymp.lean`), where `RelVarAsymp A₂` stops applying at
 the top of the `κ`-range, it needs the RH upper bound `I(Y, δ) ≪ δY² log²(2/δ)` for `0 < δ ≤ 1`
 (Saffari–Vaughan 1977; Chan's eq. (2); `SaffariVaughanBoundStatement`). This exact form (qualitative error, `A₁ = 1`, this `κ`-range)
 is not stated in the literature; run 29's review checked the constants and the range. The upper

@@ -588,7 +588,7 @@ theorem delta_log_sub_le {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hδ1 : Re
 
 /-! ## G2e in κ-form -/
 
-/-- `e^{2κ} ≤ 25/24` for `0 ≤ κ ≤ 1/50`. -/
+/-- `e^{2κ} ≤ 25/24` for `κ ≤ 1/50`. -/
 theorem exp_two_mul_le_of_small {κ : ℝ} (hκ : κ ≤ 1 / 50) : Real.exp (2 * κ) ≤ 25 / 24 := by
   have h := Real.add_one_le_exp (-(2 * κ))
   have hpos := Real.exp_pos (2 * κ)

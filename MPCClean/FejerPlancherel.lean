@@ -593,7 +593,7 @@ def VonKochStatement : Prop :=
 /-- STATEMENT of a known theorem (Saffari–Vaughan 1977, Ann. Inst. Fourier 27; quoted as eq. (2)
 of Chan, arXiv math/0206292, and used by Goldston–Montgomery 1987): under RH,
 `I(X, δ) = ∫₁^X (ψ((1 + δ)y) - ψ(y) - δy)² dy ≤ C δ X² log²(2/δ)` for `0 < δ ≤ 1`. Needed in run
-34's chain for G2 for the tail `Y ≥ X (log X/8)^{A₂}` of `4X³ ∫_X^∞ I(Y, δ) Y⁻⁵ dY`, where
+34's chain for G2 for the tail `Y ≥ X (log X/5)^{A₂}` (the cut used in `G2Asymp.lean`; run 34 wrote `log X/8`) of `4X³ ∫_X^∞ I(Y, δ) Y⁻⁵ dY`, where
 `RelVarAsymp A₂` no longer applies at the top of the `κ`-range. Selberg (1943) proved a related
 RH mean-square bound; the relative form here is Saffari–Vaughan's. Not proved here. -/
 def SaffariVaughanBoundStatement : Prop :=
