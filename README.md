@@ -377,8 +377,9 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `ExplicitFormulaLemmaStatement`); weight removal (G2c) holds window by window in
   `G2WeightRemoval.lean` (run 37), and its `u`-integral holds conditional on RH and
   `VonKochStatement` (`weightRemoval_of_vonKoch`, `G2WeightIntegral.lean`, run 38), partial summation
-  (G2d) holds unconditionally (`g2d_uncond`, `g2d_relVar`, `G2Tonelli.lean`, run 39), but the
-  asymptotics (G2e) are not in Lean, so G2 is not yet derived. Classical (Goldston–Montgomery 1987; Goldston's notes §9),
+  (G2d) holds unconditionally (`g2d_uncond`, `g2d_relVar`, `G2Tonelli.lean`, run 39), and the
+  asymptotics (G2e) hold conditional on RH, `SaffariVaughanBoundStatement` and `RelVarAsymp A₂`
+  (`g2e_holds`, `G2Asymp.lean`, run 40), but their assembly is not in Lean, so G2 is not yet derived. Classical (Goldston–Montgomery 1987; Goldston's notes §9),
   only formalized here.
 - `MPCClean/G2Explicit.lean`: run 36, angle 13 step 25, G2a. Assuming RH and the stated (unproved)
   input `ExplicitFormulaLemmaStatement`, compares the zero-sum side with the prime side inside the
@@ -453,6 +454,19 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `∫_{Y>c} Y⁻³ dY = c⁻²/2` (`integral_Ioi_inv_pow_three`). Classical
   (Goldston–Montgomery 1987; Goldston's notes §9), only formalized; nothing here bears on
   `AvgPairHyp η`.
+- `MPCClean/G2Asymp.lean`: run 40, angle 13 step 30, G2e. With `V(X, δ) = 4X³ ∫_{Y>X} relVar(Y, δ) Y⁻⁵ dY`
+  (`wVar`): if `RelVarAsymp A₂` holds (`A₂ ≥ 1`) and `relVar Y δ ≤ C δ Y² log²(2/δ)` for `Y ≥ 2`,
+  `0 < δ ≤ 1`, then `|V(X, δ) - X δ log(1/δ)| ≤ ε X δ log(1/δ)` for all large `X`, uniformly for
+  `(X log X)⁻¹ ≤ δ ≤ 5 X^{-1/A₂} log² X` (`weightedVarAsymp_of_bound`; cut at `T = X (log X/5)^{A₂}`:
+  the window check `g2e_window`, the main range `g2e_main_range`, the tail `g2e_tail`). The unit-interval
+  term: `∫_ℝ a(e^u/X)² Δ_κ(e^u)² du = V(X, e^{2κ} - 1) + (∫_{(0,1]} Δ²)/X` (`g2d_wVar`). δ against
+  `2κ`: `2κ ≤ e^{2κ} - 1 ≤ 2κ e^{2κ}` and `|δ log(1/δ) - 2κ log(1/κ)| ≤ 2κ (δ log(1/κ) + log 2 + 2κ)`
+  (`exp_two_mul_sub_one_bounds`, `delta_log_sub_le`). G2e in κ-form on G2's range
+  `(2X log X)⁻¹ ≤ κ ≤ 2X^{-1/A₂} log² X`: `|∫_ℝ a(e^u/X)² Δ_κ(e^u)² du - 2Xκ log(1/κ)| ≤ ε Xκ log(1/κ)`
+  (`g2e_kappa_of_bound`). The RH forms, with the bound from `SaffariVaughanBoundStatement`, are
+  `weightedVarAsymp_holds` and `g2e_holds`. `RelVarAsymp A₂` is a hypothesis, as in
+  `PrimesToFejerStatement`. Classical in substance (Goldston–Montgomery 1987; Goldston's notes §9),
+  only formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every

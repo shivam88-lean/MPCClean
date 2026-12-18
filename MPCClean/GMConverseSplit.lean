@@ -117,7 +117,9 @@ run 36 the explicit formula's error (run 34's G2a) is a theorem conditional on R
 `G2WeightRemoval.lean`), and since run 38 its `u`-integral holds too, conditional on RH and
 `VonKochStatement` (`weightRemoval_of_vonKoch`, `G2WeightIntegral.lean`). Partial summation (G2d) holds
 unconditionally since run 39 (`g2d_uncond`, `g2d_relVar`, `G2Tonelli.lean`; its Tonelli input
-`TonelliWeightStatement` is `tonelliWeight_holds`), and the asymptotics (G2e) are not in Lean.
+`TonelliWeightStatement` is `tonelliWeight_holds`), and the asymptotics (G2e) hold since run 40,
+conditional on RH, `SaffariVaughanBoundStatement` and `RelVarAsymp A₂` (`g2e_holds`,
+`weightedVarAsymp_holds`, `G2Asymp.lean`); the assembly of G2a–G2e into this statement is not in Lean.
 That file also states the two other classical RH inputs of run 34's chain for G2,
 `VonKochStatement` and `SaffariVaughanBoundStatement`. -/
 def PrimesToFejerStatement : Prop :=

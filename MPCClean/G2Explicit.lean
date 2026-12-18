@@ -60,7 +60,8 @@ explicit formula), only formalized. Weight removal (G2c) holds window by window 
 (`windowMass_sub_le`, `G2WeightRemoval.lean`), and its `u`-integral since run 38, conditional on RH
 and `VonKochStatement` (`weightRemoval_of_vonKoch`, `G2WeightIntegral.lean`); partial summation (G2d)
 holds unconditionally since run 39 (`g2d_uncond`, `g2d_relVar`, `G2Tonelli.lean`), and the
-asymptotics (G2e) are not in Lean, so G2 is not yet derived. Nothing here bears on whether
+asymptotics (G2e) since run 40, conditional on RH, `SaffariVaughanBoundStatement` and `RelVarAsymp A₂`
+(`g2e_holds`, `G2Asymp.lean`); their assembly into G2 is not in Lean, so G2 is not yet derived. Nothing here bears on whether
 `AvgPairHyp η` (the core barrier) holds.
 -/
 

@@ -26,6 +26,13 @@ This file proves G2e for the main part, the weighted variance
 * **δ against 2κ**: `2κ ≤ e^{2κ} - 1 ≤ 2κ e^{2κ}` (`exp_two_mul_sub_one_bounds`), and for
   `0 < κ ≤ 1` with `δ = e^{2κ} - 1 ≤ 1`,
   `|δ log(1/δ) - 2κ log(1/κ)| ≤ 2κ (δ log(1/κ) + log 2 + 2κ)` (`delta_log_sub_le`).
+* **G2e (κ-form)**, `g2e_kappa_of_bound`: under the same hypotheses, for every `ε > 0` and all
+  large `X`, `|∫_ℝ a(e^u/X)² Δ_κ(e^u)² du - 2Xκ log(1/κ)| ≤ ε Xκ log(1/κ)` uniformly on G2's range
+  `(2X log X)⁻¹ ≤ κ ≤ 2X^{-1/A₂} log² X`. It combines the δ-form at `δ = e^{2κ} - 1`, the
+  unit-interval term (at most `100/X`, against `Xκ log(1/κ) ≥ 1/(2 log X)`), and `delta_log_sub_le`.
+  `G2eStatement A₂` is the RH form; it holds (`g2e_holds`). With G2a–G2c (`g2a_window_of_explicitFormula`,
+  `g2b_holds`, `weightRemoval_of_vonKoch`) this gives G2's main term `(π/4) · 2κ log(1/κ)`; that
+  assembly into `PrimesToFejerStatement` is not done here.
 
 Classical in substance (Goldston–Montgomery 1987; Goldston's notes, arXiv math/0412313, §9),
 only formalized. `RelVarAsymp A₂` is a hypothesis here, as in `PrimesToFejerStatement`; nothing in
@@ -95,9 +102,7 @@ theorem eventually_small_range {A₂ : ℝ} (hA : 0 < A₂) {η : ℝ} (hη : 0 
   have e : X ^ (1 / A₂) = X ^ (1 / (2 * A₂)) * X ^ (1 / (2 * A₂)) := by
     rw [← Real.rpow_add hX0]
     congr 1
-    first
-      | ring
-      | (field_simp; ring)
+    ring
   have hsq : Real.log X ^ 2 ≤ c ^ 2 * X ^ (1 / A₂) := by
     calc Real.log X ^ 2 ≤ (c * X ^ (1 / (2 * A₂))) ^ 2 := pow_le_pow_left₀ hl0 hl 2
       _ = c ^ 2 * X ^ (1 / A₂) := by rw [e]; ring
@@ -529,8 +534,8 @@ theorem g2d_wVar {X : ℝ} (hX : 1 ≤ X) {κ : ℝ} (hκ : 0 ≤ κ) :
   rw [show 4 * X ^ 3 * (A + c * (X⁻¹ ^ 4 / 4)) = 4 * X ^ 3 * A + c * (X ^ 3 * X⁻¹ ^ 4) by ring,
     hXi]
 
-/-- `2κ ≤ e^{2κ} - 1 ≤ 2κ e^{2κ}` for `κ ≥ 0`. -/
-theorem exp_two_mul_sub_one_bounds {κ : ℝ} (hκ : 0 ≤ κ) :
+/-- `2κ ≤ e^{2κ} - 1 ≤ 2κ e^{2κ}` for every real `κ`. -/
+theorem exp_two_mul_sub_one_bounds (κ : ℝ) :
     2 * κ ≤ Real.exp (2 * κ) - 1 ∧ Real.exp (2 * κ) - 1 ≤ 2 * κ * Real.exp (2 * κ) := by
   constructor
   · linarith [Real.add_one_le_exp (2 * κ)]
@@ -548,7 +553,7 @@ theorem delta_log_sub_le {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hδ1 : Re
     |(Real.exp (2 * κ) - 1) * Real.log (1 / (Real.exp (2 * κ) - 1))
         - 2 * κ * Real.log (1 / κ)|
       ≤ 2 * κ * ((Real.exp (2 * κ) - 1) * Real.log (1 / κ) + Real.log 2 + 2 * κ) := by
-  obtain ⟨hlo, hhi⟩ := exp_two_mul_sub_one_bounds hκ0.le
+  obtain ⟨hlo, hhi⟩ := exp_two_mul_sub_one_bounds κ
   have hE : 0 < Real.exp (2 * κ) := Real.exp_pos _
   have hlogE : Real.log (Real.exp (2 * κ)) = 2 * κ := Real.log_exp _
   generalize hd : Real.exp (2 * κ) - 1 = δ at hlo hhi hδ1 ⊢
@@ -581,6 +586,197 @@ theorem delta_log_sub_le {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hδ1 : Re
   · linarith
   · linarith
 
+/-! ## G2e in κ-form -/
+
+/-- `e^{2κ} ≤ 25/24` for `0 ≤ κ ≤ 1/50`. -/
+theorem exp_two_mul_le_of_small {κ : ℝ} (hκ : κ ≤ 1 / 50) : Real.exp (2 * κ) ≤ 25 / 24 := by
+  have h := Real.add_one_le_exp (-(2 * κ))
+  have hpos := Real.exp_pos (2 * κ)
+  have he : Real.exp (-(2 * κ)) * Real.exp (2 * κ) = 1 := by
+    rw [← Real.exp_add]
+    simp
+  have h2 := mul_le_mul_of_nonneg_right h hpos.le
+  have h3 : 24 / 25 * Real.exp (2 * κ) ≤ (-(2 * κ) + 1) * Real.exp (2 * κ) :=
+    mul_le_mul_of_nonneg_right (by linarith) hpos.le
+  linarith
+
+/-- **G2e (κ-form)**: under the hypotheses of `weightedVarAsymp_of_bound`, for every `ε > 0` and
+all large `X`, `|∫_ℝ a(e^u/X)² Δ_κ(e^u)² du - 2Xκ log(1/κ)| ≤ ε Xκ log(1/κ)` uniformly on G2's
+range `(2X log X)⁻¹ ≤ κ ≤ 2X^{-1/A₂} log² X`. With G2a–G2c this is G2's main term
+`(π/4) · 2κ log(1/κ) = (π/2) κ log(1/κ)`. -/
+theorem g2e_kappa_of_bound {A₂ : ℝ} (hA : 1 ≤ A₂) (hRV : RelVarAsymp A₂) {C : ℝ}
+    (hC : ∀ Y : ℝ, 2 ≤ Y → ∀ δ : ℝ, 0 < δ → δ ≤ 1 →
+      relVar Y δ ≤ C * δ * Y ^ 2 * Real.log (2 / δ) ^ 2) :
+    ∀ ε > 0, ∃ X₀ : ℝ, ∀ X ≥ X₀, ∀ κ : ℝ, (2 * X * Real.log X)⁻¹ ≤ κ →
+      κ ≤ 2 * X ^ (-(1 / A₂)) * Real.log X ^ 2 →
+      |(∫ u, contWeight X (Real.exp u) ^ 2 * windowDelta κ u ^ 2)
+          - 2 * X * κ * Real.log (1 / κ)| ≤ ε * X * κ * Real.log (1 / κ) := by
+  intro ε hε
+  have hA0 : 0 < A₂ := by linarith
+  obtain ⟨X₁, hX₁⟩ := weightedVarAsymp_of_bound hA hRV hC (ε / 12) (by linarith)
+  obtain ⟨N, hN⟩ : ∃ N : ℝ, N = 16 / ε + 1 := ⟨_, rfl⟩
+  obtain ⟨η, hη⟩ : ∃ η : ℝ, η = min (1 / 20) (min (ε / 8) (Real.exp (-N))) := ⟨_, rfl⟩
+  have hη0 : 0 < η := by
+    rw [hη]
+    exact lt_min (by norm_num) (lt_min (by linarith) (Real.exp_pos _))
+  have hη1 : η ≤ 1 / 20 := by
+    rw [hη]
+    exact min_le_left _ _
+  have hη2 : η ≤ ε / 8 := by
+    rw [hη]
+    exact (min_le_right _ _).trans (min_le_left _ _)
+  have hη3 : η ≤ Real.exp (-N) := by
+    rw [hη]
+    exact (min_le_right _ _).trans (min_le_right _ _)
+  obtain ⟨X₀, hX₀⟩ := eventually_atTop.mp
+    ((((eventually_ge_atTop X₁).and (eventually_ge_atTop (Real.exp 5))).and
+      (eventually_small_range hA0 hη0)).and
+      (Real.isLittleO_log_id_atTop.def (show (0 : ℝ) < ε / 800 by linarith)))
+  refine ⟨X₀, fun X hX κ hκ1 hκ2 => ?_⟩
+  obtain ⟨⟨⟨hXX₁, hXe⟩, hsmall⟩, hlogX⟩ := hX₀ X hX
+  have hX0 : 0 < X := (Real.exp_pos 5).trans_le hXe
+  have hl5 : 5 ≤ Real.log X := by
+    have h := Real.log_le_log (Real.exp_pos 5) hXe
+    rwa [Real.log_exp] at h
+  have hX1 : 1 ≤ X := by linarith [Real.add_one_le_exp (5 : ℝ)]
+  have hlX0 : 0 < Real.log X := by linarith
+  have hXl2 : 0 < 2 * X * Real.log X := mul_pos (mul_pos two_pos hX0) hlX0
+  have hκ0 : 0 < κ := (inv_pos.mpr hXl2).trans_le hκ1
+  have hm0 : 0 ≤ X ^ (-(1 / A₂)) * Real.log X ^ 2 :=
+    mul_nonneg (Real.rpow_nonneg hX0.le _) (sq_nonneg _)
+  -- κ is small
+  have hκη : κ ≤ 2 / 5 * η := by linarith
+  have hκs : κ ≤ 1 / 50 := by linarith
+  have hE := exp_two_mul_le_of_small hκs
+  have hEpos := Real.exp_pos (2 * κ)
+  obtain ⟨hlo, hhi⟩ := exp_two_mul_sub_one_bounds κ
+  obtain ⟨δ, hδ⟩ : ∃ δ : ℝ, δ = Real.exp (2 * κ) - 1 := ⟨_, rfl⟩
+  rw [← hδ] at hlo hhi
+  have hδ0 : 0 < δ := by linarith
+  have hδκ : δ ≤ 25 / 12 * κ := by
+    have := mul_le_mul_of_nonneg_left hE (by linarith : (0 : ℝ) ≤ 2 * κ)
+    linarith
+  -- δ lies in the δ-form range
+  have hδr1 : (X * Real.log X)⁻¹ ≤ δ := by
+    have e : (X * Real.log X)⁻¹ = 2 * (2 * X * Real.log X)⁻¹ := by
+      rw [show 2 * X * Real.log X = 2 * (X * Real.log X) by ring, mul_inv (2 : ℝ) (X * Real.log X),
+        ← mul_assoc, mul_inv_cancel₀ (two_ne_zero : (2 : ℝ) ≠ 0), one_mul]
+    rw [e]
+    linarith
+  have hδr2 : δ ≤ 5 * X ^ (-(1 / A₂)) * Real.log X ^ 2 := by linarith
+  have hδη : δ ≤ η := hδr2.trans hsmall
+  have hδ1 : δ ≤ 1 := by linarith
+  have hδε : δ ≤ ε / 8 := hδη.trans hη2
+  -- the δ-form
+  have hW := hX₁ X hXX₁ δ hδr1 hδr2
+  -- the unit-interval term
+  have hG := g2d_wVar hX1 hκ0.le
+  rw [← hδ] at hG
+  have hc0 : 0 ≤ ∫ y in Ioc (0 : ℝ) 1, relDelta κ y ^ 2 :=
+    setIntegral_nonneg measurableSet_Ioc (fun y _ => sq_nonneg _)
+  have hc1 := integral_Ioc_zero_one_relDelta_sq_le hκ0.le
+  have hlog4 : Real.log 4 ≤ 3 := by
+    have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 4 by norm_num)
+    linarith
+  have hlog4' : 0 ≤ Real.log 4 := Real.log_nonneg (by norm_num)
+  have hB : ((Real.log 4 + 5) * Real.exp (2 * κ)) ^ 2 ≤ 100 := by
+    have h1 : (Real.log 4 + 5) * Real.exp (2 * κ) ≤ 8 * (25 / 24) :=
+      mul_le_mul (by linarith) hE hEpos.le (by norm_num)
+    have h2 : 0 ≤ (Real.log 4 + 5) * Real.exp (2 * κ) := mul_nonneg (by linarith) hEpos.le
+    have h3 := mul_le_mul h1 h1 h2 (by norm_num : (0 : ℝ) ≤ 8 * (25 / 24))
+    linarith
+  -- `log(1/κ)` is large
+  have hκN : κ ≤ Real.exp (-N) := by linarith
+  have hLN : N ≤ Real.log (1 / κ) := by
+    have h1 := one_div_le_one_div_of_le hκ0 hκN
+    rw [Real.exp_neg, one_div (Real.exp N)⁻¹, inv_inv] at h1
+    have h2 := Real.log_le_log (Real.exp_pos N) h1
+    rwa [Real.log_exp] at h2
+  have h16 : 16 / ε ≤ N := by
+    rw [hN]
+    linarith
+  rw [div_le_iff₀ hε] at h16
+  have hL1 : 1 ≤ Real.log (1 / κ) := by
+    have := div_nonneg (by norm_num : (0 : ℝ) ≤ 16) hε.le
+    linarith
+  have hεL : 16 ≤ ε * Real.log (1 / κ) := by
+    have := mul_le_mul_of_nonneg_left hLN hε.le
+    linarith
+  -- the unit-interval term is small
+  have hlogXle : Real.log X ≤ ε / 800 * X := by
+    have h : ‖Real.log X‖ ≤ ε / 800 * ‖X‖ := hlogX
+    rwa [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hlX0, abs_of_pos hX0] at h
+  have hk1 : 1 ≤ 2 * X * Real.log X * κ := by
+    have h := mul_le_mul_of_nonneg_left hκ1 hXl2.le
+    rwa [mul_inv_cancel₀ hXl2.ne'] at h
+  have hk2 : 1 ≤ ε / 400 * X * (X * κ) := by
+    have h := mul_le_mul_of_nonneg_left hlogXle (mul_pos (mul_pos two_pos hX0) hκ0).le
+    linarith
+  have hXi0 : 0 ≤ X⁻¹ := inv_nonneg.mpr hX0.le
+  have hterm2 : (∫ y in Ioc (0 : ℝ) 1, relDelta κ y ^ 2) * X⁻¹
+      ≤ ε / 4 * (X * κ * Real.log (1 / κ)) := by
+    calc (∫ y in Ioc (0 : ℝ) 1, relDelta κ y ^ 2) * X⁻¹ ≤ 100 * X⁻¹ :=
+          mul_le_mul_of_nonneg_right (hc1.trans hB) hXi0
+      _ ≤ 100 * X⁻¹ * (ε / 400 * X * (X * κ)) :=
+          le_mul_of_one_le_right (by linarith) hk2
+      _ = ε / 4 * (X * κ) * (X * X⁻¹) := by ring
+      _ = ε / 4 * (X * κ) := by rw [mul_inv_cancel₀ hX0.ne', mul_one]
+      _ ≤ ε / 4 * (X * κ * Real.log (1 / κ)) :=
+          mul_le_mul_of_nonneg_left (le_mul_of_one_le_right (mul_pos hX0 hκ0).le hL1)
+            (by linarith)
+  have hterm2' : 0 ≤ (∫ y in Ioc (0 : ℝ) 1, relDelta κ y ^ 2) * X⁻¹ := mul_nonneg hc0 hXi0
+  -- δ against 2κ
+  have hconv := delta_log_sub_le hκ0 (by linarith) (by rw [← hδ]; exact hδ1)
+  rw [← hδ] at hconv
+  rw [abs_le] at hconv
+  obtain ⟨hcv1, hcv2⟩ := hconv
+  have hLκ0 : 0 ≤ Real.log (1 / κ) := by linarith
+  have hLδ0 : 0 ≤ Real.log (1 / δ) := Real.log_nonneg (one_le_one_div hδ0 hδ1)
+  have hLδκ : Real.log (1 / δ) ≤ Real.log (1 / κ) :=
+    Real.log_le_log (one_div_pos.mpr hδ0) (one_div_le_one_div_of_le hκ0 (by linarith))
+  have hdl : δ * Real.log (1 / δ) ≤ 25 / 12 * κ * Real.log (1 / κ) :=
+    mul_le_mul hδκ hLδκ hLδ0 (by linarith)
+  have hlog2 : Real.log 2 ≤ 1 := by
+    have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num)
+    linarith
+  have hlog2' : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+  -- products for the final count
+  have hXε : 0 ≤ ε / 12 * X := mul_nonneg (by linarith) hX0.le
+  have P1 : ε / 12 * X * (δ * Real.log (1 / δ)) ≤ ε / 12 * X * (25 / 12 * κ * Real.log (1 / κ)) :=
+    mul_le_mul_of_nonneg_left hdl hXε
+  have P2a := mul_le_mul_of_nonneg_left hcv1 hX0.le
+  have P2b := mul_le_mul_of_nonneg_left hcv2 hX0.le
+  have hXκL : 0 ≤ 2 * X * κ * Real.log (1 / κ) :=
+    mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hX0.le) hκ0.le) hLκ0
+  have P3 := mul_le_mul_of_nonneg_left hδε hXκL
+  have h24 : 2 * Real.log 2 + 4 * κ ≤ ε / 4 * Real.log (1 / κ) := by linarith
+  have P4 := mul_le_mul_of_nonneg_left h24 (mul_pos hX0 hκ0).le
+  have P5 : 0 ≤ ε * (X * κ * Real.log (1 / κ)) :=
+    mul_nonneg hε.le (mul_nonneg (mul_pos hX0 hκ0).le hLκ0)
+  have hWa := abs_le.mp hW
+  obtain ⟨hW1, hW2⟩ := hWa
+  rw [hG, abs_le]
+  constructor
+  · linarith
+  · linarith
+
+/-- STATEMENT of G2e in κ-form, on G2's range: under RH, `SaffariVaughanBoundStatement` and
+`RelVarAsymp A₂`, for every `ε > 0` and all large `X`,
+`|∫_ℝ a(e^u/X)² Δ_κ(e^u)² du - 2Xκ log(1/κ)| ≤ ε Xκ log(1/κ)` uniformly for
+`(2X log X)⁻¹ ≤ κ ≤ 2X^{-1/A₂} log² X`. Proved below (`g2e_holds`). -/
+def G2eStatement (A₂ : ℝ) : Prop :=
+  RiemannHypothesis → SaffariVaughanBoundStatement → RelVarAsymp A₂ →
+    ∀ ε > 0, ∃ X₀ : ℝ, ∀ X ≥ X₀, ∀ κ : ℝ, (2 * X * Real.log X)⁻¹ ≤ κ →
+      κ ≤ 2 * X ^ (-(1 / A₂)) * Real.log X ^ 2 →
+      |(∫ u, contWeight X (Real.exp u) ^ 2 * windowDelta κ u ^ 2)
+          - 2 * X * κ * Real.log (1 / κ)| ≤ ε * X * κ * Real.log (1 / κ)
+
+/-- **G2e (κ-form) holds** for every `A₂ ≥ 1`. -/
+theorem g2e_holds {A₂ : ℝ} (hA : 1 ≤ A₂) : G2eStatement A₂ := by
+  intro hRH hSV hRV
+  obtain ⟨C, hC⟩ := hSV hRH
+  exact g2e_kappa_of_bound hA hRV hC
+
 end MPCClean
 
 #print axioms MPCClean.relVar_nonneg
@@ -596,3 +792,6 @@ end MPCClean
 #print axioms MPCClean.g2d_wVar
 #print axioms MPCClean.exp_two_mul_sub_one_bounds
 #print axioms MPCClean.delta_log_sub_le
+#print axioms MPCClean.exp_two_mul_le_of_small
+#print axioms MPCClean.g2e_kappa_of_bound
+#print axioms MPCClean.g2e_holds
