@@ -59,7 +59,7 @@ version; Goldston's notes §9 sketch it; compare Chan, arXiv math/0206292, §4, 
 explicit formula), only formalized. Weight removal (G2c) holds window by window since run 37
 (`windowMass_sub_le`, `G2WeightRemoval.lean`), and its `u`-integral since run 38, conditional on RH
 and `VonKochStatement` (`weightRemoval_of_vonKoch`, `G2WeightIntegral.lean`); partial summation (G2d)
-holds up to the stated `TonelliWeightStatement` (`g2d_of_tonelli`, `G2PartialSum.lean`), and the
+holds unconditionally since run 39 (`g2d_uncond`, `g2d_relVar`, `G2Tonelli.lean`), and the
 asymptotics (G2e) are not in Lean, so G2 is not yet derived. Nothing here bears on whether
 `AvgPairHyp η` (the core barrier) holds.
 -/

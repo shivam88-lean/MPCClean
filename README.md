@@ -377,7 +377,7 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `ExplicitFormulaLemmaStatement`); weight removal (G2c) holds window by window in
   `G2WeightRemoval.lean` (run 37), and its `u`-integral holds conditional on RH and
   `VonKochStatement` (`weightRemoval_of_vonKoch`, `G2WeightIntegral.lean`, run 38), partial summation
-  (G2d) holds up to the stated `TonelliWeightStatement` (`g2d_of_tonelli`, `G2PartialSum.lean`), but the
+  (G2d) holds unconditionally (`g2d_uncond`, `g2d_relVar`, `G2Tonelli.lean`, run 39), but the
   asymptotics (G2e) are not in Lean, so G2 is not yet derived. Classical (Goldston–Montgomery 1987; Goldston's notes §9),
   only formalized here.
 - `MPCClean/G2Explicit.lean`: run 36, angle 13 step 25, G2a. Assuming RH and the stated (unproved)
@@ -429,11 +429,24 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `integral_image_eq_integral_abs_deriv_smul`), hence
   `∫_ℝ a(e^u/X)² Δ_κ(e^u)² du = ∫_{y>0} Δ(y)² w_X(y) dy` for `X > 0` (`integral_weighted_windowDelta_sq`).
   Under RH and `VonKochStatement` the integrand is integrable for `X ≥ 2`, `0 < κ ≤ 1`
-  (`integrable_weighted_windowDelta_sq`, `integrableOn_weighted_relDelta_sq`; the elementary bound
-  `ψ(x) ≪ x` would make this unconditional). States, without proof, `TonelliWeightStatement`
+  (`integrable_weighted_windowDelta_sq`, `integrableOn_weighted_relDelta_sq`; `G2Tonelli.lean` makes it
+  unconditional with `ψ(x) ≤ (log 4 + 4)x`). States `TonelliWeightStatement` (proved in run 39,
+  `tonelliWeight_holds`)
   (`∫_{y>0} g w_X = 4X³ ∫_{Y>X} (∫_{(0,Y]} g) Y⁻⁵ dY` for measurable `g ≥ 0` with `g w_X ∈ L¹`), and
   derives G2d from it (`g2d_of_tonelli`: `∫_ℝ a(e^u/X)² Δ_κ(e^u)² du = 4X³ ∫_{Y>X} I₀(Y) Y⁻⁵ dY`,
   `I₀(Y) = ∫_{(0,Y]} Δ²`, Goldston's eq. 9.9 form). Classical, only formalized; nothing here bears on
+  `AvgPairHyp η`.
+- `MPCClean/G2Tonelli.lean`: run 39, angle 13 step 29, G2d's second half. The kernel integral
+  `∫_{Y>c} Y⁻⁵ dY = c⁻⁴/4` (`integral_Ioi_inv_pow_five`); the kernel `K_g(y, Y) = g(y) Y⁻⁵ 1{0 < y < Y}`
+  (`tonKer`), its sections (`integral_tonKer_left`: `g(y) max(X, y)⁻⁴/4`; `integral_tonKer_right`:
+  `(∫_{(0,Y]} g) Y⁻⁵`) and its integrability on `(0, ∞) × (X, ∞)` (`integrable_tonKer`); Fubini gives
+  `TonelliWeightStatement` (`tonelliWeight_holds`). Chebyshev's bound `ψ(x) ≤ (log 4 + 4)x` gives
+  `Δ(y)² ≤ ((log 4 + 5) e^{2κ} y)²` (`relDelta_sq_le`), so `Δ² w_X ∈ L¹(0, ∞)` for `X > 0`, `κ ≥ 0`
+  without RH (`integrableOn_weighted_relDelta_sq_uncond`), and G2d holds unconditionally
+  (`g2d_uncond`: `∫_ℝ a(e^u/X)² Δ_κ(e^u)² du = 4X³ ∫_{Y>X} I₀(Y) Y⁻⁵ dY` for `X > 0`, `κ ≥ 0`).
+  The bridge to Goldston's `relVar` with `δ = e^{2κ} - 1`: `I₀(Y) = relVar Y δ + ∫_{(0,1]} Δ²` for
+  `Y ≥ 1` (`integral_Ioc_relDelta_sq_eq`), hence `g2d_relVar` (`X ≥ 1`, `κ ≥ 0`). Classical
+  (Goldston–Montgomery 1987; Goldston's notes §9), only formalized; nothing here bears on
   `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with

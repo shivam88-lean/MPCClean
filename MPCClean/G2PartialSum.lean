@@ -20,7 +20,8 @@ integrand is integrable (`integrable_weighted_windowDelta_sq`: it is at most
 (`integrableOn_weighted_relDelta_sq`). The second equality is Tonelli's theorem with
 `X³ max(X, y)⁻⁴ = 4X³ ∫_{max(X, y)}^∞ Y⁻⁵ dY`; it is stated here as a pure measure-theory `Prop`,
 `TonelliWeightStatement`, and `g2d_of_tonelli` derives G2d from it under RH and `VonKochStatement`.
-`TonelliWeightStatement` is not proved here.
+`TonelliWeightStatement` is not proved here; run 39 proves it in `G2Tonelli.lean`
+(`tonelliWeight_holds`), together with an RH-free G2d (`g2d_uncond`).
 
 Classical (Goldston–Montgomery 1987; Goldston's notes §9), only formalized. Nothing here bears on
 whether `AvgPairHyp η` (the core barrier) holds.
@@ -150,7 +151,7 @@ theorem integrableOn_weighted_relDelta_sq (hVK : VonKochStatement) (hRH : Rieman
 and measurable `g ≥ 0` with `y ↦ g(y) X³ max(X, y)⁻⁴` integrable on `y > 0`,
 `∫_{y>0} g(y) X³ max(X, y)⁻⁴ dy = 4X³ ∫_{Y>X} (∫_{0<y≤Y} g) Y⁻⁵ dY`. True (the integrability
 hypothesis also makes `g` integrable on each `(0, Y]`, since the weight is at least
-`X³ max(X, Y)⁻⁴ > 0` there); not proved here. -/
+`X³ max(X, Y)⁻⁴ > 0` there); proved in `G2Tonelli.lean` (`tonelliWeight_holds`, run 39). -/
 def TonelliWeightStatement : Prop :=
   ∀ X : ℝ, 0 < X → ∀ g : ℝ → ℝ, Measurable g → (∀ y, 0 ≤ g y) →
     IntegrableOn (fun y => g y * psWeight X y) (Ioi 0) →
