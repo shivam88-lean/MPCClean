@@ -42,8 +42,8 @@ The argument (all unconditional except the last item):
 
 `WeightRemovalStatement` states G2c itself, the `u`-integral: under RH, `u ↦ (W_X(u) - AΔ_κ(Y))²`
 is integrable and its integral is at most `C₂ κ² X log⁴ X` for `X ≥ 2`, `0 < κ ≤ 1`. It is not
-proved here: what remains is the measurability of `u ↦ W_X(u)` and the integral of
-`a(Y/X)² Y' log⁴(Y' + 2)` against `du = dY/Y`, and the result would still be conditional on
+proved in this file; `weightRemoval_of_vonKoch` (`G2WeightIntegral.lean`, run 38) proves
+`VonKochStatement → WeightRemovalStatement`, so G2c is conditional on RH and the unproved
 `VonKochStatement`. Everything here is classical (Goldston's notes,
 arXiv math/0412313, §9, the step to eq. 9.9; Goldston–Montgomery 1987), only formalized. Nothing here bears on whether
 `AvgPairHyp η` (the core barrier) holds.
@@ -609,12 +609,12 @@ theorem windowMass_sub_le_of_vonKoch (hVK : VonKochStatement) (hRH : RiemannHypo
 `u ↦ (W_X(u) - a(Y/X) Δ_κ(Y))²` is integrable on `ℝ` and its integral is at most
 `C₂ κ² X log⁴ X` for `X ≥ 2` and `0 < κ ≤ 1` (at `X = 1` the right side is `0`, so `X ≥ 2` is
 needed). The integrability clause keeps the bound from holding only because Lean's integral of a
-non-integrable function is `0`. Not proved here. The pointwise input
-`windowMass_sub_le_of_vonKoch` is itself conditional on RH and the unproved `VonKochStatement`, so
-the theorem to aim for is `VonKochStatement → WeightRemovalStatement`; what remains is the
-measurability of `u ↦ W_X(u)` and the integral `∫ a(Y/X)² Y' log⁴(Y' + 2) du ≪ X log⁴ X`.
-Goldston's notes (§9, after eq. 9.9) quote this step's error as `O(x log⁴ x / T^{3/2})`, by
-Stieltjes integration and the RH form of the prime number theorem. -/
+non-integrable function is `0`. Not proved here: `weightRemoval_of_vonKoch` (`G2WeightIntegral.lean`,
+run 38) proves `VonKochStatement → WeightRemovalStatement`. Goldston's notes (§9, after eq. 9.9)
+quote an error `O(x log⁴ x / T^{3/2})` for this step, by Stieltjes integration and the RH form of the
+prime number theorem; read as the error in the weighted variance of eq. 9.9 (the cross term, by
+Cauchy–Schwarz), not in `∫ (W_X - AΔ_κ)²` itself, which this statement bounds by `κ² X log⁴ X`
+(about `X log⁴ X / T²` for `κ ≍ 1/T`). -/
 def WeightRemovalStatement : Prop :=
   RiemannHypothesis → ∃ C₂ : ℝ, ∀ X : ℝ, 2 ≤ X → ∀ κ : ℝ, 0 < κ → κ ≤ 1 →
     Integrable (fun u => (windowMass X κ u - contWeight X (Real.exp u) * windowDelta κ u) ^ 2) ∧

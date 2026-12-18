@@ -57,8 +57,9 @@ Everything here is classical (Montgomery 1973, Proc. Symp. Pure Math. 24, the co
 with `|A + B|²` inside the integral; Goldston–Montgomery 1987, Progr. Math. 70, the Fejér-weighted
 version; Goldston's notes §9 sketch it; compare Chan, arXiv math/0206292, §4, which uses a truncated
 explicit formula), only formalized. Weight removal (G2c) holds window by window since run 37
-(`windowMass_sub_le`, `G2WeightRemoval.lean`), but its `u`-integral (`WeightRemovalStatement`),
-partial summation and the asymptotics (G2d–G2e) are not in Lean, so G2 is not yet derived. Nothing here bears on whether
+(`windowMass_sub_le`, `G2WeightRemoval.lean`), and its `u`-integral since run 38, conditional on RH
+and `VonKochStatement` (`weightRemoval_of_vonKoch`, `G2WeightIntegral.lean`); partial summation and
+the asymptotics (G2d–G2e) are not in Lean, so G2 is not yet derived. Nothing here bears on whether
 `AvgPairHyp η` (the core barrier) holds.
 -/
 

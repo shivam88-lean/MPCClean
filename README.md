@@ -375,8 +375,9 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   continuous and the Fejér integrand is integrable on `t > 0` (`continuous_primeDirichlet_sub_mainTerm`,
   `integrableOn_fejer_normSq`). G2a is in `G2Explicit.lean` (run 36, conditional on
   `ExplicitFormulaLemmaStatement`); weight removal (G2c) holds window by window in
-  `G2WeightRemoval.lean` (run 37), but its `u`-integral, partial summation and the asymptotics
-  (G2d–G2e) are not in Lean, so G2 is not yet derived. Classical (Goldston–Montgomery 1987; Goldston's notes §9),
+  `G2WeightRemoval.lean` (run 37), and its `u`-integral holds conditional on RH and
+  `VonKochStatement` (`weightRemoval_of_vonKoch`, `G2WeightIntegral.lean`, run 38), but partial
+  summation and the asymptotics (G2d–G2e) are not in Lean, so G2 is not yet derived. Classical (Goldston–Montgomery 1987; Goldston's notes §9),
   only formalized here.
 - `MPCClean/G2Explicit.lean`: run 36, angle 13 step 25, G2a. Assuming RH and the stated (unproved)
   input `ExplicitFormulaLemmaStatement`, compares the zero-sum side with the prime side inside the
@@ -403,10 +404,22 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `M ≥ sup_{[Y, Y']} |E|`, `|W_X(u) - A Δ_κ(Y)| ≤ 24 κ A M` (`windowMass_sub_le`, the window split at
   the kink `v = X`); under RH and the stated (unproved) `VonKochStatement`,
   `|E(v)| ≤ C₀ √v log²(v + 2)` for `v ≥ 0` and so `|W_X(u) - A Δ_κ(Y)| ≤ 24 κ A C₀ √Y' log²(Y' + 2)`
-  (`psiErr_bound_of_vonKoch`, `windowMass_sub_le_of_vonKoch`). States, without proof, the `u`-integral
+  (`psiErr_bound_of_vonKoch`, `windowMass_sub_le_of_vonKoch`). States the `u`-integral
   `WeightRemovalStatement` (`∫ (W_X - A Δ_κ)² du ≤ C₂ κ² X log⁴ X` for `X ≥ 2`, `0 < κ ≤ 1`, with
-  integrability). Classical (Goldston's notes §9, the step to eq. 9.9; Goldston–Montgomery 1987),
-  only formalized; nothing here bears on `AvgPairHyp η`.
+  integrability), proved from `VonKochStatement` in `G2WeightIntegral.lean`. Classical (Goldston's
+  notes §9, the step to eq. 9.9; Goldston–Montgomery 1987), only formalized; nothing here bears on
+  `AvgPairHyp η`.
+- `MPCClean/G2WeightIntegral.lean`: run 38, angle 13 step 27, G2c's `u`-integral.
+  `VonKochStatement → WeightRemovalStatement` (`weightRemoval_of_vonKoch`): under RH and the stated
+  (unproved) `VonKochStatement`, for `X ≥ 2` and `0 < κ ≤ 1`, `u ↦ (W_X(u) - a(e^u/X) Δ_κ(e^u))²` is
+  integrable and its integral is at most `C₂ κ² X log⁴ X`, `C₂ = 18432 · 2401 · π · C₀²`. Inputs:
+  unconditionally `u ↦ W_X(u)` is integrable (`integrable_windowMass`, from `integrable_fWin`: the
+  window mass of an `L¹` density against an s-finite measure has `‖W‖₁ ≤ 2κ‖ρ‖₁`); the majorant
+  `a(Y/X)² Y' log⁴(Y' + 2) ≤ 8 X (log X + 4)⁴ e^{-|u - log X|}` for `X ≥ 2`, `κ ≤ 1`
+  (`weight_sq_majorant`); `e^{-|t|} ≤ 4/(1 + t²)` (`wi_exp_neg_abs_le`), so the integrand is at most
+  `18432 C₀² κ² X (log X + 4)⁴/(1 + (u - log X)²)` (`weightRemoval_sq_le`), whose integral is `π`
+  times the constant (`integral_scaledCauchy`). Classical (Goldston's notes §9; Goldston–Montgomery
+  1987), only formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
