@@ -37,7 +37,7 @@ This file joins them.
    `|P - (π/2)K| ≤ |P - (π/4)W₂| + (π/4)|W₂ - S| + (π/4)|S - 2K| ≤ 12ηK + ε'K ≤ εK`
    with `η = min(1, ε/24)` and `ε' = min(1, ε/2)`. Dividing by `X` gives
    `|I_{f_X}(κ) - (π/2)κ log(1/κ)| ≤ ε κ log(1/κ)`, which is `PrimesToFejerStatement`.
-5. The backbone with G2 replaced by its three inputs (`fNearOne_of_avgPair_three`): RH (inside
+5. The backbone with G2 replaced by its three inputs (`fNearOne_of_avgPair_rhInputs`): RH (inside
    `FNearOne`), `ExplicitFormulaLemmaStatement`, `VonKochStatement`, `SaffariVaughanBoundStatement`
    and `AvgPairHyp η` give `F ≈ 1` on `[1, 1 + η']` for every `0 < η' < η`.
 
@@ -98,8 +98,8 @@ theorem abs_integral_sq_sub_le {f g : ℝ → ℝ} (hf : Integrable (fun u => f 
     (hg : Integrable (fun u => g u ^ 2)) (hfg : Integrable (fun u => (f u - g u) ^ 2)) :
     |(∫ u, f u ^ 2) - ∫ u, g u ^ 2|
       ≤ (∫ u, (f u - g u) ^ 2) + 2 * Real.sqrt ((∫ u, g u ^ 2) * ∫ u, (f u - g u) ^ 2) :=
-  abs_sub_le_of_abs_sqrt_sub_le (integral_nonneg (fun u => sq_nonneg _))
-    (integral_nonneg (fun u => sq_nonneg _)) (integral_nonneg (fun u => sq_nonneg _))
+  abs_sub_le_of_abs_sqrt_sub_le (integral_nonneg (fun _ => sq_nonneg _))
+    (integral_nonneg (fun _ => sq_nonneg _)) (integral_nonneg (fun _ => sq_nonneg _))
     (abs_sqrt_integral_sq_sub_le hf hg hfg)
 
 /-! ## Weight removal into the main term -/
@@ -220,7 +220,7 @@ theorem eventually_rpow_log_six {A : ℝ} (hA : 0 < A) {D : ℝ} (hD : 0 ≤ D) 
     rw [← Real.rpow_natCast, ← Real.rpow_mul hX0.le]
     congr 1
     push_cast
-    first | ring | (field_simp; done) | (field_simp; ring)
+    ring
   have h6 : Real.log X ^ 6 ≤ c ^ 6 * X ^ (1 / A) :=
     calc Real.log X ^ 6 ≤ (c * X ^ (1 / (6 * A))) ^ 6 := pow_le_pow_left₀ hl0 hl 6
       _ = c ^ 6 * X ^ (1 / A) := by rw [mul_pow, e]
@@ -246,6 +246,7 @@ theorem eventually_rpow_log_six {A : ℝ} (hA : 0 < A) {D : ℝ} (hD : 0 ≤ D) 
 
 /-! ## G2's assembly -/
 
+set_option maxHeartbeats 1600000 in
 /-- **G2, `PrimesToFejerStatement`, from three classical RH inputs.**
 `ExplicitFormulaLemmaStatement`, `VonKochStatement` and `SaffariVaughanBoundStatement` give
 `PrimesToFejerStatement`: under RH, for zero data `Γ`, `A₂ ≥ 1` with `RelVarAsymp A₂` and `ε > 0`,
@@ -374,7 +375,9 @@ theorem primesToFejer_of_inputs (hEF : ExplicitFormulaLemmaStatement) (hVK : Von
   have hηK : η * (X * κ * Real.log (1 / κ)) ≤ ε / 24 * (X * κ * Real.log (1 / κ)) :=
     mul_le_mul_of_nonneg_right hη2 hK0.le
   have hη2K : η ^ 2 * (X * κ * Real.log (1 / κ)) ≤ η * (X * κ * Real.log (1 / κ)) := by
-    have h : η ^ 2 ≤ η := by nlinarith
+    have h : η ^ 2 ≤ η := by
+      rw [sq]
+      exact mul_le_of_le_one_left hη0.le hη1
     exact mul_le_mul_of_nonneg_right h hK0.le
   have hηK1 : η * (X * κ * Real.log (1 / κ)) ≤ 1 * (X * κ * Real.log (1 / κ)) :=
     mul_le_mul_of_nonneg_right hη1 hK0.le
@@ -387,7 +390,11 @@ theorem primesToFejer_of_inputs (hEF : ExplicitFormulaLemmaStatement) (hVK : Von
       mul_le_mul hS3 hRK hR0 (by linarith)
     have h2 : (3 * (X * κ * Real.log (1 / κ))) * (η ^ 2 * (X * κ * Real.log (1 / κ)))
         ≤ (2 * η * (X * κ * Real.log (1 / κ))) ^ 2 := by
-      nlinarith [sq_nonneg (η * (X * κ * Real.log (1 / κ)))]
+      have e : (2 * η * (X * κ * Real.log (1 / κ))) ^ 2
+          = (3 * (X * κ * Real.log (1 / κ))) * (η ^ 2 * (X * κ * Real.log (1 / κ)))
+            + (η * (X * κ * Real.log (1 / κ))) ^ 2 := by ring
+      rw [e]
+      exact le_add_of_nonneg_right (sq_nonneg _)
     calc Real.sqrt (S * R) ≤ Real.sqrt ((2 * η * (X * κ * Real.log (1 / κ))) ^ 2) :=
           Real.sqrt_le_sqrt (h1.trans h2)
       _ = 2 * η * (X * κ * Real.log (1 / κ)) := Real.sqrt_sq (by linarith)
@@ -406,7 +413,11 @@ theorem primesToFejer_of_inputs (hEF : ExplicitFormulaLemmaStatement) (hVK : Von
       mul_le_mul hQ8 hEK hE0 (by linarith)
     have h2 : (8 * (X * κ * Real.log (1 / κ))) * (η ^ 2 * (X * κ * Real.log (1 / κ)))
         ≤ (3 * η * (X * κ * Real.log (1 / κ))) ^ 2 := by
-      nlinarith [sq_nonneg (η * (X * κ * Real.log (1 / κ)))]
+      have e : (3 * η * (X * κ * Real.log (1 / κ))) ^ 2
+          = (8 * (X * κ * Real.log (1 / κ))) * (η ^ 2 * (X * κ * Real.log (1 / κ)))
+            + (η * (X * κ * Real.log (1 / κ))) ^ 2 := by ring
+      rw [e]
+      exact le_add_of_nonneg_right (sq_nonneg _)
     calc Real.sqrt (π / 4 * W2 * E) ≤ Real.sqrt ((3 * η * (X * κ * Real.log (1 / κ))) ^ 2) :=
           Real.sqrt_le_sqrt (h1.trans h2)
       _ = 3 * η * (X * κ * Real.log (1 / κ)) := Real.sqrt_sq (by linarith)
@@ -437,7 +448,7 @@ theorem primesToFejer_of_inputs (hEF : ExplicitFormulaLemmaStatement) (hVK : Von
 /-- **The backbone from RH inputs.** For `0 < η < 1`, `ExplicitFormulaLemmaStatement`,
 `VonKochStatement`, `SaffariVaughanBoundStatement` and the open hypothesis `AvgPairHyp η` give
 `F ≈ 1` on `[1, 1 + η']` (RH is a hypothesis inside `FNearOne`) for every `η' ∈ (0, η)`. -/
-theorem fNearOne_of_avgPair_three (hEF : ExplicitFormulaLemmaStatement)
+theorem fNearOne_of_avgPair_rhInputs (hEF : ExplicitFormulaLemmaStatement)
     (hVK : VonKochStatement) (hSV : SaffariVaughanBoundStatement) {η : ℝ} (hη0 : 0 < η)
     (hη1 : η < 1) (hP : AvgPairHyp η) : ∀ η' ∈ Set.Ioo 0 η, FNearOne 1 (1 + η') :=
   fNearOne_of_avgPair_g2 (primesToFejer_of_inputs hEF hVK hSV) hη0 hη1 hP
@@ -451,4 +462,4 @@ end MPCClean
 #print axioms MPCClean.eventually_const_mul_log_le
 #print axioms MPCClean.eventually_rpow_log_six
 #print axioms MPCClean.primesToFejer_of_inputs
-#print axioms MPCClean.fNearOne_of_avgPair_three
+#print axioms MPCClean.fNearOne_of_avgPair_rhInputs
