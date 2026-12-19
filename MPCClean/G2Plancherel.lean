@@ -46,8 +46,8 @@ classical mathematics, only formalized. G2a is proved from `ExplicitFormulaLemma
 `G2WeightRemoval.lean`, run 37) and its `u`-integral holds conditional on RH and `VonKochStatement`
 (`weightRemoval_of_vonKoch`, `G2WeightIntegral.lean`, run 38) and G2d holds unconditionally
 (`g2d_uncond`, `g2d_relVar`, `G2Tonelli.lean`, run 39) and G2e holds conditional on RH,
-`SaffariVaughanBoundStatement` and `RelVarAsymp A₂` (`g2e_holds`, `G2Asymp.lean`, run 40), but the
-assembly of G2a–G2e is not in Lean, and the RH inputs the chain uses (`ExplicitFormulaLemmaStatement`, `VonKochStatement`,
+`SaffariVaughanBoundStatement` and `RelVarAsymp A₂` (`g2e_holds`, `G2Asymp.lean`, run 40), and the
+assembly of G2a–G2e is a theorem since run 41 (`primesToFejer_of_inputs`, `G2Assembly.lean`), but the RH inputs the chain uses (`ExplicitFormulaLemmaStatement`, `VonKochStatement`,
 `SaffariVaughanBoundStatement`) are stated as `Prop`s but not proved. Nothing here bears on whether
 `AvgPairHyp η` (the core barrier) holds.
 -/

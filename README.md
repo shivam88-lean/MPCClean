@@ -359,8 +359,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `ExplicitFormulaLemmaStatement`: `VonKochStatement` (`|ψ(x) - x| ≤ C √x log² x`) and
   `SaffariVaughanBoundStatement` (`I(X, δ) ≤ C δ X² log²(2/δ)` for `0 < δ ≤ 1`, Saffari–Vaughan
   1977). The identity is applied to the explicit formula's prime-minus-main-term side in
-  `G2Plancherel.lean` (run 35);
-  G2 itself is not yet derived in Lean. Classical, only formalized here.
+  `G2Plancherel.lean` (run 35); G2 is derived from the three RH inputs in `G2Assembly.lean` (run 41).
+  Classical, only formalized here.
 - `MPCClean/G2Plancherel.lean`: run 35, angle 13 step 24, G2b. Applies `fejerPlancherel_measure` to
   the prime-minus-main-term side of Montgomery's explicit formula, a measure on `ℕ ⊕ ℝ`
   (`g2Measure`: counting measure on `ℕ`, the density vanishing off prime powers, and Lebesgue
@@ -379,7 +379,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `VonKochStatement` (`weightRemoval_of_vonKoch`, `G2WeightIntegral.lean`, run 38), partial summation
   (G2d) holds unconditionally (`g2d_uncond`, `g2d_relVar`, `G2Tonelli.lean`, run 39), and the
   asymptotics (G2e) hold conditional on RH, `SaffariVaughanBoundStatement` and `RelVarAsymp A₂`
-  (`g2e_holds`, `G2Asymp.lean`, run 40), but their assembly is not in Lean, so G2 is not yet derived. Classical (Goldston–Montgomery 1987; Goldston's notes §9),
+  (`g2e_holds`, `G2Asymp.lean`, run 40); their assembly derives G2 from the three stated RH inputs
+  (`primesToFejer_of_inputs`, `G2Assembly.lean`, run 41). Classical (Goldston–Montgomery 1987; Goldston's notes §9),
   only formalized here.
 - `MPCClean/G2Explicit.lean`: run 36, angle 13 step 25, G2a. Assuming RH and the stated (unproved)
   input `ExplicitFormulaLemmaStatement`, compares the zero-sum side with the prime side inside the
@@ -467,6 +468,17 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `weightedVarAsymp_holds` and `g2e_holds`. `RelVarAsymp A₂` is a hypothesis, as in
   `PrimesToFejerStatement`. Classical in substance (Goldston–Montgomery 1987; Goldston's notes §9),
   only formalized; nothing here bears on `AvgPairHyp η`.
+- `MPCClean/G2Assembly.lean`: run 41, angle 13 step 31, G2's assembly. The `L²` triangle inequality
+  on `ℝ`, `|√∫f² - √∫g²| ≤ √∫(f - g)²` when `f²`, `g²`, `(f - g)²` are integrable, and its squared form
+  `|∫f² - ∫g²| ≤ R + 2√(∫g² · R)` (`abs_sqrt_integral_sq_sub_le`, `abs_integral_sq_sub_le`); weight
+  removal into the main term, `|∫W_X² - ∫a(e^u/X)²Δ_κ(e^u)²| ≤ R + 2√(SR)` under RH and
+  `VonKochStatement` (`windowSq_sub_main_le`); `crudeMaj κ ≤ 26κ log²(1/κ)` when `log(1/κ) ≥ 1`
+  (`crudeMaj_le_of_small`); and the ε-count on G2's range (`primesToFejer_of_inputs`):
+  `ExplicitFormulaLemmaStatement`, `VonKochStatement` and `SaffariVaughanBoundStatement` give
+  `PrimesToFejerStatement`. So the backbone needs RH, those three stated classical inputs and
+  `AvgPairHyp η` (`fNearOne_of_avgPair_rhInputs`). The three inputs are stated, not proved;
+  classical (Goldston–Montgomery 1987; Goldston's notes §9; Chan §4), only formalized; nothing here
+  bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every

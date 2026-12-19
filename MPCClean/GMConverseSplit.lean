@@ -119,7 +119,10 @@ run 36 the explicit formula's error (run 34's G2a) is a theorem conditional on R
 unconditionally since run 39 (`g2d_uncond`, `g2d_relVar`, `G2Tonelli.lean`; its Tonelli input
 `TonelliWeightStatement` is `tonelliWeight_holds`), and the asymptotics (G2e) hold since run 40,
 conditional on RH, `SaffariVaughanBoundStatement` and `RelVarAsymp A₂` (`g2e_holds`,
-`weightedVarAsymp_holds`, `G2Asymp.lean`); the assembly of G2a–G2e into this statement is not in Lean.
+`weightedVarAsymp_holds`, `G2Asymp.lean`). Since run 41 the assembly of G2a–G2e is a theorem:
+`primesToFejer_of_inputs` (`G2Assembly.lean`) proves this statement from
+`ExplicitFormulaLemmaStatement`, `VonKochStatement` and `SaffariVaughanBoundStatement`, which are
+stated, not proved.
 That file also states the two other classical RH inputs of run 34's chain for G2,
 `VonKochStatement` and `SaffariVaughanBoundStatement`. -/
 def PrimesToFejerStatement : Prop :=
