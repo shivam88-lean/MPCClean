@@ -585,7 +585,9 @@ theorem winInd_log_eq (κ u : ℝ) {n : ℕ} (hn : 0 < n) :
 /-- STATEMENT of a classical theorem (von Koch 1901; Davenport, *Multiplicative Number Theory*,
 ch. 18): under RH, `|ψ(x) - x| ≤ C √x log² x` for `x ≥ 2`. Needed in run 34's chain for G2 to
 replace `a_n(X)` by `a(Y/X)` on a short window (weight removal; Goldston's notes, eq. 9.9).
-Not proved here; Mathlib v4.36.0 has no explicit formula for `ψ`. -/
+Not proved here; Mathlib v4.36.0 has no explicit formula for `ψ`. Run 42 derives it from Ingham's
+explicit formula for `ψ₁`, stated as `PsiOneExplicitStatement` (`vonKoch_of_psiOne`,
+`VonKoch.lean`). -/
 def VonKochStatement : Prop :=
   RiemannHypothesis → ∃ C : ℝ, ∀ x : ℝ, 2 ≤ x →
     |Chebyshev.psi x - x| ≤ C * Real.sqrt x * Real.log x ^ 2

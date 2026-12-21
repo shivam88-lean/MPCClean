@@ -360,7 +360,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `SaffariVaughanBoundStatement` (`I(X, δ) ≤ C δ X² log²(2/δ)` for `0 < δ ≤ 1`, Saffari–Vaughan
   1977). The identity is applied to the explicit formula's prime-minus-main-term side in
   `G2Plancherel.lean` (run 35); G2 is derived from the three RH inputs in `G2Assembly.lean` (run 41).
-  Classical, only formalized here.
+  `VonKochStatement` is derived from Ingham's `ψ₁` formula (`PsiOneExplicitStatement`) in
+  `VonKoch.lean` (run 42). Classical, only formalized here.
 - `MPCClean/G2Plancherel.lean`: run 35, angle 13 step 24, G2b. Applies `fejerPlancherel_measure` to
   the prime-minus-main-term side of Montgomery's explicit formula, a measure on `ℕ ⊕ ℝ`
   (`g2Measure`: counting measure on `ℕ`, the density vanishing off prime powers, and Lebesgue
@@ -479,6 +480,17 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `AvgPairHyp η` (`fNearOne_of_avgPair_rhInputs`). The three inputs are stated, not proved;
   classical (Goldston–Montgomery 1987; Goldston's notes §9; Chan §4), only formalized; nothing here
   bears on `AvgPairHyp η`.
+- `MPCClean/VonKoch.lean`: run 42, angle 13 step 32, `VonKochStatement` from Ingham's explicit
+  formula for `ψ₁(x) = ∑_{n≤x} Λ(n)(x - n)` (`PsiOneExplicitStatement`, stated, not proved:
+  `|ψ₁(x) - x²/2 + ∑_ρ x^{ρ+1}/(ρ(ρ+1))| ≤ C x` for `x ≥ 2` under RH, Ingham ch. IV Thm 28).
+  Unsmoothing `h ψ(x) ≤ ψ₁(x + h) - ψ₁(x) ≤ h ψ(x + h)` (`psiOne_sub_ge`, `psiOne_sub_le`); per-zero
+  increment bounds `12 h √x/(1 + |γ|)` and `40 x √x/(1 + γ²)` (`vk_term_sub_le_A`, `_B`); the zero-sum
+  increment `≤ 24576 C (h √x log² x + √x log x)` from the local zero count, uniformly in the height
+  (`psiOneZeroSum_sub_le`); `h = √x` (`vonKoch_of_smoothed`); so `vonKoch_of_psiOne` and the backbone
+  corollary `fNearOne_of_avgPair_psiOne`. Under RH the truncated zero sums converge
+  (`psiOneZeroSum_converges`), so only the bound is an input (`psiOneExplicit_of_bound`). Trades one
+  stated classical input for a more basic one, which still carries the contour-integral content;
+  classical (Ingham ch. IV), only formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
