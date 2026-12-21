@@ -492,6 +492,111 @@ theorem vk_msum_abs_le (f g : ℝ → ℝ) :
     exact abs_le.mpr ⟨by linarith [neg_abs_le (f a), neg_abs_le (s.map f).sum],
       by linarith [le_abs_self (f a), le_abs_self (s.map f).sum]⟩
 
+/-- `|2 Re q_γ(x)| ≤ 8 x √x/(1 + γ²)` for `x > 0`. -/
+theorem vk_term_abs_le (γ : ℝ) {x : ℝ} (hx : 0 < x) :
+    |psiOneZeroTerm x γ| ≤ 8 * x * Real.sqrt x * (1 / (1 + γ ^ 2)) := by
+  unfold psiOneZeroTerm
+  rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  have h1 := Complex.abs_re_le_norm (vkQuot x γ)
+  have h2 : ‖vkQuot x γ‖ ≤ 4 * x * Real.sqrt x / (1 + γ ^ 2) := by
+    unfold vkQuot
+    rw [norm_div, vk_norm_cpow_succ hx]
+    have hD := vk_norm_mul_ge γ
+    have hD0 : 0 < (1 + γ ^ 2) / 4 := by positivity
+    calc x * Real.sqrt x / ‖critPt γ * (critPt γ + 1)‖
+        ≤ x * Real.sqrt x / ((1 + γ ^ 2) / 4) :=
+          div_le_div_of_nonneg_left (mul_nonneg hx.le (Real.sqrt_nonneg x)) hD0 hD
+      _ = 4 * x * Real.sqrt x / (1 + γ ^ 2) := by
+          rw [div_div_eq_mul_div]
+          ring
+  have e : 8 * x * Real.sqrt x * (1 / (1 + γ ^ 2)) = 2 * (4 * x * Real.sqrt x / (1 + γ ^ 2)) := by
+    ring
+  rw [e]
+  linarith
+
+/-- For `T ≤ T'` the truncations differ by at most `4 x √x` times the growth of Chan's majorant
+at `t = 0`: `|Z_{T'}(x) - Z_T(x)| ≤ 4 x √x (cauchyMaj (Γ T') 0 - cauchyMaj (Γ T) 0)`. -/
+theorem vk_zeroSum_sub_le {Γ : ℝ → Multiset ℝ} (hΓ : ∀ T, IsCriticalOrdinates T (Γ T))
+    {T T' : ℝ} (h : T ≤ T') {x : ℝ} (hx : 0 < x) :
+    |psiOneZeroSum (Γ T') x - psiOneZeroSum (Γ T) x|
+      ≤ 4 * x * Real.sqrt x * (cauchyMaj (Γ T') 0 - cauchyMaj (Γ T) 0) := by
+  obtain ⟨D, hD⟩ := zeroData_split hΓ h
+  have e1 : psiOneZeroSum (Γ T') x - psiOneZeroSum (Γ T) x = (D.map (psiOneZeroTerm x)).sum := by
+    unfold psiOneZeroSum
+    rw [hD, Multiset.map_add, Multiset.sum_add]
+    ring
+  have e2 : cauchyMaj (Γ T') 0 - cauchyMaj (Γ T) 0 = cauchyMaj D 0 := by
+    rw [hD, cauchyMaj_add]
+    ring
+  rw [e1, e2]
+  have hb := vk_msum_abs_le (psiOneZeroTerm x)
+    (fun γ => 4 * x * Real.sqrt x * (1 / (1 + (0 - γ) ^ 2) + 1 / (1 + (0 + γ) ^ 2))) D
+    (fun γ _ => by
+      have := vk_term_abs_le γ hx
+      calc _ ≤ 8 * x * Real.sqrt x * (1 / (1 + γ ^ 2)) := this
+        _ = 4 * x * Real.sqrt x * (1 / (1 + (0 - γ) ^ 2) + 1 / (1 + (0 + γ) ^ 2)) := by ring)
+  refine hb.trans_eq ?_
+  rw [Multiset.sum_map_mul_left]
+  rfl
+
+/-- **The zero sum of Ingham's formula converges** under RH: for zero data `Γ` and `x > 0` the
+truncations `psiOneZeroSum (Γ T) x` converge as `T → ∞`, since they are Cauchy against Chan's
+majorant at `t = 0`, which is monotone and bounded (`chanLemma37_holds`). So the convergence clause
+of `PsiOneExplicitStatement` is a theorem; only its bound is an input
+(`psiOneExplicit_of_bound`). -/
+theorem psiOneZeroSum_converges (hRH : RiemannHypothesis) {Γ : ℝ → Multiset ℝ}
+    (hΓ : ∀ T, IsCriticalOrdinates T (Γ T)) {x : ℝ} (hx : 0 < x) :
+    ∃ Z : ℝ, Tendsto (fun T : ℝ => psiOneZeroSum (Γ T) x) atTop (𝓝 Z) := by
+  obtain ⟨C, hC⟩ := chanLemma37_holds hRH Γ hΓ
+  have hb : ∀ T : ℝ, cauchyMaj (Γ T) 0 ≤ C * Real.log (0 + 2) := fun T => hC T 0 le_rfl
+  have hmono : Monotone (fun T : ℝ => cauchyMaj (Γ T) 0) := fun T T' hTT' =>
+    cauchyMaj_mono hΓ hTT' 0
+  have hbdd : BddAbove (Set.range (fun T : ℝ => cauchyMaj (Γ T) 0)) := by
+    refine ⟨C * Real.log (0 + 2), ?_⟩
+    rintro _ ⟨T, rfl⟩
+    exact hb T
+  have hlim := tendsto_atTop_ciSup hmono hbdd
+  have hK0 : 0 ≤ 4 * x * Real.sqrt x :=
+    mul_nonneg (mul_nonneg (by norm_num) hx.le) (Real.sqrt_nonneg x)
+  have hK : 0 < 4 * x * Real.sqrt x + 1 := by linarith
+  apply cauchySeq_tendsto_of_complete
+  rw [Metric.cauchySeq_iff']
+  intro ε hε
+  have hε' : 0 < ε / (4 * x * Real.sqrt x + 1) := div_pos hε hK
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (hlim.eventually (lt_mem_nhds
+    (show (⨆ T : ℝ, cauchyMaj (Γ T) 0) - ε / (4 * x * Real.sqrt x + 1)
+      < ⨆ T : ℝ, cauchyMaj (Γ T) 0 by linarith)))
+  refine ⟨N, fun T hT => ?_⟩
+  rw [Real.dist_eq]
+  show |psiOneZeroSum (Γ T) x - psiOneZeroSum (Γ N) x| < ε
+  have h1 := vk_zeroSum_sub_le hΓ hT hx
+  have h2 : cauchyMaj (Γ T) 0 ≤ ⨆ T : ℝ, cauchyMaj (Γ T) 0 := le_ciSup hbdd T
+  have h3 : (⨆ T : ℝ, cauchyMaj (Γ T) 0) - ε / (4 * x * Real.sqrt x + 1)
+      < cauchyMaj (Γ N) 0 := hN N le_rfl
+  have hd : cauchyMaj (Γ T) 0 - cauchyMaj (Γ N) 0 < ε / (4 * x * Real.sqrt x + 1) := by
+    linarith
+  have hd0 : 0 ≤ cauchyMaj (Γ T) 0 - cauchyMaj (Γ N) 0 := by
+    linarith [cauchyMaj_mono hΓ hT 0]
+  have hd' := (lt_div_iff₀ hK).mp hd
+  have hprod : 4 * x * Real.sqrt x * (cauchyMaj (Γ T) 0 - cauchyMaj (Γ N) 0)
+      ≤ (cauchyMaj (Γ T) 0 - cauchyMaj (Γ N) 0) * (4 * x * Real.sqrt x + 1) := by
+    nlinarith [mul_nonneg hK0 hd0]
+  linarith
+
+/-- **`PsiOneExplicitStatement` from its bound alone.** Since the truncations converge under RH
+(`psiOneZeroSum_converges`), it suffices that every limit `Z` satisfies `|ψ₁(x) - x²/2 + Z| ≤ C x`. -/
+theorem psiOneExplicit_of_bound
+    (h : RiemannHypothesis → ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →
+      ∃ C : ℝ, ∀ x : ℝ, 2 ≤ x → ∀ Z : ℝ,
+        Tendsto (fun T : ℝ => psiOneZeroSum (Γ T) x) atTop (𝓝 Z) →
+        |psiOne x - x ^ 2 / 2 + Z| ≤ C * x) :
+    PsiOneExplicitStatement := by
+  intro hRH Γ hΓ
+  obtain ⟨C, hC⟩ := h hRH Γ hΓ
+  refine ⟨C, fun x hx => ?_⟩
+  obtain ⟨Z, hZ⟩ := psiOneZeroSum_converges hRH hΓ (by linarith : (0 : ℝ) < x)
+  exact ⟨Z, hZ, hC x hx Z hZ⟩
+
 theorem vk_log_add_two_le {x : ℝ} (hx : 2 ≤ x) : Real.log (x + 2) ≤ 2 * Real.log x := by
   have h1 : x + 2 ≤ x ^ 2 := by nlinarith
   have h2 := Real.log_le_log (by linarith) h1
@@ -521,7 +626,6 @@ theorem vk_near_sum_le (t : Multiset ℝ) {C : ℝ} (hC0 : 0 ≤ C)
   have hA := vk_msum_abs_le (fun γ => psiOneZeroTerm (x + h) γ - psiOneZeroTerm x γ)
     (fun γ => 12 * h * Real.sqrt x * (1 / (1 + |γ - 0|))) t
     (fun γ _ => by
-      dsimp only
       rw [sub_zero]
       have := vk_term_sub_le_A γ hx0 hh hhx
       calc _ ≤ 12 * h * Real.sqrt x / (1 + |γ|) := this
@@ -580,7 +684,6 @@ theorem vk_far_sum_le (t : Multiset ℝ) {C : ℝ} (hC0 : 0 ≤ C)
   have hB := vk_msum_abs_le (fun γ => psiOneZeroTerm (x + h) γ - psiOneZeroTerm x γ)
     (fun γ => 40 * x * Real.sqrt x * (1 / (1 + (0 - γ) ^ 2))) t
     (fun γ _ => by
-      dsimp only
       have := vk_term_sub_le_B γ hx0 hh hhx
       calc _ ≤ 40 * x * Real.sqrt x / (1 + γ ^ 2) := this
         _ = 40 * x * Real.sqrt x * (1 / (1 + (0 - γ) ^ 2)) := by ring)
@@ -707,6 +810,10 @@ end MPCClean
 #print axioms MPCClean.vk_term_sub_le_A
 #print axioms MPCClean.vk_term_sub_le_B
 #print axioms MPCClean.vk_msum_abs_le
+#print axioms MPCClean.vk_term_abs_le
+#print axioms MPCClean.vk_zeroSum_sub_le
+#print axioms MPCClean.psiOneZeroSum_converges
+#print axioms MPCClean.psiOneExplicit_of_bound
 #print axioms MPCClean.vk_log_add_two_le
 #print axioms MPCClean.vk_log_add_three_le
 #print axioms MPCClean.vk_near_sum_le
