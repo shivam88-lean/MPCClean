@@ -12,7 +12,9 @@ This file removes that assumption and computes the principal parts of the Perron
   `h_x(s) = (-ζ'/ζ)(s) · x^s / (s(s + 1))` (`perronH`),
 
 which on `Re s = 2` is run 44's `perronIntegrand` (`perronIntegrand_eq_perronH`), so that
-`ψ₁(x) = (x/2π) ∫_ℝ h_x(2 + iy) dy` (`psiOne_perron_zeta`).
+`ψ₁(x) = (x/2π) ∫_ℝ h_x(2 + iy) dy` (`psiOne_perron_zeta`). So `h_x` is `x⁻¹` times Ingham's integrand
+`(-ζ'/ζ)(s) x^{s+1}/(s(s + 1))` (the `h` of `PsiOneContour.lean`'s docstring), and its residues times
+`x` are Ingham's terms `x²/2`, `-x ζ'(0)/ζ(0)` and `-m_ρ x^{ρ+1}/(ρ(ρ + 1))`.
 
 * **S4′, the residue theorem from local principal parts.** If `f` is complex differentiable at every
   point of the closed rectangle outside the finite set `P` of interior points, and
@@ -45,8 +47,8 @@ which on `Re s = 2` is run 44's `perronIntegrand` (`perronIntegrand_eq_perronH`)
 What is still missing for `PsiOneExplicitStatement` (`VonKoch.lean`): building `Z` from the zero data
 `Γ T` (with `ζ(1/2) ≠ 0` and equal orders at `ρ` and `ρ̄`, so that the zero sum becomes
 `psiOneZeroSum (Γ T) x`); bounds for `ζ'/ζ` on `Re s = a` and on horizontal lines at good heights;
-and the limit `T → ∞`. Everything here is classical (Ingham ch. IV; Titchmarsh §3.12), only
-formalized. Nothing here bears on `AvgPairHyp η`.
+and the limit `T → ∞`. Everything here is classical (Ingham ch. IV, Thm 28 and its proof; Davenport,
+*Multiplicative Number Theory*, chs. 12 and 17), only formalized. Nothing here bears on `AvgPairHyp η`.
 -/
 
 open Filter Topology Asymptotics
@@ -208,9 +210,15 @@ theorem negLogDeriv_sub_isBigO_of_eq {F u : ℂ → ℂ} {ρ : ℂ} {n : ℤ} (h
   filter_upwards [hF', hu0', hua, self_mem_nhdsWithin] with s hs hus hua' hsρ
   have hsρ' : s - ρ ≠ 0 := sub_ne_zero.mpr (Set.mem_compl_singleton_iff.mp hsρ)
   have hder : HasDerivAt (fun z => (z - ρ) ^ n * u z)
-      ((n : ℂ) * (s - ρ) ^ (n - 1) * 1 * u s + (s - ρ) ^ n * deriv u s) s :=
-    ((hasDerivAt_zpow n (s - ρ) (Or.inl hsρ')).comp s ((hasDerivAt_id s).sub_const ρ)).mul
-      hua'.differentiableAt.hasDerivAt
+      ((n : ℂ) * (s - ρ) ^ (n - 1) * 1 * u s + (s - ρ) ^ n * deriv u s) s := by
+    have h1 : HasDerivAt (fun z : ℂ => z - ρ) 1 s := (hasDerivAt_id s).sub_const ρ
+    have h2 : HasDerivAt (fun z : ℂ => (z - ρ) ^ n) ((n : ℂ) * (s - ρ) ^ (n - 1) * 1) s :=
+      (hasDerivAt_zpow n (s - ρ) (Or.inl hsρ')).comp s h1
+    have h3 : HasDerivAt u (deriv u s) s := hua'.differentiableAt.hasDerivAt
+    first
+      | exact h2.mul h3
+      | exact h2.fun_mul h3
+      | exact (h2.mul h3).congr_of_eventuallyEq (Filter.Eventually.of_forall fun z => rfl)
   have hFs : F s = (s - ρ) ^ n * u s := hs.eq_of_nhds
   have hdF : deriv F s = (n : ℂ) * (s - ρ) ^ (n - 1) * 1 * u s + (s - ρ) ^ n * deriv u s := by
     rw [hs.deriv_eq]
@@ -387,7 +395,9 @@ theorem perronH_sub_isBigO_at_ne {x : ℝ} (hx : 0 < x) {ρ : ℂ} (h1 : ρ ≠ 
 
 /-! ## The rectangle formula for `h_x` -/
 
-/-- The residues of `h_x`: `x/2` at `1`, `-ζ'(0)/ζ(0)` at `0`, `-m_ρ x^ρ/(ρ(ρ + 1))` elsewhere. -/
+/-- The residues of `h_x` at the points the rectangle formula uses: `x/2` at `1`, `-ζ'(0)/ζ(0)` at `0`,
+and `-m_ρ x^ρ/(ρ(ρ + 1))` at every other `ρ ≠ -1`. At `ρ = -1` the formula gives `0`, which is not the
+residue there (`ζ'(-1)/(x ζ(-1))`); `rectBdry_perronH` never uses that point, since `a > -1`. -/
 noncomputable def perronRes (x : ℝ) (p : ℂ) : ℂ :=
   if p = 1 then (x / 2 : ℂ)
   else if p = 0 then -deriv riemannZeta 0 / riemannZeta 0
