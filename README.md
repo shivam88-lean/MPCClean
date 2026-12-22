@@ -502,6 +502,26 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `-ζ'/ζ` (`psiOne_perron_zeta`). The integrand is integrable (`integrable_perron_integrand`). The
   contour shift to `PsiOneExplicitStatement` is not here. Classical (the Riesz-mean kernel; Ingham
   ch. II and IV), only formalized; nothing here bears on `AvgPairHyp η`.
+- `MPCClean/PsiOneContour.lean`: run 44, angle 13 step 34, the first links of the contour shift from
+  `psiOne_perron_zeta` toward `PsiOneExplicitStatement`, with no hypothesis about ζ. Pointwise bound
+  `‖integrand(y)‖ ≤ perronSum · x² · (1 + y²)⁻¹`, `perronSum = ∑ ‖Λ(n) n^{-2}‖`
+  (`norm_perronIntegrand_le`), and integrability of the `-ζ'/ζ` form (`integrable_perronIntegrand`).
+  S2, truncation: `‖ψ₁(x) - (x/2π) ∫_{-T}^{T} (-ζ'/ζ)(2+iy) x^{2+iy}/((2+iy)(3+iy)) dy‖ ≤ x³ · perronSum/(πT)`
+  for `x, T > 0` (`psiOne_perron_trunc`, via `∫_{|y|>T} (1 + y²)⁻¹ = π - 2 arctan T ≤ 2/T`). S3, the
+  rectangle lemma: `rectBdry f a b c d` is the boundary integral in the orientation of Mathlib's
+  `Complex.integral_boundary_rect_eq_zero_of_differentiableOn`, and `rectBdry (fun s => (s - p)⁻¹) = 2πi`
+  for `p` strictly inside (`rectBdry_inv_sub`; each side by an exact branch of `log`, the corners by
+  `log w - log(-w) = ±πi`). S4, the residue theorem for simple poles on a rectangle, given the
+  principal parts (the `R(p)` are coefficients of an assumed decomposition): if
+  `f = ∑_{p∈P} R(p)/(s - p) + g` on the closed rectangle off a finite set `P` of interior points and `g`
+  is complex differentiable there, then `rectBdry f = 2πi ∑_{p∈P} R(p)` (`rectBdry_residues`). Still
+  missing for the shift, among others: the principal-part decomposition of `(-ζ'/ζ)(s) x^{s+1}/(s(s+1))`
+  (removable singularities), heights `T` off the ordinates, the passage from `∑ R(p)` to
+  `psiOneZeroSum` (`ζ(1/2) ≠ 0`, equal orders at `ρ` and `ρ̄`), `ζ ≠ 0` and bounds for `ζ'/ζ` on
+  `Re s = -1/2` and on horizontal lines, and `T → ∞`. PNT+ (PrimeNumberTheoremAnd) has the
+  single-pole case (`ResidueTheoremOnRectangleWithSimplePole`) under another pin; S4 allows finitely
+  many poles. Classical
+  (Ingham ch. IV), only formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every

@@ -29,13 +29,17 @@ with no hypothesis beyond `x > 0`:
 5. `L(Λ, s) = -ζ'(s)/ζ(s)` for `Re s > 1` (Mathlib's `LSeries_vonMangoldt_eq_deriv_riemannZeta_div`)
    gives `psiOne_perron_zeta`.
 
-6. The integrand is integrable on `ℝ`, with norm at most `C (1 + y²)⁻¹`
-   (`integrable_perron_integrand`), so the line integral can be split at `|y| = T`.
+6. The integrand is integrable on `ℝ`, with norm at most `C (1 + y²)⁻¹`, `C = x² ∑ ‖Λ(n) n^{-2}‖`
+   (`integrable_perron_integrand`), so the line integral can be split at `|y| = T`. The pointwise
+   bound and the integrability of the `-ζ'/ζ` form are exported in `PsiOneContour.lean`
+   (`norm_perronIntegrand_le`, `integrable_perronIntegrand`).
 
-The kernel `(1/2πi)∫_{(c)} y^s/(s(s + 1)) ds = (1 - 1/y)₊` is the classical first Riesz-mean kernel
+The kernel `(1/2πi)∫_{(c)} w^s/(s(s + 1)) ds = (1 - 1/w)₊` for `c > 0`, `w > 0` (with `w = x/n` this is
+`(K)` at `u = 1/w`) is the classical first Riesz-mean kernel
 (Ingham, *The Distribution of Prime Numbers*, ch. II and ch. IV; Davenport, ch. 17, for the analogous
 identity for `ψ`); this file only formalizes it. The contour shift that turns (P) into
-`PsiOneExplicitStatement` is not in this file. The planned route moves the line to `Re s = -1/2`
+`PsiOneExplicitStatement` is not in this file; its first links (truncation, the residue theorem on
+rectangles) are in `PsiOneContour.lean` (run 44). The planned route moves the line to `Re s = -1/2`
 and collects the residues at `1`, `0` and the nontrivial zeros. The left line then contributes
 `O(√x)`, so it needs no residue at `-1` and no trivial zeros. It does need bounds for `ζ'/ζ` on
 horizontal lines and on `Re s = -1/2`. Nothing here bears on `AvgPairHyp η`.
