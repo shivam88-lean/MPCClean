@@ -59,3 +59,4 @@ import MPCClean.G2Tonelli
 import MPCClean.G2Asymp
 import MPCClean.G2Assembly
 import MPCClean.VonKoch
+import MPCClean.PsiOnePerron

@@ -39,9 +39,11 @@ on the zero data, not proved here). The route:
 This trades one stated classical input (von Koch's bound) for a more basic one (Ingham's
 explicit formula with an `O(x)` error); the derivation is Ingham's own differencing of `ψ₁`
 (ch. IV). The two inputs are logically incomparable, and `PsiOneExplicitStatement` still carries
-all the hard analytic content (Mellin inversion with the kernel `1/(s(s+1))`, bounds for `ζ'/ζ`
-on horizontal lines, the residues at `0`, `-1` and the trivial zeros); this file formalizes the
-elementary half. Classical and only formalized here; nothing in this file bears on `AvgPairHyp η`.
+the hard analytic content: bounds for `ζ'/ζ` on horizontal lines and to the left of the critical
+strip, and the residues at `1`, `0` and the zeros. Its first step, the Perron identity on
+`Re s = 2` (Mellin inversion with the kernel `1/(s(s+1))`), is proved in `PsiOnePerron.lean`
+(run 43). This file formalizes the elementary half. Classical and only formalized here; nothing in
+this file bears on `AvgPairHyp η`.
 -/
 
 open Finset Filter Topology

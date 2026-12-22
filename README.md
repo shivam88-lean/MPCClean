@@ -491,6 +491,17 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`psiOneZeroSum_converges`), so only the bound is an input (`psiOneExplicit_of_bound`). Trades one
   stated classical input for a more basic one, which still carries the contour-integral content;
   classical (Ingham ch. IV), only formalized; nothing here bears on `AvgPairHyp η`.
+- `MPCClean/PsiOnePerron.lean`: run 43, angle 13 step 33, the first step toward
+  `PsiOneExplicitStatement`: the Perron identity for `ψ₁` on the line `Re s = 2`, with no hypothesis
+  beyond `x > 0`. The kernel `(1 - u)₊` has Mellin transform `1/(s(s+1))` for `Re s > 0`
+  (`hasMellin_perronG`, from `hasMellin_one_Ioc`, `hasMellin_cpow_Ioc`, `hasMellin_sub`); Mathlib's
+  Mellin inversion `mellinInv_mellin_eq` gives the kernel identity
+  `∫_ℝ u^{-(2+iy)}/((2+iy)(3+iy)) dy = 2π (1 - u)₊` for `u > 0` (`perron_kernel`); summing it against
+  `Λ(n)` at `u = n/x`, with the sum and integral swapped by `integral_tsum_of_summable_integral_norm`,
+  gives `ψ₁(x) = (x/2π) ∫_ℝ L(Λ, 2+iy) x^{2+iy}/((2+iy)(3+iy)) dy` (`psiOne_perron`) and the same with
+  `-ζ'/ζ` (`psiOne_perron_zeta`). The integrand is integrable (`integrable_perron_integrand`). The
+  contour shift to `PsiOneExplicitStatement` is not here. Classical (the Riesz-mean kernel; Ingham
+  ch. II and IV), only formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
