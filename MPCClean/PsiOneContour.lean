@@ -37,7 +37,9 @@ decomposition of `h(s) = (-ζ'/ζ)(s) x^{s+1}/(s(s + 1))` into principal parts a
 plus a differentiable `g` (removable singularities); heights `T` off the ordinates; the passage from
 `∑ R(p)` to `psiOneZeroSum`, which needs `ζ(1/2) ≠ 0` and equal orders at `ρ` and `ρ̄` (conjugate
 symmetry); `ζ ≠ 0` and bounds for `ζ'/ζ` on `Re s = -1/2` and on horizontal lines; and the limit
-`T → ∞`. Everything here is classical (Ingham ch. IV; Titchmarsh §3.12 for
+`T → ∞`. The decomposition and the residues are proved in `PsiOneResidues.lean` (run 45,
+`rectBdry_residues_of_isBigO`, `rectBdry_perronH`, with `x^s` in place of `x^{s+1}` and the factor `x`
+kept outside). Everything here is classical (Ingham ch. IV; Titchmarsh §3.12 for
 truncation; any complex analysis text for the residue theorem), only formalized. Nothing here bears
 on `AvgPairHyp η`.
 -/

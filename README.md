@@ -522,6 +522,25 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   single-pole case (`ResidueTheoremOnRectangleWithSimplePole`) under another pin; S4 allows finitely
   many poles. Classical
   (Ingham ch. IV), only formalized; nothing here bears on `AvgPairHyp η`.
+- `MPCClean/PsiOneResidues.lean`: run 45, angle 13 step 35, the principal parts of the Perron
+  integrand `h_x(s) = (-ζ'/ζ)(s) x^s/(s(s + 1))` (`perronH`; on `Re s = 2` it is `perronIntegrand`,
+  `perronIntegrand_eq_perronH`) and the rectangle formula, with no hypothesis about ζ. S4′, the residue
+  theorem from local principal parts: if `f` is differentiable at every point of the closed rectangle
+  off a finite set `P` of interior points and `f - R(p)/(s - p) = O(1)` on `𝓝[≠] p`, then
+  `rectBdry f = 2πi ∑ R(p)` (`rectBdry_residues_of_isBigO`; the `g` of `rectBdry_residues` is built by
+  Mathlib's removable-singularity theorem, `differentiableAt_ite_limUnder`). S5a: `-F'/F + n/(s - ρ) = O(1)`
+  when `F = (s - ρ)^n u` near `ρ`, `n ∈ ℤ`, `u(ρ) ≠ 0` (`negLogDeriv_sub_isBigO_of_eq`); for ζ at `ρ ≠ 1`
+  with `n = analyticOrderNatAt ζ ρ` (`negLogDeriv_riemannZeta_sub_isBigO`) and at the pole `1` with
+  residue `1` (`negLogDeriv_riemannZeta_sub_isBigO_one`, via `(s - 1)ζ(s)` extended by `1`,
+  `differentiable_zetaMulSubOne`); multiplying by a function differentiable at `p`
+  (`mul_sub_isBigO_of_isBigO`). Residues of `h_x`: `x/2` at `1`, `-ζ'(0)/ζ(0)` at `0`,
+  `-m_ρ x^ρ/(ρ(ρ + 1))` at `ρ ∉ {0, -1, 1}`. The rectangle formula (`rectBdry_perronH`): for
+  `-1 < a < 0`, `1 < b`, `c < 0 < d` and a finite set `Z` of interior points, none `0` or `1`, holding
+  every zero of ζ in the closed rectangle, `∮ h_x = 2πi (x/2 - ζ'(0)/ζ(0) - ∑_{ρ∈Z} m_ρ x^ρ/(ρ(ρ + 1)))`.
+  Still missing for `PsiOneExplicitStatement`: building `Z` from the zero data `Γ T` (`ζ(1/2) ≠ 0`,
+  equal orders at `ρ` and `ρ̄`), good heights `T` off the ordinates, bounds for `ζ'/ζ` on `Re s = a`
+  and on horizontal lines, and `T → ∞`. Classical (Ingham ch. IV; Davenport chs. 12 and 17), only
+  formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
