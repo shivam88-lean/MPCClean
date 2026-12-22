@@ -89,3 +89,9 @@ open Filter Topology Asymptotics
 example : 1 < Module.rank ℝ ℂ := by simp
 example : IsPreconnected ({1}ᶜ : Set ℂ) :=
   (isConnected_compl_singleton_of_one_lt_rank (by simp) 1).isPreconnected
+
+#check @AnalyticAt.analyticOrderAt_eq_natCast
+#check @IsOpen.nhdsWithin_eq
+#check @eventually_nhdsWithin_iff
+#check @Filter.Eventually.eventually_nhds
+#check @HasDerivAt.comp

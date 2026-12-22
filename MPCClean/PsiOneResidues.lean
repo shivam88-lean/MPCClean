@@ -1,5 +1,6 @@
 import Mathlib
 import MPCClean.PsiOneContour
+import MPCClean.AtomTarget
 
 /-!
 # Angle 13 step 35 (run 45): principal parts of the Perron integrand on a rectangle
@@ -25,7 +26,7 @@ which on `Re s = 2` is run 44's `perronIntegrand` (`perronIntegrand_eq_perronH`)
   `-F'/F + n/(s - ρ) = O(1)` near `ρ` (`negLogDeriv_sub_isBigO_of_eq`). For `ζ` at `ρ ≠ 1` this holds
   with `n = analyticOrderNatAt ζ ρ`, so `-ζ'/ζ` has residue `-m_ρ` there (`m_ρ = 0` off the zeros)
   (`negLogDeriv_riemannZeta_sub_isBigO`); this uses that `ζ` is not locally zero
-  (`zeta_analyticOrderAt_ne_top`, identity theorem on `ℂ ∖ {1}` and `ζ(2) = π²/6`).
+  (`riemannZeta_analyticOrderAt_ne_top`, `AtomTarget.lean`).
   (ii) `-ζ'/ζ - 1/(s - 1) = O(1)` near `1` (`negLogDeriv_riemannZeta_sub_isBigO_one`), from
   `(s - 1)ζ(s)` extended by `1` at `s = 1` (`zetaMulSubOne`, differentiable on `ℂ` by
   `riemannZeta_residue_one`).
@@ -196,10 +197,10 @@ theorem negLogDeriv_sub_isBigO_of_eq {F u : ℂ → ℂ} {ρ : ℂ} {n : ℤ} (h
     (hcont.tendsto.isBigO_one ℂ).mono nhdsWithin_le_nhds
   refine hO.congr' ?_ (EventuallyEq.refl _ _)
   have hF' : ∀ᶠ s in 𝓝[≠] ρ, F =ᶠ[𝓝 s] fun z => (z - ρ) ^ n * u z := by
-    have h := eventually_eventually_nhdsWithin.mpr hF
-    filter_upwards [h, self_mem_nhdsWithin] with s hs hsρ
-    rw [nhdsWithin_of_mem_nhds (isOpen_compl_singleton.mem_nhds hsρ)] at hs
-    exact hs
+    rw [eventually_nhdsWithin_iff] at hF ⊢
+    filter_upwards [hF.eventually_nhds] with y hy hyρ
+    filter_upwards [hy, isOpen_compl_singleton.mem_nhds hyρ] with x hx hxρ
+    exact hx hxρ
   have hu0' : ∀ᶠ s in 𝓝[≠] ρ, u s ≠ 0 :=
     (hu.continuousAt.eventually_ne hu0).filter_mono nhdsWithin_le_nhds
   have hua : ∀ᶠ s in 𝓝[≠] ρ, AnalyticAt ℂ u s :=
@@ -208,7 +209,8 @@ theorem negLogDeriv_sub_isBigO_of_eq {F u : ℂ → ℂ} {ρ : ℂ} {n : ℤ} (h
   have hsρ' : s - ρ ≠ 0 := sub_ne_zero.mpr (Set.mem_compl_singleton_iff.mp hsρ)
   have hder : HasDerivAt (fun z => (z - ρ) ^ n * u z)
       ((n : ℂ) * (s - ρ) ^ (n - 1) * 1 * u s + (s - ρ) ^ n * deriv u s) s :=
-    (((hasDerivAt_id s).sub_const ρ).zpow n (Or.inl hsρ')).mul hua'.differentiableAt.hasDerivAt
+    ((hasDerivAt_zpow n (s - ρ) (Or.inl hsρ')).comp s ((hasDerivAt_id s).sub_const ρ)).mul
+      hua'.differentiableAt.hasDerivAt
   have hFs : F s = (s - ρ) ^ n * u s := hs.eq_of_nhds
   have hdF : deriv F s = (n : ℂ) * (s - ρ) ^ (n - 1) * 1 * u s + (s - ρ) ^ n * deriv u s := by
     rw [hs.deriv_eq]
@@ -269,29 +271,9 @@ theorem negLogDeriv_riemannZeta_sub_isBigO_one :
 
 /-! ## S5a (i) for `ζ`: the zeros -/
 
-/-- `ζ` is analytic at every `s ≠ 1`. -/
-theorem zeta_analyticAt {s : ℂ} (hs : s ≠ 1) : AnalyticAt ℂ riemannZeta s := by
-  have hd : DifferentiableOn ℂ riemannZeta ({1}ᶜ : Set ℂ) := fun z hz =>
-    (differentiableAt_riemannZeta (Set.mem_compl_singleton_iff.mp hz)).differentiableWithinAt
-  exact hd.analyticAt (isOpen_compl_singleton.mem_nhds (Set.mem_compl_singleton_iff.mpr hs))
-
-/-- `ζ` is not identically zero near any `s ≠ 1`, so its analytic order there is finite. -/
-theorem zeta_analyticOrderAt_ne_top {s : ℂ} (hs : s ≠ 1) :
-    analyticOrderAt riemannZeta s ≠ ⊤ := by
-  intro htop
-  have hz : ∀ᶠ z in 𝓝 s, riemannZeta z = 0 := analyticOrderAt_eq_top.mp htop
-  have hU : AnalyticOnNhd ℂ riemannZeta ({1}ᶜ : Set ℂ) := fun z hz =>
-    zeta_analyticAt (Set.mem_compl_singleton_iff.mp hz)
-  have hpc : IsPreconnected ({1}ᶜ : Set ℂ) :=
-    (isConnected_compl_singleton_of_one_lt_rank (by simp) 1).isPreconnected
-  have h0 := hU.eqOn_zero_of_preconnected_of_eventuallyEq_zero hpc
-    (Set.mem_compl_singleton_iff.mpr hs) hz
-  have h2 : riemannZeta 2 = 0 := h0 (Set.mem_compl_singleton_iff.mpr (by norm_num))
-  rw [riemannZeta_two] at h2
-  have hpi : (π : ℂ) ^ 2 / 6 ≠ 0 := by
-    have : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-    exact div_ne_zero (pow_ne_zero 2 this) (by norm_num)
-  exact hpi h2
+/-- `ζ` is analytic at every `s ≠ 1` (from `riemannZeta_analyticOnNhd`, `AtomTarget.lean`). -/
+theorem zeta_analyticAt {s : ℂ} (hs : s ≠ 1) : AnalyticAt ℂ riemannZeta s :=
+  riemannZeta_analyticOnNhd s (Set.mem_compl_singleton_iff.mpr hs)
 
 /-- **S5a (i) for `ζ`.** At every `ρ ≠ 1`, with `m = analyticOrderNatAt ζ ρ` (the multiplicity of
 `ρ` as a zero, `0` if `ζ(ρ) ≠ 0`), `-ζ'/ζ + m/(s - ρ)` is bounded near `ρ`: residue `-m`. -/
@@ -300,12 +282,13 @@ theorem negLogDeriv_riemannZeta_sub_isBigO {ρ : ℂ} (hρ : ρ ≠ 1) :
       (-(analyticOrderNatAt riemannZeta ρ : ℂ)) * (s - ρ)⁻¹) =O[𝓝[≠] ρ]
       (fun _ => (1 : ℂ)) := by
   have hord : analyticOrderAt riemannZeta ρ = (analyticOrderNatAt riemannZeta ρ : ℕ∞) :=
-    (Nat.cast_analyticOrderNatAt (zeta_analyticOrderAt_ne_top hρ)).symm
-  obtain ⟨u, hu, hu0, hF⟩ := (analyticOrderAt_eq_natCast (zeta_analyticAt hρ)).mp hord
+    (Nat.cast_analyticOrderNatAt (riemannZeta_analyticOrderAt_ne_top hρ)).symm
+  obtain ⟨u, hu, hu0, hF⟩ := (zeta_analyticAt hρ).analyticOrderAt_eq_natCast.mp hord
   have h := negLogDeriv_sub_isBigO_of_eq (F := riemannZeta) (u := u) (ρ := ρ)
     (n := (analyticOrderNatAt riemannZeta ρ : ℤ)) hu hu0
     ((hF.filter_mono nhdsWithin_le_nhds).mono fun s hs => by
-      rw [hs, zpow_natCast, smul_eq_mul])
+      rw [hs, zpow_natCast]
+      simp only [smul_eq_mul])
   refine h.congr_left fun s => ?_
   simp
 
@@ -496,7 +479,6 @@ end MPCClean
 #print axioms MPCClean.riemannZeta_eq_zpow_mul
 #print axioms MPCClean.negLogDeriv_riemannZeta_sub_isBigO_one
 #print axioms MPCClean.zeta_analyticAt
-#print axioms MPCClean.zeta_analyticOrderAt_ne_top
 #print axioms MPCClean.negLogDeriv_riemannZeta_sub_isBigO
 #print axioms MPCClean.mul_sub_isBigO_of_isBigO
 #print axioms MPCClean.perronIntegrand_eq_perronH
