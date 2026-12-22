@@ -137,10 +137,8 @@ theorem psiOne_perron_trunc {x T : ℝ} (hx : 0 < x) (hT : 0 < T) :
   have hxpi : 0 ≤ x / (2 * π) := div_nonneg hx.le (by positivity)
   have hnorm : ‖(x : ℂ) / (2 * π)‖ = x / (2 * π) := by
     have hcast : (x : ℂ) / (2 * π) = ((x / (2 * π) : ℝ) : ℂ) := by
-      first
-        | (push_cast; ring)
-        | push_cast
-        | simp
+      push_cast
+      ring
     rw [hcast, Complex.norm_real, Real.norm_of_nonneg hxpi]
   have hpiT := pi_sub_two_arctan_le hT
   rw [hdiff, norm_mul, hnorm]
@@ -248,12 +246,30 @@ theorem continuous_mul_inv_side_v (R : ℂ) {e : ℝ} {q : ℂ} (he : e ≠ q.re
   continuous_const.mul (continuous_inv_side_v he)
 
 theorem continuous_sum_inv_side_h (P : Finset ℂ) (R : ℂ → ℂ) {e : ℝ} (he : ∀ p ∈ P, e ≠ p.im) :
-    Continuous fun x : ℝ => ∑ p ∈ P, R p * ((x : ℂ) + e * I - p)⁻¹ :=
-  continuous_finset_sum P fun p hp => continuous_mul_inv_side_h (R p) (he p hp)
+    Continuous fun x : ℝ => ∑ p ∈ P, R p * ((x : ℂ) + e * I - p)⁻¹ := by
+  classical
+  revert he
+  refine Finset.induction_on P ?_ ?_
+  · intro _
+    simp only [Finset.sum_empty]
+    exact continuous_const
+  · intro q P hq ih he
+    simp only [Finset.sum_insert hq]
+    exact (continuous_mul_inv_side_h (R q) (he q (Finset.mem_insert_self q P))).add
+      (ih fun p hp => he p (Finset.mem_insert_of_mem hp))
 
 theorem continuous_sum_inv_side_v (P : Finset ℂ) (R : ℂ → ℂ) {e : ℝ} (he : ∀ p ∈ P, e ≠ p.re) :
-    Continuous fun y : ℝ => ∑ p ∈ P, R p * ((e : ℂ) + y * I - p)⁻¹ :=
-  continuous_finset_sum P fun p hp => continuous_mul_inv_side_v (R p) (he p hp)
+    Continuous fun y : ℝ => ∑ p ∈ P, R p * ((e : ℂ) + y * I - p)⁻¹ := by
+  classical
+  revert he
+  refine Finset.induction_on P ?_ ?_
+  · intro _
+    simp only [Finset.sum_empty]
+    exact continuous_const
+  · intro q P hq ih he
+    simp only [Finset.sum_insert hq]
+    exact (continuous_mul_inv_side_v (R q) (he q (Finset.mem_insert_self q P))).add
+      (ih fun p hp => he p (Finset.mem_insert_of_mem hp))
 
 /-- A horizontal side: `∫_a^b (x + ic - p)⁻¹ dx = log(b + ic - p) - log(a + ic - p)` for `c ≠ Im p`. -/
 theorem integral_side_h {a b c : ℝ} {p : ℂ} (hc : c ≠ p.im) :
@@ -409,28 +425,28 @@ theorem rectBdry_residues {a b c d : ℝ} {f g : ℂ → ℂ} (P : Finset ℂ) (
     · intro x hx
       refine hfg _ ?_ ?_
       · rw [Complex.mem_reProdIm]
-        exact ⟨by simpa using hx, by simpa using hc'⟩
+        exact ⟨by simpa using hx, by simp⟩
       · intro hmem
         have := (hP _ hmem).2.2.1
         simp at this
     · intro x hx
       refine hfg _ ?_ ?_
       · rw [Complex.mem_reProdIm]
-        exact ⟨by simpa using hx, by simpa using hd'⟩
+        exact ⟨by simpa using hx, by simp⟩
       · intro hmem
         have := (hP _ hmem).2.2.2
         simp at this
     · intro y hy
       refine hfg _ ?_ ?_
       · rw [Complex.mem_reProdIm]
-        exact ⟨by simpa using hb', by simpa using hy⟩
+        exact ⟨by simp, by simpa using hy⟩
       · intro hmem
         have := (hP _ hmem).2.1
         simp at this
     · intro y hy
       refine hfg _ ?_ ?_
       · rw [Complex.mem_reProdIm]
-        exact ⟨by simpa using ha', by simpa using hy⟩
+        exact ⟨by simp, by simpa using hy⟩
       · intro hmem
         have := (hP _ hmem).1
         simp at this
