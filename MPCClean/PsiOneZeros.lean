@@ -77,9 +77,7 @@ theorem integral_perronIntegrand_eq {x a T : ℝ} (hx : 0 < x) (ha1 : -1 < a) (h
   have hright : ∫ y in (-T)..T, perronH x (((2 : ℝ) : ℂ) + (y : ℂ) * I) =
       ∫ y in (-T)..T, perronIntegrand x y := by
     refine intervalIntegral.integral_congr fun y _ => ?_
-    first
-      | simp only [perronIntegrand_eq_perronH, Complex.ofReal_ofNat]
-      | (rw [perronIntegrand_eq_perronH]; norm_num)
+    simp only [perronIntegrand_eq_perronH, Complex.ofReal_ofNat]
   have hsum : ∑ ρ ∈ Z, (-(analyticOrderNatAt riemannZeta ρ : ℂ)) * ((x : ℂ) ^ ρ / (ρ * (ρ + 1))) =
       -∑ ρ ∈ Z, (analyticOrderNatAt riemannZeta ρ : ℂ) * ((x : ℂ) ^ ρ / (ρ * (ρ + 1))) := by
     rw [← Finset.sum_neg_distrib]
@@ -111,10 +109,7 @@ theorem perron_integral_eq_rect {x a T : ℝ} (hx : 0 < x) (ha1 : -1 < a) (ha0 :
       (x : ℂ) / (2 * π) * perronEdges x a T := by
   rw [integral_perronIntegrand_eq hx ha1 ha0 hT Z hZ hZ01 hzeros]
   have hpi : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-  have h2 : (x : ℂ) / (2 * π) * (2 * π) = x := by
-    first
-      | exact div_mul_cancel₀ _ (mul_ne_zero two_ne_zero hpi)
-      | field_simp
+  have h2 : (x : ℂ) / (2 * π) * (2 * π) = x := div_mul_cancel₀ _ (mul_ne_zero two_ne_zero hpi)
   linear_combination ((x / 2 : ℂ) - deriv riemannZeta 0 / riemannZeta 0 -
     ∑ ρ ∈ Z, (analyticOrderNatAt riemannZeta ρ : ℂ) * ((x : ℂ) ^ ρ / (ρ * (ρ + 1)))) * h2
 
@@ -154,16 +149,11 @@ theorem fracIntegral_half_eq :
     fracIntegral (1 / 2) =
       ((∫ t in Set.Ioi (1 : ℝ), Int.fract t * t ^ (-(3 / 2) : ℝ) : ℝ) : ℂ) := by
   unfold fracIntegral
-  first
-    | rw [← integral_complex_ofReal]
-    | rw [← integral_ofReal]
+  rw [← integral_complex_ofReal]
   refine integral_congr_ae ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
   have ht0 : (0 : ℝ) < t := lt_trans one_pos ht
-  have he : -((1 / 2 : ℂ) + 1) = ((-(3 / 2) : ℝ) : ℂ) := by
-    first
-      | norm_num
-      | (push_cast; ring)
+  have he : -((1 / 2 : ℂ) + 1) = ((-(3 / 2) : ℝ) : ℂ) := by norm_num
   rw [he, ← Complex.ofReal_cpow ht0.le, Complex.ofReal_mul]
 
 /-- **`ζ(1/2) ≠ 0`**: `ζ(1/2) = -1 - G(1/2)/2` with `G(1/2) ≥ 0`, so `ζ(1/2) ≤ -1`. -/
@@ -183,12 +173,8 @@ theorem riemannZeta_half_ne_zero : riemannZeta (1 / 2) ≠ 0 := by
 /-! ## Conjugate symmetry of the orders of the zeros -/
 
 /-- Mathlib's `riemannZeta_conj`, in the form used here. -/
-theorem zeta_conj' (s : ℂ) : riemannZeta (conj s) = conj (riemannZeta s) := by
-  first
-    | exact riemannZeta_conj s
-    | exact riemannZeta_conj
-    | exact (riemannZeta_conj s).symm
-    | simpa using riemannZeta_conj (conj s)
+theorem zeta_conj' (s : ℂ) : riemannZeta (conj s) = conj (riemannZeta s) :=
+  riemannZeta_conj s
 
 /-- `z ↦ z̄` tends to `ρ` along `𝓝 ρ̄`. -/
 theorem tendsto_conj_nhds (ρ : ℂ) : Tendsto (starRingEnd ℂ) (𝓝 (conj ρ)) (𝓝 ρ) := by
@@ -202,17 +188,11 @@ theorem analyticAt_conj_comp {u : ℂ → ℂ} {ρ : ℂ} (hu : AnalyticAt ℂ u
     (tendsto_conj_nhds ρ).eventually hu.eventually_analyticAt
   have hd : ∀ᶠ z in 𝓝 (conj ρ), DifferentiableAt ℂ (fun z => conj (u (conj z))) z := by
     filter_upwards [hev] with z hz
-    have h : DifferentiableAt ℂ (conj ∘ u ∘ conj) (conj (conj z)) := by
-      first
-        | exact hz.differentiableAt.conj_conj
-        | exact hz.differentiableAt.hasDerivAt.conj_conj.differentiableAt
+    have h : DifferentiableAt ℂ (conj ∘ u ∘ conj) (conj (conj z)) :=
+      hz.differentiableAt.conj_conj
     rw [Complex.conj_conj] at h
     exact h
-  first
-    | exact Complex.analyticAt_iff_eventually_differentiableAt.mpr hd
-    | exact (show DifferentiableOn ℂ (fun z => conj (u (conj z)))
-        {z | DifferentiableAt ℂ (fun z => conj (u (conj z))) z} from
-          fun z hz => hz.differentiableWithinAt).analyticAt hd
+  exact Complex.analyticAt_iff_eventually_differentiableAt.mpr hd
 
 /-- **Equal orders at `ρ` and `ρ̄`**: `ord_{ρ̄} ζ = ord_ρ ζ` (from `riemannZeta_conj`). -/
 theorem analyticOrderAt_riemannZeta_conj (ρ : ℂ) :
@@ -228,9 +208,7 @@ theorem analyticOrderAt_riemannZeta_conj (ρ : ℂ) :
     ⟨fun z => conj (u (conj z)), analyticAt_conj_comp hu, ?_, ?_⟩
   · show conj (u (conj (conj ρ))) ≠ 0
     rw [Complex.conj_conj]
-    first
-      | exact (map_ne_zero _).mpr hu0
-      | simpa using hu0
+    exact (map_ne_zero _).mpr hu0
   · filter_upwards [(tendsto_conj_nhds ρ).eventually hF] with z hz
     show riemannZeta z = (z - conj ρ) ^ analyticOrderNatAt riemannZeta ρ • conj (u (conj z))
     have hc := zeta_conj' (conj z)
@@ -305,10 +283,7 @@ theorem zeroSet_complete [DecidableEq ℂ] (hRH : RiemannHypothesis) {T : ℝ} {
     (him2 : s.im ≤ T) (hs1 : s ≠ 1) (hz : riemannZeta s = 0) : s ∈ zeroSet Γ := by
   have htriv : ¬∃ n : ℕ, s = -2 * (n + 1) := by
     rintro ⟨n, rfl⟩
-    have h1 : (-2 * ((n : ℂ) + 1)).re = -2 * ((n : ℝ) + 1) := by
-      first
-        | simp
-        | norm_num [Complex.mul_re]
+    have h1 : (-2 * ((n : ℂ) + 1)).re = -2 * ((n : ℝ) + 1) := by simp
     rw [h1] at hre
     have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     linarith
@@ -338,9 +313,7 @@ theorem cpow_div_conj {x : ℝ} (hx : 0 < x) (ρ : ℂ) :
     rw [Complex.arg_ofReal_of_nonneg hx.le]
     exact Real.pi_ne_zero.symm
   have hc : (x : ℂ) ^ (conj ρ) = conj ((x : ℂ) ^ ρ) := by
-    first
-      | rw [Complex.cpow_conj _ _ harg, Complex.conj_ofReal]
-      | rw [Complex.cpow_conj harg, Complex.conj_ofReal]
+    rw [Complex.cpow_conj _ _ harg, Complex.conj_ofReal]
   rw [map_div₀, map_mul, map_add, map_one, hc]
 
 /-- `vkQuot x γ = x^{ρ+1}/(ρ(ρ + 1)) = x · x^ρ/(ρ(ρ + 1))` with `ρ = 1/2 + iγ`, for `x > 0`. -/
@@ -437,10 +410,9 @@ theorem exists_height_ne_zero (T₀ : ℝ) :
   have hK : IsCompact (critPt '' Set.Icc T₀ (T₀ + 1)) := isCompact_Icc.image continuous_critPt
   have hfin := hK.inter_riemannZetaZeros_finite.preimage critPt_injective.injOn
   by_contra hcon
-  push_neg at hcon
   apply Set.Icc_infinite (by linarith : T₀ < T₀ + 1)
   refine hfin.subset fun γ hγ => ⟨⟨γ, hγ, rfl⟩, ?_⟩
-  exact mem_riemannZetaZeros.mpr (hcon γ hγ)
+  exact mem_riemannZetaZeros.mpr (Classical.byContradiction fun hne => hcon ⟨γ, hγ, hne⟩)
 
 end MPCClean
 

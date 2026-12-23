@@ -64,3 +64,4 @@ import MPCClean.PsiOneContour
 import MPCClean.PsiOneResidues
 import MPCClean.PsiOneZeros
 import MPCClean.ProbeRun46
+import MPCClean.GoodHeights
