@@ -9,7 +9,7 @@ stated classical input, `DigammaStripBoundStatement`: there is `C` with
 `‖ψ(s)‖ ≤ C log(|Im s| + 2)` for `1 ≤ Re s ≤ 2`, `ψ = Complex.digamma = logDeriv Γ`. This file
 proves it (`digammaStripBound_holds`), so the left edge holds with no stated input
 (`leftEdge_holds`, `leftEdge_scaled_holds`). Mathlib v4.36.0 has the recurrence, the reflection and
-the duplication formula for `ψ`, but no series and no bound.
+the duplication formula for `ψ`; run 47's name probe found no series and no bound for it.
 
 Write `t_n(s) = 1/(1 + n) - 1/(s + n)` (`digTerm`) and `S(s) = ψ(1) + ∑_{n ≥ 0} t_n(s)`
 (`digSeries`). In this order:
@@ -17,7 +17,8 @@ Write `t_n(s) = 1/(1 + n) - 1/(s + n)` (`digTerm`) and `S(s) = ψ(1) + ∑_{n �
 * **D1, ψ is increasing on `(0, ∞)`.** For real `x > 0`, `ψ(x) = Γ'(x)/Γ(x)` is real
   (`digamma_ofReal`, by uniqueness of the derivative along the real line and
   `Complex.Gamma_ofReal`); it is the derivative of `log Γ`, which is convex
-  (`Real.convexOn_log_Gamma`, Bohr–Mollerup), so it is monotone (`realDigamma_mono`).
+  (`Real.convexOn_log_Gamma`, proved by Hölder's inequality in Mathlib's Bohr–Mollerup file), so
+  its derivative is monotone (`realDigamma_mono`, Mathlib's `ConvexOn.monotoneOn_deriv`).
 * **D2, partial sums.** `∑_{n<K} t_n(s) = (ψ(1 + K) - ψ(1)) - (ψ(s + K) - ψ(s))` for `s` off the
   poles (`sum_digTerm`, from Mathlib's `digamma_apply_add_nat`).
 * **D3, the series on the reals.** For `1/2 < x ≤ 1` and `K = N + 1`,
@@ -33,10 +34,13 @@ Write `t_n(s) = 1/(1 + n) - 1/(s + n)` (`digTerm`) and `S(s) = ψ(1) + ∑_{n �
   `‖t_n(s)‖ ≤ 6 (1/(1 + n) - 1/(M + 1 + n))` (`norm_digTerm_le_rTerm`). The right side sums to
   `6 H_M` (`tsum_rTerm`, from `ψ(M + 1) - ψ(1) = H_M`), and `H_M ≤ 1 + log M ≤ 1 + log(T + 2)`
   (Mathlib's `harmonic_le_one_add_log`). With `|ψ(1)| = γ < 1`:
-  `‖ψ(s)‖ ≤ 7 + 6 log(T + 2) ≤ (7/log 2 + 6) log(T + 2)` (`digammaStripBound_holds`).
+  `‖ψ(s)‖ ≤ 7 + 6 log(T + 2) ≤ (7/log 2 + 6) log(T + 2)` (`digammaStripBound_holds`). The
+  constants are loose: numerically (mpmath, run 48) the termwise ratio stays below `√2` and
+  `‖ψ(s)‖/log(T + 2)` below `1.13` on the strip.
 
-Everything here is classical (Whittaker–Watson §12.16; Abramowitz–Stegun 6.3.16; Artin,
-*The Gamma Function*, for Bohr–Mollerup), only formalized. Nothing here bears on `AvgPairHyp η`.
+Everything here is classical (the series is DLMF 5.7.6 and Abramowitz–Stegun 6.3.16; the bound
+follows from DLMF 5.11.2 or A&S 6.3.18; Artin, *The Gamma Function*, for log-convexity), only
+formalized. Nothing here bears on `AvgPairHyp η`.
 -/
 
 open Filter Topology MeasureTheory
@@ -111,7 +115,9 @@ theorem realDigamma_add_one {y : ℝ} (hy : 0 < y) :
     realDigamma (y + 1) = realDigamma y + y⁻¹ := by
   have h := Complex.digamma_apply_add_one (y : ℂ)
     (ne_neg_natCast_of_re_pos (by rw [Complex.ofReal_re]; exact hy))
-  have e : (y : ℂ) + 1 = ((y + 1 : ℝ) : ℂ) := by push_cast <;> ring
+  have e : (y : ℂ) + 1 = ((y + 1 : ℝ) : ℂ) := by
+    push_cast
+    ring
   rw [e, digamma_ofReal (x := y + 1) (by linarith), digamma_ofReal hy] at h
   exact_mod_cast h
 
@@ -127,7 +133,9 @@ theorem one_add_natCast_ne_zero (n : ℕ) : (1 : ℂ) + (n : ℂ) ≠ 0 := by
   exact_mod_cast (show (1 + n : ℕ) ≠ 0 by omega)
 
 theorem norm_one_add_natCast (n : ℕ) : ‖(1 : ℂ) + (n : ℂ)‖ = 1 + (n : ℝ) := by
-  have e : (1 : ℂ) + (n : ℂ) = ((1 + (n : ℝ) : ℝ) : ℂ) := by push_cast <;> ring
+  have e : (1 : ℂ) + (n : ℂ) = ((1 + (n : ℝ) : ℝ) : ℂ) := by
+    push_cast
+    ring
   rw [e, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
 
 theorem digTerm_eq {n : ℕ} {s : ℂ} (hs : s + (n : ℂ) ≠ 0) :
@@ -200,7 +208,7 @@ theorem partial_err_le {x : ℝ} (hx : 1 / 2 < x) (hx1 : x ≤ 1) (N : ℕ) :
     push_cast <;> ring
   have hval : ∑ n ∈ Finset.range (N + 1), digTerm n (x : ℂ) -
       (Complex.digamma (x : ℂ) - Complex.digamma 1) =
-      (((realDigamma (1 + ((N : ℝ) + 1)) - realDigamma (x + ((N : ℝ) + 1)) : ℝ) : ℂ) := by
+      ((realDigamma (1 + ((N : ℝ) + 1)) - realDigamma (x + ((N : ℝ) + 1)) : ℝ) : ℂ) := by
     rw [hsum, e1, e2, digamma_ofReal (x := 1 + ((N : ℝ) + 1)) (by positivity),
       digamma_ofReal (x := x + ((N : ℝ) + 1)) (by positivity)]
     push_cast <;> ring
@@ -236,7 +244,7 @@ theorem digamma_eq_digSeries_real {x : ℝ} (hx : 1 / 2 < x) (hx1 : x ≤ 1) :
 /-! ## D4: the identity theorem -/
 
 /-- The region `{Re s > 1/2} ∩ {|s| < R}`. -/
-abbrev regionR (R : ℝ) : Set ℂ := {s : ℂ | 1 / 2 < s.re} ∩ Metric.ball (0 : ℂ) R
+noncomputable abbrev regionR (R : ℝ) : Set ℂ := {s : ℂ | 1 / 2 < s.re} ∩ Metric.ball (0 : ℂ) R
 
 theorem isOpen_regionR (R : ℝ) : IsOpen (regionR R) :=
   (isOpen_lt continuous_const Complex.continuous_re).inter Metric.isOpen_ball
@@ -261,7 +269,7 @@ theorem differentiableOn_digamma :
 /-- The series is holomorphic on `{Re s > 1/2, |s| < R}`. -/
 theorem differentiableOn_tsum_digTerm (R : ℝ) :
     DifferentiableOn ℂ (fun s => ∑' n : ℕ, digTerm n s) (regionR R) := by
-  refine differentiableOn_tsum_of_summable_norm
+  refine Complex.differentiableOn_tsum_of_summable_norm
     (summable_inv_one_add_sq.mul_left (2 * (R + 1))) (fun n => ?_) (isOpen_regionR R) ?_
   · have hne : ∀ s ∈ regionR R, s + (n : ℂ) ≠ 0 := by
       intro s hs h
@@ -288,7 +296,7 @@ theorem digamma_eqOn_regionR {R : ℝ} (hR : 1 < R) :
   have hU := isOpen_regionR R
   have hψd : DifferentiableOn ℂ Complex.digamma (regionR R) :=
     differentiableOn_digamma.mono
-      (fun s hs => show (0 : ℝ) < s.re from lt_trans (by norm_num) hs.1)
+      (fun s hs => show (0 : ℝ) < s.re from lt_trans (by norm_num : (0 : ℝ) < 1 / 2) hs.1)
   have hSd : DifferentiableOn ℂ digSeries (regionR R) :=
     (differentiableOn_const (Complex.digamma 1)).add (differentiableOn_tsum_digTerm R)
   have h1 : (1 : ℂ) ∈ regionR R := by
@@ -349,7 +357,8 @@ noncomputable def rTerm (M n : ℕ) : ℝ := (1 + (n : ℝ))⁻¹ - ((M : ℝ) +
 
 theorem ofReal_rTerm (M n : ℕ) : ((rTerm M n : ℝ) : ℂ) = digTerm n ((M : ℂ) + 1) := by
   simp only [rTerm, digTerm]
-  push_cast <;> ring
+  push_cast
+  ring
 
 theorem rTerm_eq (M n : ℕ) :
     rTerm M n = (M : ℝ) / ((1 + (n : ℝ)) * ((M : ℝ) + (1 + (n : ℝ)))) := by
