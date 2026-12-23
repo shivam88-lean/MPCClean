@@ -559,7 +559,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `‖ψ₁(x) - (x²/2 - x ζ'(0)/ζ(0) - psiOneZeroSum Γ x + (x/2π) E)‖ ≤ x³ perronSum/(πT)`
   (`psiOne_explicit_trunc`). Heights with `ζ(1/2 + iT) ≠ 0` exist in every `[T₀, T₀ + 1]`
   (`exists_height_ne_zero`). Still missing for `PsiOneExplicitStatement`: bounds for `ζ'/ζ` on the
-  horizontal edges at good heights and on `Re s = -1/2`, and `T → ∞`. Classical (Ingham ch. IV;
+  horizontal edges at good heights, and `T → ∞`; the left edge `Re s = -1/2` is bounded in
+  `PsiOneLeftEdge.lean` (run 47), given a stated digamma bound. Classical (Ingham ch. IV;
   Davenport chs. 12 and 17), only formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/GoodHeights.lean`: run 46, angle 13 step 36, M3. Pigeonhole: for a finite `S ⊆ ℝ`, some
   `t ∈ [a, a + 1]` has `|t - γ| ≥ 1/(2(#S + 1))` for all `γ ∈ S` (`exists_far_point`). Good heights,

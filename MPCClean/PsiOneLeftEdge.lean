@@ -14,7 +14,8 @@ Write `s_y = -1/2 + iy` (`leftPt`). With no hypothesis about ζ:
 * **L1, no zeros on the line.** `ζ(s_y) ≠ 0` (`riemannZeta_leftPt_ne_zero`), from Mathlib's
   `riemannZeta_eq_zero_iff_of_re_nonpos`: for `Re s ≤ 0` the zeros of ζ are `-2, -4, …`.
 * **L2, the tangent.** `‖tan(π s_y/2)‖ ≤ 1` (`norm_tan_leftPt_le`); in fact `|sin z| = |cos z|` for
-  `Re z = -π/4` (`norm_sin_eq_norm_cos_of_sq_eq`), since `|sin(a + ib)|² = sin²a cosh²b + cos²a sinh²b`.
+  `Re z = -π/4` (`norm_sin_eq_norm_cos_of_sq_eq`), since
+  `|sin(a + ib)|² = sin²a cosh²b + cos²a sinh²b`.
 * **L3, the reflected term.** For `Re w = 3/2`, `‖ζ'/ζ(w)‖ ≤ ∑ Λ(n) n^{-3/2}` (`leftSum`;
   `norm_logDeriv_zeta_le_of_re`), from `-ζ'/ζ = L(Λ, ·)` on `Re w > 1`.
 * **The functional equation.** Mathlib's `logDeriv_riemannZeta_one_sub` gives
@@ -33,17 +34,20 @@ Numerically (mpmath, run 47) the ratio `‖ψ(s)‖/log(|Im s| + 2)` on the stri
 recurrence, the reflection and the duplication formula, but no series and no growth bound.
 The bound on the line, `DigammaLeftBoundStatement` (`‖ψ(-1/2 + iy)‖ ≤ C log(|y| + 2)`), follows
 from it by `ψ(s) = ψ(s + 2) - 1/s - 1/(s + 1)` (`digammaLeftBound_of_strip`); numerically its best
-constant is about `2.672`, near `|y| = 0.47`. The strip form is the one M4 needs as well.
+constant is about `2.672`, near `|y| = 0.47`. M4 (the horizontal edges) will need the strip form
+too; that use is planned, not proved here.
 
-* **L5, assembly from L4** (`leftEdge_of_digamma`): under `DigammaLeftBoundStatement` there is `K`
-  such that for every `x > 0`, `y ↦ h_x(s_y)` is integrable on `ℝ`, `∫_ℝ ‖h_x(s_y)‖ dy ≤ K x^{-1/2}`,
-  and `‖∫_{-T}^{T} h_x(s_y) dy‖ ≤ K x^{-1/2}` for every `T`. The majorant is
-  `8 (leftConst + 4C) x^{-1/2} (1 + |y|)^{-3/2}` (`majorant_le`, Mathlib's `integrable_one_add_norm`).
+* **L5, assembly from L4** (`leftEdge_of_digamma`): under `DigammaLeftBoundStatement` there is
+  `K` such that for every `x > 0`, `y ↦ h_x(s_y)` is integrable on `ℝ`,
+  `∫_ℝ ‖h_x(s_y)‖ dy ≤ K x^{-1/2}`, and `‖∫_{-T}^{T} h_x(s_y) dy‖ ≤ K x^{-1/2}` for every `T`.
+  The majorant is `8 (leftConst + 4C) x^{-1/2} (1 + |y|)^{-3/2}` (`majorant_le`, with Mathlib's
+  `integrable_one_add_norm`).
 
 This is the left-edge input of M6 (run 46's plan): with the factor `x/2π` of the explicit formula
 the left edge is at most `(K/2π) √x`, uniformly in `T`; `leftEdge_scaled_of_digamma` exports the
-weaker `≤ K' x` for `x ≥ 1`, which is what M6 uses (`leftEdge_scaled_of_strip` from the strip form). Everything here is classical (Davenport,
-*Multiplicative Number Theory*, ch. 17; Ingham ch. IV), only formalized. Nothing here bears on
+weaker `≤ K' x` for `x ≥ 1`, which is what M6 uses (`leftEdge_scaled_of_strip` from the strip
+form). Everything here is classical (Davenport, *Multiplicative Number Theory*, ch. 17; Ingham
+ch. IV), only formalized. Nothing here bears on
 `AvgPairHyp η`.
 -/
 
@@ -282,8 +286,8 @@ theorem continuous_perronH_leftPt {x : ℝ} (hx : 0 < x) :
 /-! ## L4 (stated) and L5, the assembly -/
 
 /-- **L4, stated, not proved here.** There is `C` with `‖ψ(-1/2 + iy)‖ ≤ C log(|y| + 2)` for all
-real `y`, `ψ = Complex.digamma`. Classical: `ψ(s) = log s + O(1/|s|)` for `|arg s| ≤ π - δ`
-(Whittaker–Watson §12.33; Abramowitz–Stegun 6.3.18), and `ψ` is continuous on the line. -/
+real `y`, `ψ = Complex.digamma`. Classical (Whittaker–Watson §12.16; Abramowitz–Stegun 6.3.16 and
+6.3.18); here it is derived from `DigammaStripBoundStatement` (`digammaLeftBound_of_strip`). -/
 def DigammaLeftBoundStatement : Prop :=
   ∃ C : ℝ, ∀ y : ℝ, ‖Complex.digamma (leftPt y)‖ ≤ C * Real.log (|y| + 2)
 
