@@ -568,6 +568,22 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `localZeroCount_holds`), and such `T` are not ordinates (`good_height_ne_zero`). Only critical-line
   ordinates are avoided; under RH these are all the nontrivial zeros. Classical (Davenport chs. 15
   and 17), only formalized; nothing here bears on `AvgPairHyp η`.
+- `MPCClean/PsiOneLeftEdge.lean`: run 47, angle 13 step 37, M5, the left edge `Re s = -1/2` of the
+  contour shift. Without hypotheses on ζ: `ζ(-1/2 + iy) ≠ 0` (`riemannZeta_leftPt_ne_zero`, from
+  Mathlib's `riemannZeta_eq_zero_iff_of_re_nonpos`), `‖tan(π s/2)‖ ≤ 1` on the line
+  (`norm_tan_leftPt_le`), `‖ζ'/ζ(w)‖ ≤ ∑ Λ(n) n^{-3/2}` on `Re w = 3/2` (`norm_logDeriv_zeta_le_of_re`),
+  and from Mathlib's `logDeriv_riemannZeta_one_sub` the bound
+  `‖ζ'/ζ(-1/2 + iy)‖ ≤ leftConst + ‖ψ(-1/2 + iy)‖`, `ψ = Complex.digamma`
+  (`norm_logDeriv_zeta_leftPt_le`); also `‖h_x(-1/2 + iy)‖ = ‖ζ'/ζ‖ x^{-1/2}/(1/4 + y²)`
+  (`norm_perronH_leftPt`). **Stated, not proved:** `DigammaStripBoundStatement`,
+  `‖ψ(s)‖ ≤ C log(|Im s| + 2)` on `1 ≤ Re s ≤ 2` (classical; Whittaker–Watson §12.16, Abramowitz–Stegun
+  6.3.16 and 6.3.18; Mathlib v4.36.0 has no series or growth bound for `Complex.digamma`). It gives the
+  line form `DigammaLeftBoundStatement` by the recurrence (`digammaLeftBound_of_strip`), and that gives
+  L5 (`leftEdge_of_digamma`, `leftEdge_of_strip`): a `K` with `y ↦ h_x(-1/2 + iy)` integrable,
+  `∫_ℝ ‖h_x(-1/2 + iy)‖ dy ≤ K x^{-1/2}` and `‖∫_{-T}^{T} h_x(-1/2 + iy) dy‖ ≤ K x^{-1/2}` for all
+  `x > 0` and `T`; with the factor `x/2π`, `≤ K' x` for `x ≥ 1` (`leftEdge_scaled_of_strip`), the
+  left-edge input of M6. Classical (Davenport ch. 17; Ingham ch. IV), only formalized; nothing here
+  bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
