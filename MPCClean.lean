@@ -62,3 +62,5 @@ import MPCClean.VonKoch
 import MPCClean.PsiOnePerron
 import MPCClean.PsiOneContour
 import MPCClean.PsiOneResidues
+import MPCClean.PsiOneZeros
+import MPCClean.GoodHeights

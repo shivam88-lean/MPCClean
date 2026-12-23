@@ -540,7 +540,34 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   Still missing for `PsiOneExplicitStatement`: building `Z` from the zero data `Γ T` (`ζ(1/2) ≠ 0`,
   equal orders at `ρ` and `ρ̄`), good heights `T` off the ordinates, bounds for `ζ'/ζ` on `Re s = a`
   and on horizontal lines, and `T → ∞`. Classical (Ingham ch. IV; Davenport chs. 12 and 17), only
-  formalized; nothing here bears on `AvgPairHyp η`.
+  formalized; nothing here bears on `AvgPairHyp η`. `Z` from the zero data and the passage to
+  `psiOneZeroSum` are in `PsiOneZeros.lean` (run 46).
+- `MPCClean/PsiOneZeros.lean`: run 46, angle 13 step 36, the explicit formula for `ψ₁` at height `T`
+  under RH, with the remaining edges kept exactly. M0 (no RH): with `Z` as in `rectBdry_perronH` on
+  `[a, 2] × [-T, T]`, `∫_{-T}^{T} h_x(2 + iy) dy = 2π (x/2 - ζ'(0)/ζ(0) - ∑_{ρ∈Z} m_ρ x^ρ/(ρ(ρ + 1))) + E`,
+  `E = perronEdges x a T = i(∫_a^2 h_x(σ - iT) - ∫_a^2 h_x(σ + iT)) + ∫_{-T}^{T} h_x(a + iy) dy`
+  (`integral_perronIntegrand_eq`, `perron_integral_eq_rect`). `ζ(1/2) ≠ 0`
+  (`riemannZeta_half_ne_zero`): `ζ(1/2) = -1 - G(1/2)/2` by the identity theorem on
+  `{Re s > 0, Re s - Im s < 1}`, and `G(1/2) = ∫_{t>1} {t} t^{-3/2} dt ≥ 0`. Equal orders at `ρ` and `ρ̄`
+  (`analyticOrderAt_riemannZeta_conj`, from Mathlib's `riemannZeta_conj`). The zero set
+  `{1/2 ± iγ : γ ∈ Γ}` (`zeroSet`): inside the box when `ζ(1/2 + iT) ≠ 0` (`zeroSet_mem_box`), holding
+  every zero of the rectangle under RH (`zeroSet_complete`), with
+  `x ∑_{ρ∈zeroSet Γ} m_ρ x^ρ/(ρ(ρ + 1)) = psiOneZeroSum Γ x` (`sum_zeroSet_eq`). Under RH, for `x, T > 0`
+  with `ζ(1/2 + iT) ≠ 0` and zero data `Γ` at height `T`:
+  `(x/2π) ∫_{-T}^{T} h_x(2 + iy) dy = x²/2 - x ζ'(0)/ζ(0) - psiOneZeroSum Γ x + (x/2π) perronEdges x (-1/2) T`
+  (`perron_integral_eq_zeroSum`), and with truncation
+  `‖ψ₁(x) - (x²/2 - x ζ'(0)/ζ(0) - psiOneZeroSum Γ x + (x/2π) E)‖ ≤ x³ perronSum/(πT)`
+  (`psiOne_explicit_trunc`). Heights with `ζ(1/2 + iT) ≠ 0` exist in every `[T₀, T₀ + 1]`
+  (`exists_height_ne_zero`). Still missing for `PsiOneExplicitStatement`: bounds for `ζ'/ζ` on the
+  horizontal edges at good heights and on `Re s = -1/2`, and `T → ∞`. Classical (Ingham ch. IV;
+  Davenport chs. 12 and 17), only formalized; nothing here bears on `AvgPairHyp η`.
+- `MPCClean/GoodHeights.lean`: run 46, angle 13 step 36, M3. Pigeonhole: for a finite `S ⊆ ℝ`, some
+  `t ∈ [a, a + 1]` has `|t - γ| ≥ 1/(2(#S + 1))` for all `γ ∈ S` (`exists_far_point`). Good heights,
+  without RH: there is `c > 0` such that every `[T₀, T₀ + 1]`, `T₀ ≥ 2`, contains `T` with
+  `|T - γ| ≥ c/log(T₀ + 3)` for every `γ` with `ζ(1/2 + iγ) = 0` (`exists_good_height`, from
+  `localZeroCount_holds`), and such `T` are not ordinates (`good_height_ne_zero`). Only critical-line
+  ordinates are avoided; under RH these are all the nontrivial zeros. Classical (Davenport chs. 15
+  and 17), only formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
