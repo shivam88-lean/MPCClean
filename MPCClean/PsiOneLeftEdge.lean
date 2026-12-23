@@ -24,7 +24,8 @@ Write `s_y = -1/2 + iy` (`leftPt`). With no hypothesis about ζ:
 * **The integrand.** `‖h_x(s_y)‖ = ‖ζ'/ζ(s_y)‖ x^{-1/2}/(1/4 + y²)` for `x > 0`
   (`norm_perronH_leftPt`), and `y ↦ h_x(s_y)` is continuous (`continuous_perronH_leftPt`).
 
-**L4, the digamma bound, is stated, not proved**, on the strip `1 ≤ Re s ≤ 2`
+**L4, the digamma bound, is stated here** (and proved in `DigammaBound.lean`, run 48,
+`digammaStripBound_holds`), on the strip `1 ≤ Re s ≤ 2`
 (`DigammaStripBoundStatement`): there is `C` with `‖ψ(s)‖ ≤ C log(|Im s| + 2)` there. It is
 classical: `ψ(s) = log s + O(1/|s|)` for `|arg s| ≤ π - δ` (Abramowitz–Stegun 6.3.18; the series
 `ψ(s) = -γ + ∑_{n≥0} (1/(n + 1) - 1/(n + s))`, Whittaker–Watson §12.16, A&S 6.3.16, gives it
@@ -285,13 +286,15 @@ theorem continuous_perronH_leftPt {x : ℝ} (hx : 0 < x) :
 
 /-! ## L4 (stated) and L5, the assembly -/
 
-/-- **L4, stated, not proved here.** There is `C` with `‖ψ(-1/2 + iy)‖ ≤ C log(|y| + 2)` for all
+/-- **L4, stated here.** There is `C` with `‖ψ(-1/2 + iy)‖ ≤ C log(|y| + 2)` for all
 real `y`, `ψ = Complex.digamma`. Classical (Whittaker–Watson §12.16; Abramowitz–Stegun 6.3.16 and
-6.3.18); here it is derived from `DigammaStripBoundStatement` (`digammaLeftBound_of_strip`). -/
+6.3.18); here it is derived from `DigammaStripBoundStatement` (`digammaLeftBound_of_strip`), and
+`DigammaBound.lean` (run 48) proves it (`digammaLeftBound_holds`). -/
 def DigammaLeftBoundStatement : Prop :=
   ∃ C : ℝ, ∀ y : ℝ, ‖Complex.digamma (leftPt y)‖ ≤ C * Real.log (|y| + 2)
 
-/-- **L4, stated, not proved here: the digamma bound on the strip `1 ≤ Re s ≤ 2`.** There is `C`
+/-- **L4, stated here, proved in `DigammaBound.lean` (run 48, `digammaStripBound_holds`): the
+digamma bound on the strip `1 ≤ Re s ≤ 2`.** There is `C`
 with `‖ψ(s)‖ ≤ C log(|Im s| + 2)` for `1 ≤ Re s ≤ 2`, `ψ = Complex.digamma = logDeriv Γ`.
 Classical: the series `ψ(s) = -γ + ∑_{n≥0} (1/(n + 1) - 1/(n + s))` (Whittaker–Watson §12.16;
 Abramowitz–Stegun 6.3.16) or the expansion `ψ(s) = log s + O(1/|s|)` (A&S 6.3.18). -/

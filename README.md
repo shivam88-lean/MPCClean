@@ -560,7 +560,7 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`psiOne_explicit_trunc`). Heights with `ζ(1/2 + iT) ≠ 0` exist in every `[T₀, T₀ + 1]`
   (`exists_height_ne_zero`). Still missing for `PsiOneExplicitStatement`: bounds for `ζ'/ζ` on the
   horizontal edges at good heights, and `T → ∞`; the left edge `Re s = -1/2` is bounded in
-  `PsiOneLeftEdge.lean` (run 47), given a stated digamma bound. Classical (Ingham ch. IV;
+  `PsiOneLeftEdge.lean` (run 47), with the digamma bound it needs proved in `DigammaBound.lean` (run 48). Classical (Ingham ch. IV;
   Davenport chs. 12 and 17), only formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/GoodHeights.lean`: run 46, angle 13 step 36, M3. Pigeonhole: for a finite `S ⊆ ℝ`, some
   `t ∈ [a, a + 1]` has `|t - γ| ≥ 1/(2(#S + 1))` for all `γ ∈ S` (`exists_far_point`). Good heights,
@@ -576,7 +576,7 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   and from Mathlib's `logDeriv_riemannZeta_one_sub` the bound
   `‖ζ'/ζ(-1/2 + iy)‖ ≤ leftConst + ‖ψ(-1/2 + iy)‖`, `ψ = Complex.digamma`
   (`norm_logDeriv_zeta_leftPt_le`); also `‖h_x(-1/2 + iy)‖ = ‖ζ'/ζ‖ x^{-1/2}/(1/4 + y²)`
-  (`norm_perronH_leftPt`). **Stated, not proved:** `DigammaStripBoundStatement`,
+  (`norm_perronH_leftPt`). **Stated here, proved in `DigammaBound.lean` (run 48):** `DigammaStripBoundStatement`,
   `‖ψ(s)‖ ≤ C log(|Im s| + 2)` on `1 ≤ Re s ≤ 2` (classical; Whittaker–Watson §12.16, Abramowitz–Stegun
   6.3.16 and 6.3.18; Mathlib v4.36.0 has no series or growth bound for `Complex.digamma`). It gives the
   line form `DigammaLeftBoundStatement` by the recurrence (`digammaLeftBound_of_strip`), and that gives
@@ -585,6 +585,21 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `x > 0` and `T`; with the factor `x/2π`, `≤ K' x` for `x ≥ 1` (`leftEdge_scaled_of_strip`), the
   left-edge input of M6. Classical (Davenport ch. 17; Ingham ch. IV), only formalized; nothing here
   bears on `AvgPairHyp η`.
+- `MPCClean/DigammaBound.lean`: run 48, angle 13 step 38, proves `DigammaStripBoundStatement`
+  (`digammaStripBound_holds`, `C = 7/log 2 + 6`), so M5 holds with no stated input
+  (`digammaLeftBound_holds`, `leftEdge_holds`, `leftEdge_scaled_holds`). D1: for real `x > 0`,
+  `Complex.digamma x` is the real `Γ'(x)/Γ(x)` (`digamma_ofReal`), increasing by Mathlib's
+  `Real.convexOn_log_Gamma` and `ConvexOn.monotoneOn_deriv` (`realDigamma_mono`). D2: partial sums
+  of `t_n(s) = 1/(1 + n) - 1/(s + n)` (`digTerm`) are `(ψ(1 + K) - ψ(1)) - (ψ(s + K) - ψ(s))`
+  (`sum_digTerm`). D3: for `1/2 < x ≤ 1` the error of the `(N + 1)`-term partial sum is in
+  `[0, 1/(N + 1)]` (`partial_err_le`), so `ψ(x) = ψ(1) + ∑ t_n(x)` (`digamma_eq_digSeries_real`).
+  D4: `‖t_n(s)‖ ≤ 2‖s - 1‖/(1 + n)²` on `Re s > 1/2` (`norm_digTerm_le`), the series is holomorphic
+  on `{Re s > 1/2, |s| < R}` (`differentiableOn_tsum_digTerm`), and the identity theorem gives
+  `ψ = ψ(1) + ∑ t_n` on `Re s > 1/2` (`digamma_eq_digSeries`). D5: on `1 ≤ Re s ≤ 2`,
+  `‖t_n(s)‖ ≤ 6(1/(1 + n) - 1/(M + 1 + n))` for `|Im s| + 1 ≤ M ≤ |Im s| + 2`
+  (`norm_digTerm_le_rTerm`), whose sum is `6 H_M` (`tsum_rTerm`), so
+  `‖ψ(s)‖ ≤ 7 + 6 log(|Im s| + 2)`. Classical (DLMF 5.7.6 and 5.11.2; Abramowitz–Stegun 6.3.16
+  and 6.3.18), only formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
