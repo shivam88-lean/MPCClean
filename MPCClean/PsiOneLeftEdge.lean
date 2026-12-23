@@ -26,8 +26,10 @@ Write `s_y = -1/2 + iy` (`leftPt`). With no hypothesis about ζ:
 **L4, the digamma bound, is stated, not proved** (`DigammaLeftBoundStatement`): there is `C` with
 `‖ψ(-1/2 + iy)‖ ≤ C log(|y| + 2)` for all real `y`. It is classical: `ψ(s) = log s + O(1/|s|)` for
 `|arg s| ≤ π - δ` (Whittaker–Watson §12.33; Abramowitz–Stegun 6.3.18), and `ψ` is continuous on the
-line, which avoids the poles `0, -1, -2, …`. Numerically `‖ψ(-1/2 + iy)‖/log(|y| + 2)` stays below
-`2.7` on the samples checked in run 47 and tends to `1`.
+line, which avoids the poles `0, -1, -2, …`. Numerically (mpmath, run 47) the ratio
+`‖ψ(-1/2 + iy)‖/log(|y| + 2)` peaks at about `2.672` near `|y| = 0.47` and tends to `1`, so `C = 3`
+works; Mathlib v4.36.0 has `Complex.digamma = logDeriv Complex.Gamma` with the recurrence, the
+reflection and the duplication formula, but no series and no growth bound.
 
 * **L5, assembly from L4** (`leftEdge_of_digamma`): under `DigammaLeftBoundStatement` there is `K`
   such that for every `x > 0`, `y ↦ h_x(s_y)` is integrable on `ℝ`, `∫_ℝ ‖h_x(s_y)‖ dy ≤ K x^{-1/2}`,
@@ -262,7 +264,7 @@ theorem norm_perronH_leftPt_le {x : ℝ} (hx : 0 < x) (y : ℝ) :
   rw [norm_perronH_leftPt hx]
   have h := norm_logDeriv_zeta_leftPt_le y
   have hx' : 0 ≤ x ^ (-1 / 2 : ℝ) := Real.rpow_nonneg hx.le _
-  gcongr <;> exact h
+  gcongr
 
 /-- `y ↦ h_x(s_y)` is continuous for `x > 0`. -/
 theorem continuous_perronH_leftPt {x : ℝ} (hx : 0 < x) :
@@ -351,13 +353,24 @@ theorem norm_perronH_leftPt_le_majorant (hψ : DigammaLeftBoundStatement) :
       ≤ (leftConst + ‖Complex.digamma (leftPt y)‖) * x ^ (-1 / 2 : ℝ) / (1 / 4 + y ^ 2) :=
         norm_perronH_leftPt_le hx y
     _ ≤ (leftConst + max C 0 * Real.log (|y| + 2)) * x ^ (-1 / 2 : ℝ) / (1 / 4 + y ^ 2) := by
-        gcongr <;> exact hψy
+        gcongr
     _ = x ^ (-1 / 2 : ℝ) * ((leftConst + max C 0 * Real.log (|y| + 2)) / (1 / 4 + y ^ 2)) := by
         ring
     _ ≤ x ^ (-1 / 2 : ℝ) * (8 * (leftConst + 4 * max C 0) * (1 + |y|) ^ (-(3 / 2) : ℝ)) :=
         mul_le_mul_of_nonneg_left hm hx'
     _ = 8 * (leftConst + 4 * max C 0) * x ^ (-1 / 2 : ℝ) * (1 + |y|) ^ (-(3 / 2) : ℝ) := by
         ring
+
+/-- `‖∫_a^b f‖ ≤ ∫_ℝ ‖f‖` for integrable `f`, whatever the order of `a` and `b`. -/
+theorem norm_intervalIntegral_le_integral_norm {f : ℝ → ℂ} (hf : Integrable f) (a b : ℝ) :
+    ‖∫ y in a..b, f y‖ ≤ ∫ y, ‖f y‖ := by
+  rcases le_total a b with hab | hab
+  · rw [intervalIntegral.integral_of_le hab]
+    exact (norm_integral_le_integral_norm _).trans
+      (setIntegral_le_integral hf.norm (ae_of_all _ fun y => norm_nonneg _))
+  · rw [intervalIntegral.integral_symm, norm_neg, intervalIntegral.integral_of_le hab]
+    exact (norm_integral_le_integral_norm _).trans
+      (setIntegral_le_integral hf.norm (ae_of_all _ fun y => norm_nonneg _))
 
 /-- **L5, assembly from L4.** Under `DigammaLeftBoundStatement` there is `K` such that for every
 `x > 0`: `y ↦ h_x(-1/2 + iy)` is integrable on `ℝ`, `∫_ℝ ‖h_x(-1/2 + iy)‖ dy ≤ K x^{-1/2}`, and
@@ -382,13 +395,7 @@ theorem leftEdge_of_digamma (hψ : DigammaLeftBoundStatement) :
       _ = 8 * (leftConst + 4 * C) * M * x ^ (-1 / 2 : ℝ) := by
           rw [integral_const_mul, hM]
           ring
-  refine ⟨hf, hint, fun T => ?_⟩
-  calc ‖∫ y : ℝ in (-T)..T, perronH x (leftPt y)‖
-      ≤ ∫ y in Set.uIoc (-T) T, ‖perronH x (leftPt y)‖ :=
-        intervalIntegral.norm_integral_le_integral_norm_Ioc
-    _ ≤ ∫ y : ℝ, ‖perronH x (leftPt y)‖ :=
-        setIntegral_le_integral hf.norm (ae_of_all _ fun y => norm_nonneg _)
-    _ ≤ 8 * (leftConst + 4 * C) * M * x ^ (-1 / 2 : ℝ) := hint
+  exact ⟨hf, hint, fun T => (norm_intervalIntegral_le_integral_norm hf (-T) T).trans hint⟩
 
 /-- The left edge with the factor `x/2π` of the explicit formula: under
 `DigammaLeftBoundStatement` there is `K'` with `‖(x/2π) ∫_{-T}^{T} h_x(-1/2 + iy) dy‖ ≤ K' x` for
@@ -437,5 +444,6 @@ end MPCClean
 #print axioms MPCClean.majorant_le
 #print axioms MPCClean.integrable_rpow_majorant
 #print axioms MPCClean.norm_perronH_leftPt_le_majorant
+#print axioms MPCClean.norm_intervalIntegral_le_integral_norm
 #print axioms MPCClean.leftEdge_of_digamma
 #print axioms MPCClean.leftEdge_scaled_of_digamma
