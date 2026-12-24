@@ -616,6 +616,27 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   log(T₀ + 3) x³/T₀²` for some `T ∈ [T₀, T₀ + 1]` (`perronEdges_good_height`). Classical
   (Titchmarsh Thm 9.6(A); Davenport chs. 15 and 17), only formalized; nothing here bears on
   `AvgPairHyp η`.
+- `MPCClean/PsiOneLimit.lean`: run 50, angle 13 step 40, M6, the limit `T → ∞`. Under RH, the
+  explicit formula at one height as a real inequality,
+  `|ψ₁(x) - x²/2 + psiOneZeroSum Γ x| ≤ ‖ζ'(0)/ζ(0)‖ x + B + x³ perronSum/(πT)` when the scaled
+  edges are at most `B` (`psiOne_abs_le_of_trunc`); the explicit edge error
+  `(1 + log(N + 3)/c) log(N + 3) ≤ (3 + 9/c) N` for `N ≥ 4` (`edgeErr_le`, `edgeErr_div_le`). Along
+  good heights `T_n ∈ [n + 4, n + 5]` the truncations converge and the error tends to `0`, so
+  **`LandauLemmaStatement → PsiOneExplicitStatement`** (`psiOneExplicit_of_landau`), hence
+  `LandauLemmaStatement → VonKochStatement` (`vonKoch_of_landau`) and the backbone
+  `fNearOne_of_avgPair_landau` (RH, `ExplicitFormulaLemmaStatement`, `LandauLemmaStatement`,
+  `SaffariVaughanBoundStatement` and `AvgPairHyp η`). Classical (Ingham ch. IV, Thm 28; Davenport
+  ch. 17), only formalized; nothing here bears on `AvgPairHyp η`.
+- `MPCClean/LandauZeroFree.lean`: run 50, the zero-free case of `LandauLemmaStatement`. L4: if `h`
+  is holomorphic on `ball z₀ R`, `h z₀ = 0` and `Re h ≤ A` (`A > 0`), then
+  `‖h'(z)‖ ≤ 8AR/(R - ρ)²` for `|z - z₀| ≤ ρ < R` (`norm_deriv_le_of_re_le`, from Mathlib's
+  `Complex.borelCaratheodory_zero` and Cauchy's estimate). L3: a zero-free holomorphic `F` on a
+  ball has a holomorphic `H` with `H z₀ = 0`, `F = F(z₀) e^H` and `H' = F'/F` there
+  (`exists_log_ball`, from `DifferentiableOn.isExactOn_ball`). Together: if `F` is holomorphic and
+  zero-free on `ball z₀ R` and `‖F‖ ≤ M ‖F(z₀)‖` there, then `‖F'/F(z)‖ ≤ 8 R log M/(R - ρ)²`
+  for `|z - z₀| ≤ ρ` (`norm_logDeriv_le_of_zeroFree`). Still open for Landau's lemma: dividing
+  out the zeros in `|ρ - z₀| ≤ (1 - δ) r`, the maximum principle and Jensen's count. Classical
+  (Titchmarsh, *The Theory of the Riemann Zeta-Function*, §3.9; Montgomery–Vaughan Lemma 6.3).
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
