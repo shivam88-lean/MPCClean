@@ -26,8 +26,8 @@ horizontal edges at good heights. Write `s = σ + iT`, `ψ = Complex.digamma`.
   `r = 1 - 2δ`, translated and scaled): for `f` analytic on `|z - z₀| ≤ r` with `f(z₀) ≠ 0` and
   `‖f‖ ≤ M ‖f(z₀)‖` there, and `0 < δ < 1/2`, `‖f'/f(z) - ∑_ρ m_ρ/(z - ρ)‖ ≤ C(r, δ) log M` for
   `|z - z₀| ≤ (1 - 2δ) r`, `f(z) ≠ 0`, the sum over the zeros `ρ` in `|ρ - z₀| ≤ (1 - δ) r` with
-  multiplicity `m_ρ`. Not proved here. Mathlib v4.36.0 has the inputs of the classical proof
-  (`Complex.borelCaratheodory`, `DifferentiableOn.isExactOn_ball`,
+  multiplicity `m_ρ`. Proved in `LandauLemma.lean` (run 51). Mathlib v4.36.0 has the inputs
+  of the classical proof (`Complex.borelCaratheodory`, `DifferentiableOn.isExactOn_ball`,
   `Complex.norm_deriv_le_of_forall_mem_sphere_norm_le`, Jensen's formula).
 * **M4c, the middle** (`norm_logDeriv_zeta_middle`, under RH and `LandauLemmaStatement`).
   Landau's lemma on the disc of radius `7/4` about `2 + iT` (`landauCenter`) with `δ = 1/14`: the
@@ -251,7 +251,8 @@ in `|ρ - z₀| ≤ (1 - δ) r`, then for `|z - z₀| ≤ (1 - 2δ) r` with `f(z
 `‖f'/f(z) - ∑_{ρ∈Z} m_ρ/(z - ρ)‖ ≤ C log M`, `m_ρ` the order of the zero. (`M ≥ 1` is forced by
 `z = z₀`.) The classical proof: divide `f` by the Blaschke factors of `Z` (modulus `1` on
 `|z - z₀| = r`), apply Borel–Carathéodory to `log` of the quotient on `|z - z₀| < (1 - δ) r` and
-Cauchy's estimate; the Blaschke correction terms are `O_δ(log M / r)` by Jensen. Not proved here. -/
+Cauchy's estimate; the Blaschke correction terms are `O_δ(log M / r)` by Jensen. Proved in
+`LandauLemma.lean` (run 51, `landauLemma_holds`) by dividing by `∏ (z - ρ)^{m_ρ}` instead. -/
 def LandauLemmaStatement : Prop :=
   ∀ r δ : ℝ, 0 < r → 0 < δ → δ < 1 / 2 → ∃ C : ℝ,
     ∀ (f : ℂ → ℂ) (z₀ : ℂ) (M : ℝ) (Z : Finset ℂ),

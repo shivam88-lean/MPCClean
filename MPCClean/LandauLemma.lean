@@ -37,7 +37,7 @@ Notation: `f` is analytic on a neighbourhood of `closedBall z₀ r`, `f z₀ ≠
   `(1 - δ) r < r`) gives `N log(1/(1 - δ)) ≤ log M`.
 * **Assembly** (`landauLemma_holds`). Run 50's lemma for `F` on `ball z₀ ((1 - δ) r)` with inner
   radius `(1 - 2δ) r`, and `logDeriv f = ∑ m_ρ/(z - ρ) + logDeriv F` where `f z ≠ 0`
-  (`logDeriv_mul`, `logDeriv_prod`, `logDeriv_fun_pow`), give
+  (`logDeriv_mul`, `logDeriv_fun_pow` and a Finset induction, `logDeriv_prod_sub_pow`), give
   `‖f'/f(z) - ∑_{ρ∈Z} m_ρ/(z - ρ)‖ ≤ C log M` for `|z - z₀| ≤ (1 - 2δ) r`, with
   `C = 8 (1 - δ) r/(δ r)² · (1 + log((1 - δ)/δ)/log(r/((1 - δ) r)))`.
 
@@ -179,6 +179,54 @@ theorem logDeriv_sub_pow (ρ z : ℂ) (m : ℕ) :
     logDeriv_fun_pow hd.differentiableAt m
   rw [h2, h1, mul_one_div]
 
+/-- `∏ f ≤ ∏ g` when `0 ≤ f ≤ g` on `s`, for a finite set of complex numbers (as
+`prod_le_prod_of_nonneg` in `SingSeriesMean.lean`; Mathlib's `Finset.prod_le_prod` is now the
+ordered-monoid version). -/
+theorem prod_le_prod_of_nonneg_cpx (s : Finset ℂ) (f g : ℂ → ℝ) (h0 : ∀ i ∈ s, 0 ≤ f i)
+    (h1 : ∀ i ∈ s, f i ≤ g i) : ∏ i ∈ s, f i ≤ ∏ i ∈ s, g i := by
+  classical
+  revert h0 h1
+  refine Finset.induction_on s ?_ ?_
+  · intro _ _
+    simp
+  · intro a s ha ih h0 h1
+    rw [Finset.prod_insert ha, Finset.prod_insert ha]
+    have hfa := h0 a (Finset.mem_insert_self a s)
+    have hfga := h1 a (Finset.mem_insert_self a s)
+    have hf : 0 ≤ ∏ i ∈ s, f i :=
+      Finset.prod_nonneg (fun i hi => h0 i (Finset.mem_insert_of_mem hi))
+    have hfg := ih (fun i hi => h0 i (Finset.mem_insert_of_mem hi))
+      (fun i hi => h1 i (Finset.mem_insert_of_mem hi))
+    have hga : 0 ≤ g a := hfa.trans hfga
+    nlinarith [mul_le_mul_of_nonneg_left hfg hga, mul_le_mul_of_nonneg_right hfga hf]
+
+/-- `logDeriv` of `∏_{ρ∈Z} (w - ρ)^{m ρ}` at `z ∉ Z` is `∑_{ρ∈Z} m ρ/(z - ρ)`. -/
+theorem logDeriv_prod_sub_pow (Z : Finset ℂ) (m : ℂ → ℕ) (z : ℂ) (hz : ∀ ρ ∈ Z, z ≠ ρ) :
+    logDeriv (fun w => ∏ ρ ∈ Z, (w - ρ) ^ m ρ) z = ∑ ρ ∈ Z, (m ρ : ℂ) / (z - ρ) := by
+  classical
+  revert hz
+  refine Finset.induction_on Z ?_ ?_
+  · intro _
+    have h : (fun w : ℂ => ∏ ρ ∈ (∅ : Finset ℂ), (w - ρ) ^ m ρ) = fun _ => 1 := by
+      funext w
+      rw [Finset.prod_empty]
+    rw [h, Finset.sum_empty, logDeriv_apply, deriv_const, zero_div]
+  · intro a s ha ih hz
+    have hza : z ≠ a := hz a (Finset.mem_insert_self a s)
+    have hzs : ∀ ρ ∈ s, z ≠ ρ := fun ρ hρ => hz ρ (Finset.mem_insert_of_mem hρ)
+    have h : (fun w => ∏ ρ ∈ insert a s, (w - ρ) ^ m ρ) =
+        fun w => (w - a) ^ m a * ∏ ρ ∈ s, (w - ρ) ^ m ρ := by
+      funext w
+      rw [Finset.prod_insert ha]
+    have h1 : (z - a) ^ m a ≠ 0 := pow_ne_zero _ (sub_ne_zero.mpr hza)
+    have h2 : (∏ ρ ∈ s, (z - ρ) ^ m ρ) ≠ 0 :=
+      Finset.prod_ne_zero_iff.mpr fun ρ hρ => pow_ne_zero _ (sub_ne_zero.mpr (hzs ρ hρ))
+    have hmul : logDeriv (fun w => (w - a) ^ m a * ∏ ρ ∈ s, (w - ρ) ^ m ρ) z =
+        logDeriv (fun w => (w - a) ^ m a) z + logDeriv (fun w => ∏ ρ ∈ s, (w - ρ) ^ m ρ) z :=
+      logDeriv_mul (f := fun w => (w - a) ^ m a) (g := fun w => ∏ ρ ∈ s, (w - ρ) ^ m ρ) z h1 h2
+        ((differentiableAt_id.sub_const a).pow _) (differentiable_prod_sub_pow s m z)
+    rw [h, hmul, logDeriv_sub_pow, ih hzs, Finset.sum_insert ha]
+
 /-! ## Landau's lemma -/
 
 /-- **Landau's lemma** (Montgomery–Vaughan Lemma 6.3; Titchmarsh §3.9), in the form of
@@ -258,7 +306,7 @@ theorem landauLemma_holds : LandauLemmaStatement := by
       nlinarith
     have hP : (δ * r) ^ N ≤ ‖∏ ρ ∈ Z, (w - ρ) ^ analyticOrderNatAt f ρ‖ := by
       rw [hnormP, hN, ← Finset.prod_pow_eq_pow_sum]
-      apply Finset.prod_le_prod
+      apply prod_le_prod_of_nonneg_cpx
       · intro ρ _
         exact pow_nonneg hδr.le _
       · intro ρ hρ
@@ -286,7 +334,7 @@ theorem landauLemma_holds : LandauLemmaStatement := by
   have hFz₀ : ‖f z₀‖ ≤ ((1 - δ) * r) ^ N * ‖F z₀‖ := by
     have hP0 : ‖∏ ρ ∈ Z, (z₀ - ρ) ^ analyticOrderNatAt f ρ‖ ≤ ((1 - δ) * r) ^ N := by
       rw [hnormP, hN, ← Finset.prod_pow_eq_pow_sum]
-      apply Finset.prod_le_prod
+      apply prod_le_prod_of_nonneg_cpx
       · intro ρ _
         exact pow_nonneg (norm_nonneg _) _
       · intro ρ hρ
@@ -361,16 +409,11 @@ theorem landauLemma_holds : LandauLemmaStatement := by
     logDeriv_mul z hPz hFz (differentiable_prod_sub_pow Z (analyticOrderNatAt f) z)
       (hFa z hzB).differentiableAt
   have hprod : logDeriv (fun w => ∏ ρ ∈ Z, (w - ρ) ^ analyticOrderNatAt f ρ) z =
-      ∑ ρ ∈ Z, logDeriv (fun w => (w - ρ) ^ analyticOrderNatAt f ρ) z :=
-    logDeriv_prod Z (fun ρ w => (w - ρ) ^ analyticOrderNatAt f ρ) z
-      (fun ρ hρ => pow_ne_zero _ (sub_ne_zero.mpr (hzZ ρ hρ)))
-      (fun ρ _ => (differentiableAt_id.sub_const ρ).pow _)
-  have hsumeq : ∑ ρ ∈ Z, logDeriv (fun w => (w - ρ) ^ analyticOrderNatAt f ρ) z =
       ∑ ρ ∈ Z, (analyticOrderNatAt f ρ : ℂ) / (z - ρ) :=
-    Finset.sum_congr rfl fun ρ _ => logDeriv_sub_pow ρ z _
+    logDeriv_prod_sub_pow Z (analyticOrderNatAt f) z hzZ
   have hkey : logDeriv f z - ∑ ρ ∈ Z, (analyticOrderNatAt f ρ : ℂ) / (z - ρ) =
       logDeriv F z := by
-    rw [hlog, hmul, hprod, hsumeq]
+    rw [hlog, hmul, hprod]
     ring
   rw [hkey]
   -- the constant
@@ -428,12 +471,6 @@ theorem fNearOne_of_avgPair_ef_sv (hEF : ExplicitFormulaLemmaStatement)
 
 end MPCClean
 
-#check @logDeriv_mul
-#check @logDeriv_prod
-#check @logDeriv_fun_pow
-#check @analyticOrderAt_mul
-#check @Finset.prod_pow_eq_pow_sum
-#check @pow_le_pow_left₀
 
 #print axioms MPCClean.analyticOrderAt_eq_of_mul
 #print axioms MPCClean.analyticOrderAt_const_mul_eq
@@ -441,6 +478,8 @@ end MPCClean
 #print axioms MPCClean.exists_eq_prod_mul
 #print axioms MPCClean.differentiable_prod_sub_pow
 #print axioms MPCClean.logDeriv_sub_pow
+#print axioms MPCClean.prod_le_prod_of_nonneg_cpx
+#print axioms MPCClean.logDeriv_prod_sub_pow
 #print axioms MPCClean.landauLemma_holds
 #print axioms MPCClean.psiOneExplicit_holds
 #print axioms MPCClean.vonKoch_holds

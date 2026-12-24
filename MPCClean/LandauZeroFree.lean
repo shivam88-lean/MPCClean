@@ -26,7 +26,7 @@ import Mathlib
   `‖F'/F(z)‖ ≤ 8 R log M/(R - ρ)²` for `|z - z₀| ≤ ρ < R`. (`M ≥ 1` is forced at `z₀`.) Proof:
   `Re H = log ‖F‖ - log ‖F(z₀)‖ ≤ log M`, L4 with `A = log M + t` for every `t > 0`, and `t → 0`.
 
-Remaining for `LandauLemmaStatement` (unverified plan, see the run notes): with
+The rest of `LandauLemmaStatement` is in `LandauLemma.lean` (run 51, `landauLemma_holds`): with
 `F = f/∏_{ρ∈Z}(z - ρ)^{m_ρ}`, zero-free on `|z - z₀| ≤ (1 - δ) r`, the maximum principle on
 `|z - z₀| = r` and `|z - ρ| ≥ δ r` there give `‖F‖ ≤ M ((1 - δ)/δ)^N ‖F(z₀)‖` with
 `N = ∑ m_ρ ≤ log M / log(1/(1 - δ))` by Jensen, and `F'/F = f'/f - ∑ m_ρ/(z - ρ)`. Classical

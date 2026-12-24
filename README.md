@@ -606,7 +606,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `‖tan(πs/2)‖ ≤ 2` for `|Im s| ≥ 1` (`norm_tan_pi_mul_div_two_le`); the digamma bound on
   `-1 ≤ Re s ≤ 1`, `|Im s| ≥ 1` (`digamma_bound_mid`); and the reflection
   `‖ζ'/ζ(s)‖ ≤ ‖ζ'/ζ(1 - s)‖ + C log(|Im s| + 2) + const` there (`norm_logDeriv_zeta_reflect`).
-  **Stated, not proved:** `LandauLemmaStatement` (Montgomery–Vaughan, *MNT I*, Lemma 6.3).
+  **Stated here:** `LandauLemmaStatement` (Montgomery–Vaughan, *MNT I*, Lemma 6.3), proved in
+  `LandauLemma.lean` (run 51).
   Under RH and that statement: for `|T| ≥ 4` and `ε > 0` with `|T - γ| ≥ ε` for every ordinate
   `γ`, `‖ζ'/ζ(σ + iT)‖ ≤ K (1 + 1/ε) log(|T| + 2)` on `1/2 ≤ σ ≤ 3/2` (`norm_logDeriv_zeta_middle`,
   Landau's lemma on the disc of radius `7/4` about `2 + iT` with Jensen's count) and on
@@ -634,9 +635,24 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   ball has a holomorphic `H` with `H z₀ = 0`, `F = F(z₀) e^H` and `H' = F'/F` there
   (`exists_log_ball`, from `DifferentiableOn.isExactOn_ball`). Together: if `F` is holomorphic and
   zero-free on `ball z₀ R` and `‖F‖ ≤ M ‖F(z₀)‖` there, then `‖F'/F(z)‖ ≤ 8 R log M/(R - ρ)²`
-  for `|z - z₀| ≤ ρ` (`norm_logDeriv_le_of_zeroFree`). Still open for Landau's lemma: dividing
-  out the zeros in `|ρ - z₀| ≤ (1 - δ) r`, the maximum principle and Jensen's count. Classical
+  for `|z - z₀| ≤ ρ` (`norm_logDeriv_le_of_zeroFree`). The zeros are divided out in `LandauLemma.lean`. Classical
   (Titchmarsh, *The Theory of the Riemann Zeta-Function*, §3.9; Montgomery–Vaughan Lemma 6.3).
+- `MPCClean/LandauLemma.lean`: run 51, angle 13 step 41, **`LandauLemmaStatement` proved**
+  (`landauLemma_holds`). L1a: the order of `f` is finite on the connected closed ball. L1b: one
+  zero divided out, `f = (z - ρ)^m g` with `g` analytic and `g ρ ≠ 0`
+  (`exists_eq_sub_pow_mul`), then all zeros of the smaller ball by Finset induction,
+  `f = ∏_{ρ∈Z}(z - ρ)^{m_ρ} · F` with `F` zero-free there (`exists_eq_prod_mul`). L2: on
+  `|w - z₀| = r`, `|w - ρ| ≥ δr`, and the maximum modulus principle gives
+  `‖F‖ ≤ M((1 - δ)/δ)^N ‖F(z₀)‖` on the smaller ball. L5: Jensen (`jensen_count`) for `f/f(z₀)`
+  gives `N log(r/((1 - δ)r)) ≤ log M`. With `norm_logDeriv_le_of_zeroFree` and
+  `logDeriv f = ∑ m_ρ/(z - ρ) + logDeriv F` (`logDeriv_prod_sub_pow`), the constant is
+  `C = 8(1 - δ)r/(δr)² (1 + log((1 - δ)/δ)/log(r/((1 - δ)r)))`. Consequences:
+  `psiOneExplicit_holds : PsiOneExplicitStatement`, `vonKoch_holds : VonKochStatement` (both
+  stated under RH) and the backbone `fNearOne_of_avgPair_ef_sv` (RH,
+  `ExplicitFormulaLemmaStatement`, `SaffariVaughanBoundStatement` and `AvgPairHyp η`). Classical
+  (Titchmarsh §3.9; Montgomery–Vaughan Lemma 6.3; also formalized on the unit disc in the Strong
+  PNT project, Lemma 382 `final_inequality`), only formalized; nothing here bears on
+  `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
