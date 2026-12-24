@@ -187,7 +187,7 @@ theorem digamma_bound_mid : ∃ C : ℝ, ∀ s : ℂ, -1 ≤ s.re → s.re ≤ 1
     rw [e]
     have a1 := norm_sub_le (Complex.digamma (s + 1)) s⁻¹
     linarith
-  · push_neg at h0
+  · replace h0 : s.re < 0 := not_le.mp h0
     have ha2 := Complex.digamma_apply_add_one (s + 1) (ne_neg_natCast_of_im hs1)
     have hw := hC (s + 1 + 1)
       (by rw [Complex.add_re, Complex.add_re, Complex.one_re]; linarith)
@@ -556,12 +556,12 @@ theorem norm_logDeriv_zeta_horiz (hL : LandauLemmaStatement) (hRH : RiemannHypot
   have hvP : vmSum (3 / 2) ≤ vmSum (3 / 2) * ((1 + 1 / ε) * Real.log (|T| + 2)) :=
     le_mul_of_one_le_right hv0 hP1
   rw [hexp]
-  rcases le_or_lt (3 / 2) σ with h32 | h32
+  rcases le_or_gt (3 / 2) σ with h32 | h32
   · -- the right part
     have hb := norm_logDeriv_zeta_le_of_le_re (by norm_num : (1 : ℝ) < 3 / 2)
       (by rw [hsre]; exact h32)
     linarith
-  rcases le_or_lt (1 / 2) σ with h12 | h12
+  rcases le_or_gt (1 / 2) σ with h12 | h12
   · -- the middle
     have hb := hKm T ε σ hT hε hgood h12 h32.le
     have hb' : Km * (1 + 1 / ε) * Real.log (|T| + 2) =
