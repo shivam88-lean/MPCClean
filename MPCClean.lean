@@ -66,3 +66,4 @@ import MPCClean.PsiOneZeros
 import MPCClean.GoodHeights
 import MPCClean.PsiOneLeftEdge
 import MPCClean.DigammaBound
+import MPCClean.PsiOneHorizontal

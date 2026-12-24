@@ -600,6 +600,22 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`norm_digTerm_le_rTerm`), whose sum is `6 H_M` (`tsum_rTerm`), so
   `‖ψ(s)‖ ≤ 7 + 6 log(|Im s| + 2)`. Classical (DLMF 5.7.6 and 5.11.2; Abramowitz–Stegun 6.3.16
   and 6.3.18), only formalized; nothing here bears on `AvgPairHyp η`.
+- `MPCClean/PsiOneHorizontal.lean`: run 49, angle 13 step 39, M4, the horizontal edges
+  `σ ± iT`, `-1/2 ≤ σ ≤ 2`, of the contour behind the explicit formula for `ψ₁`. Without
+  hypotheses on ζ: `‖ζ'/ζ(w)‖ ≤ ∑ Λ(n) n^{-c}` for `1 < c ≤ Re w` (`norm_logDeriv_zeta_le_of_le_re`);
+  `‖tan(πs/2)‖ ≤ 2` for `|Im s| ≥ 1` (`norm_tan_pi_mul_div_two_le`); the digamma bound on
+  `-1 ≤ Re s ≤ 1`, `|Im s| ≥ 1` (`digamma_bound_mid`); and the reflection
+  `‖ζ'/ζ(s)‖ ≤ ‖ζ'/ζ(1 - s)‖ + C log(|Im s| + 2) + const` there (`norm_logDeriv_zeta_reflect`).
+  **Stated, not proved:** `LandauLemmaStatement` (Montgomery–Vaughan, *MNT I*, Lemma 6.3).
+  Under RH and that statement: for `|T| ≥ 4` and `ε > 0` with `|T - γ| ≥ ε` for every ordinate
+  `γ`, `‖ζ'/ζ(σ + iT)‖ ≤ K (1 + 1/ε) log(|T| + 2)` on `1/2 ≤ σ ≤ 3/2` (`norm_logDeriv_zeta_middle`,
+  Landau's lemma on the disc of radius `7/4` about `2 + iT` with Jensen's count) and on
+  `-1/2 ≤ σ ≤ 2` (`norm_logDeriv_zeta_horiz`); the horizontal edges are at most
+  `5K (1 + 1/ε) log(T + 2) x²/T²` (`horizEdges_le`); and at the good heights of
+  `exists_good_height`, `‖(x/2π) perronEdges x (-1/2) T‖ ≤ K₁ x + K₂ (1 + log(T₀ + 3)/c)
+  log(T₀ + 3) x³/T₀²` for some `T ∈ [T₀, T₀ + 1]` (`perronEdges_good_height`). Classical
+  (Titchmarsh Thm 9.6(A); Davenport chs. 15 and 17), only formalized; nothing here bears on
+  `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every

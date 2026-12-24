@@ -35,8 +35,8 @@ Numerically (mpmath, run 47) the ratio `‖ψ(s)‖/log(|Im s| + 2)` on the stri
 recurrence, the reflection and the duplication formula, but no series and no growth bound.
 The bound on the line, `DigammaLeftBoundStatement` (`‖ψ(-1/2 + iy)‖ ≤ C log(|y| + 2)`), follows
 from it by `ψ(s) = ψ(s + 2) - 1/s - 1/(s + 1)` (`digammaLeftBound_of_strip`); numerically its best
-constant is about `2.672`, near `|y| = 0.47`. M4 (the horizontal edges) will need the strip form
-too; that use is planned, not proved here.
+constant is about `2.672`, near `|y| = 0.47`. M4 (the horizontal edges) needs the strip form
+too; `PsiOneHorizontal.lean` (run 49) uses it there (`digamma_bound_mid`).
 
 * **L5, assembly from L4** (`leftEdge_of_digamma`): under `DigammaLeftBoundStatement` there is
   `K` such that for every `x > 0`, `y ↦ h_x(s_y)` is integrable on `ℝ`,
