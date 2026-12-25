@@ -690,6 +690,25 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `montLeftEdge_small`). Still missing for `ExplicitFormulaLemmaStatement`: the residues on
   `[σ_k, 5/4] × [-T, T]`, the horizontal edges, the limits and `DigammaLogStatement`. Classical
   (Davenport chs. 12 and 17; Montgomery 1973), only formalized; nothing here bears on `AvgPairHyp η`.
+- `MPCClean/MontResidues.lean`: run 54, angle 13 step 44, E3, the residues of Montgomery's integrand
+  `h(s) = (-ζ'/ζ)(s + it) x^s K(s)` on the rectangle `[σ_k, 5/4] × [-T - t, T - t]`,
+  `σ_k = -(2k + 1)`. In `w = s + it`, `h(s) = g(s + it)` with `g(w) = (-ζ'/ζ)(w) φ(w)`,
+  `φ(w) = x^{w-it} K(w - it)` (`montG`, `montPhi`, `montH_eq_montG`), and translating moves the
+  rectangle (`rectBdry_comp_add_mul_I`). Residues of `g` for `x > 0`: `φ(1)` at `1`, `-m_ρ φ(ρ)` at
+  every other `ρ` with `Re ρ < 3/2` and `ρ ≠ w₀`, and `(-ζ'/ζ)(w₀) x^{-1/2}` at `w₀ = -1/2 + it`, the
+  pole of `K(w - it)` (`montG_sub_isBigO_at_one`, `montG_sub_isBigO_at_ne`,
+  `montG_sub_isBigO_at_leftPt`, `montPsi0_leftPt`). Rectangle formula without hypotheses on ζ
+  (`rectBdry_montG`): for `a < -1/2`, `1 < b < 3/2`, `c < min(0, t)`, `d > max(0, t)` and a finite
+  set `Z` of interior points holding every zero in the closed rectangle,
+  `∮ g = 2πi(φ(1) + ψ₀(w₀) - ∑_{ρ∈Z} m_ρ φ(ρ))`. Under RH, for `|t| < T`, `ζ(1/2 + iT) ≠ 0` and zero
+  data `Γ`, with `Z = zeroSet Γ ∪ {-2, …, -2k}`: the nontrivial part is
+  `2x^{1/2-it} zeroCauchySum Γ x t` (`sum_zeroSet_montPhi`) and `φ(1) = 2x^{1-it}/((1/2+it)(3/2-it))`
+  (`montPhi_one`), so `∮ h = 2πi · montResSum Γ x t k` (`rectBdry_montG_zeros`,
+  `rectBdry_montH_zeros`) and the right edge is
+  `∫_{-T-t}^{T-t} h(5/4 + iy) dy = 2π montResSum + i montEdges` (`montRight_eq`). The trivial-zero
+  multiplicities are kept as `analyticOrderNatAt` values (that they equal `1` is not proved here).
+  Classical (Montgomery 1973; Goldston's notes §3; Davenport ch. 17), only formalized; nothing here
+  bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
