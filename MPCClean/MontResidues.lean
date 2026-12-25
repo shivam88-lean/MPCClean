@@ -120,8 +120,11 @@ theorem differentiableAt_montPhi {x : ℝ} (hx : 0 < x) (t : ℝ) {w : ℂ}
   have hxc : (x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hx.ne'
   have hsub : DifferentiableAt ℂ (fun w : ℂ => w - (t : ℂ) * I) w :=
     differentiableAt_id.sub_const _
+  have hd : DifferentiableAt ℂ
+      (fun w : ℂ => (w - (t : ℂ) * I + 1 / 2) * (3 / 2 - (w - (t : ℂ) * I))) w :=
+    (hsub.add_const _).mul ((differentiableAt_const _).sub hsub)
   have hK : DifferentiableAt ℂ (fun w : ℂ => montK (w - (t : ℂ) * I)) w :=
-    (differentiableAt_montK h1 h2).comp w hsub
+    (differentiableAt_const (2 : ℂ)).div hd (mul_ne_zero h1 h2)
   exact (hsub.const_cpow (Or.inl hxc)).mul hK
 
 /-- `g` is differentiable at every `w ∉ {1, w₀}` with `ζ(w) ≠ 0` and `Re w < 3/2`. -/
@@ -178,6 +181,7 @@ theorem montG_eq_inv_mul (x t : ℝ) (w : ℂ) :
     montG x t w = (w - leftPt t)⁻¹ * montPsi0 x t w := by
   simp only [montG, montPhi, montK, montPsi0]
   rw [← sub_mul_I_add_half]
+  simp only [div_eq_mul_inv, mul_inv]
   ring
 
 /-- **Residue of `g` at `w₀ = -1/2 + it`**, the pole of `K(w - it)`: `g(w) - ψ₀(w₀)/(w - w₀)` is
@@ -204,10 +208,7 @@ theorem montPsi0_leftPt {x : ℝ} (hx : 0 < x) (t : ℝ) :
     simp only [leftPt]
     push_cast
     ring
-  have e2 : (2 : ℂ) / (3 / 2 - ((-(1 / 2 : ℝ) : ℝ) : ℂ)) = 1 := by
-    first
-      | norm_num
-      | (push_cast; norm_num)
+  have e2 : (2 : ℂ) / (3 / 2 - ((-(1 / 2 : ℝ) : ℝ) : ℂ)) = 1 := by norm_num
   rw [montPsi0, e, e2, mul_one, ← Complex.ofReal_cpow hx.le]
 
 /-- `φ(1) = 2 x^{1 - it}/((1/2 + it)(3/2 - it))`, the main term of `ExplicitFormulaLemmaStatement`. -/
