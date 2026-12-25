@@ -653,6 +653,20 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (Titchmarsh §3.9; Montgomery–Vaughan Lemma 6.3; also formalized on the unit disc in the Strong
   PNT project, Lemma 382 `final_inequality`), only formalized; nothing here bears on
   `AvgPairHyp η`.
+- `MPCClean/MontPerron.lean`: run 52, angle 13 step 42, the first two links toward
+  `ExplicitFormulaLemmaStatement` (Montgomery's explicit-formula lemma), with no hypothesis beyond
+  `x > 0`. With `a(u) = min(u^{1/2}, u^{-3/2})` (`montA`, so `montWeight x n = a(n/x)`,
+  `montWeight_eq_contWeight_one`) and `K(s) = 2/((s + 1/2)(3/2 - s))` (`montK`). E1: for
+  `-1/2 < Re s < 3/2` the Mellin transform of `a` is `K(s)` (`hasMellin_montA`, from Mathlib's
+  `hasMellin_cpow_Ioc` and `mont_hasMellin_Ioi`, `∫_{t>1} t^{s-1} t^a dt = -1/(s + a)` for
+  `Re(s + a) < 0`). On `Re s = 5/4`, `‖K‖ ≤ 5(1 + y²)⁻¹` (`norm_montK_line_le`), and Mellin
+  inversion gives `∫_ℝ u^{-(5/4+iy)} K(5/4 + iy) dy = 2π a(u)` for `u > 0` (`mont_kernel`). E2:
+  `2π ∑ Λ(n) a(n/x) n^{-it} = ∫_ℝ (-ζ'/ζ)(5/4 + i(y + t)) x^{5/4+iy} K(5/4 + iy) dy` for `x > 0`,
+  real `t` (`mont_perron`, `mont_perron_zeta`), with the integrand integrable
+  (`integrable_mont_integrand`). Stated, not proved: `DigammaLogStatement`,
+  `‖ψ(s) - log(|Im s| + 2)‖ ≤ 4` on `1 ≤ Re s ≤ 2` (Stirling, DLMF 5.11.2), for the residue at
+  `s = -1/2`. The contour shift is not here. Classical (Montgomery 1973; Goldston's notes §3),
+  only formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
