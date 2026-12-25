@@ -667,6 +667,29 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `‖ψ(s) - log(|Im s| + 2)‖ ≤ 4` on `1 ≤ Re s ≤ 2` (Stirling, DLMF 5.11.2), for the residue at
   `s = -1/2`. The contour shift is not here. Classical (Montgomery 1973; Goldston's notes §3),
   only formalized; nothing here bears on `AvgPairHyp η`.
+- `MPCClean/MontLeftEdge.lean`: run 53, angle 13 step 43, E4(ii), the left edge of the contour
+  shift behind `ExplicitFormulaLemmaStatement`, on the lines `Re s = σ_k = -(2k + 1)`, with no
+  hypothesis about ζ. With `h(s) = (-ζ'/ζ)(s + it) x^s K(s)` (`montH`; on `Re s = 5/4` it is run 52's
+  integrand, `montH_line`, `mont_perron_montH`) and `s_k(y) = σ_k + iy` (`montLeftPt`). Digamma at
+  large real part: `ψ(u + n) = ψ(u) + ∑_{j<n} (u + j)⁻¹` for `Re u > 0` (`digamma_add_nat`) and
+  `‖ψ(u + n)‖ ≤ ‖ψ(u)‖ + H_n` for `Re u ≥ 1` (`norm_digamma_add_nat_le`). On the line:
+  `ζ(s_k(τ)) ≠ 0` (`riemannZeta_montLeftPt_ne_zero`); for `τ ≠ 0`, Mathlib's
+  `logDeriv_riemannZeta_one_sub` at `1 - w` gives
+  `ζ'/ζ(w) = -ζ'/ζ(1 - w) + log 2π - ψ(1 - w) + (π/2) tan(π(1 - w)/2)` (`logDeriv_zeta_montLeftPt_eq`),
+  with `‖tan(π(1 - w)/2)‖ ≤ 1` (`norm_tan_add_mul_I_le_one`, `norm_tan_one_sub_montLeftPt_le`), so
+  `‖ζ'/ζ(s_k(τ))‖ ≤ montLeftConst + H_{2k} + C log(|τ| + 2)` with run 48's strip constant `C`, for
+  every `τ` by continuity (`norm_negLogDeriv_montLeftPt_le`). `‖K(s_k(y))‖ ≤ 2/((2k + 1/2)² + y²)`
+  (`norm_montK_left_le`). The integrand is at most `x^{σ_k}(2/a²) G(y/a)`, `a = 2k + 1/2`,
+  `G(u) = (E + C log(|u| + 2))/(1 + u²)` (`cauchyG`), and `∫ G(y/a) dy = a(Eπ + C L₀)` with
+  `L₀ = ∫ log(|u| + 2)/(1 + u²) du` (`logCauchyInt`; Mathlib's `Measure.integral_comp_div`). So
+  `y ↦ h(s_k(y))` is integrable and `∫_ℝ ‖h(s_k(y))‖ dy ≤ montLeftBound C x t k` for `x > 0`, `k ≥ 1`
+  (`montLeftEdge_le`, `montLeftEdge_bound`), with
+  `montLeftBound C x t k = x^{σ_k}(2/a)((montLeftConst + 1 + C log(|t| + 2) + (1 + C) log(2k + 3))π + C L₀)`;
+  for `x ≥ 1` it tends to `0` as `k → ∞` (`tendsto_montLeftBound`), so every truncation
+  `‖∫_{-T}^{T} h(s_k(y)) dy‖` is small for large `k`, uniformly in `T` (`montLeftEdge_tendsto`,
+  `montLeftEdge_small`). Still missing for `ExplicitFormulaLemmaStatement`: the residues on
+  `[σ_k, 5/4] × [-T, T]`, the horizontal edges, the limits and `DigammaLogStatement`. Classical
+  (Davenport chs. 12 and 17; Montgomery 1973), only formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
