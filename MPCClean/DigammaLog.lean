@@ -77,7 +77,7 @@ theorem integral_inv_add_eq_log {z : ℂ} (hz : 0 < z.re) :
     have hslit : z + (u : ℂ) ∈ Complex.slitPlane :=
       Complex.mem_slitPlane_iff.mpr (Or.inl (dl_re_add_pos hz hu.1))
     have h1 : HasDerivAt (fun w : ℂ => z + w) 1 (u : ℂ) :=
-      (hasDerivAt_id' : HasDerivAt (fun w : ℂ => w) 1 (u : ℂ)).const_add z
+      (hasDerivAt_id' (u : ℂ)).const_add z
     have h2 := (h1.clog hslit).comp_ofReal
     simpa only [one_div] using h2
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
