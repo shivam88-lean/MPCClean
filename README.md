@@ -724,8 +724,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `≤ (1/2)(1 + j)⁻²` for `x ≥ 1` (`norm_montPhi_trivZero_le_inv_sq`), the trivial-zero series is
   summable for `x ≥ 1` (`summable_montPhi_trivZero`) and
   `montResSum Γ x t k → montResMain Γ x t - ∑' j, φ(-2(j + 1))` as `k → ∞` (`tendsto_montResSum`).
-  For `0 < x < 1` the series diverges. Classical (Titchmarsh §2.1, §2.12; Davenport chs. 12 and 17),
-  only formalized; nothing here bears on `AvgPairHyp η`.
+  For `0 < x < 1` the series diverges. Classical (Titchmarsh ch. II; Davenport chs. 12 and 17), only
+  formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every

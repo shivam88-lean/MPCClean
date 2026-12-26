@@ -34,8 +34,9 @@ that they are `1` and bounds the trivial-zero terms.
   (`tendsto_montResSum`). For `0 < x < 1` the terms grow like `x^{-2j}/j²` and the series
   diverges, so the limit `k → ∞` needs `x ≥ 1`, as run 53's left-edge bound does.
 
-Everything here is classical (Titchmarsh, *The Theory of the Riemann Zeta-Function*, §2.1 and
-§2.12; Davenport, *Multiplicative Number Theory*, chs. 12 and 17; Montgomery 1973), only formalized.
+Everything here is classical (the simplicity of the trivial zeros follows from the functional
+equation: Titchmarsh, *The Theory of the Riemann Zeta-Function*, ch. II; Davenport, *Multiplicative
+Number Theory*, ch. 12; the residue sum is Montgomery 1973 and Davenport ch. 17), only formalized.
 Nothing here bears on `AvgPairHyp η`.
 -/
 
