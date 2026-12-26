@@ -746,6 +746,26 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`tendsto_montResSum_T`, from `montRight_eq` and Mathlib's `intervalIntegral_tendsto_integral`).
   Classical (Davenport chs. 15 and 17; Titchmarsh Thm 9.6(A); Montgomery 1973), only formalized;
   nothing here bears on `AvgPairHyp η`.
+- `MPCClean/MontExplicit.lean`: run 57, angle 13 step 47, E6, the exact explicit formula for
+  `x ≥ 1`, and `ExplicitFormulaLemmaStatement` from `DigammaLogStatement`. `montResMainZ Z x t` is
+  `montResMain` with the truncated zero sum replaced by `Z` (continuous in `Z`,
+  `tendsto_montResMainZ`). E6a, under RH: for zero data `Γ` at every height, `x ≥ 1` and `Z` the
+  limit of `zeroCauchySum (Γ T) x t`, for every `k`,
+  `2π(montResMainZ Z x t - ∑_{j<k} φ(-2(j + 1))) = ∫_ℝ h(5/4 + iy) dy - ∫_ℝ h(σ_k + iy) dy`
+  (`montResMainZ_eq_edges`, from run 56's `tendsto_montResSum_T` and `tendsto_nhds_unique`). The left
+  edge tends to `0` as `k → ∞` for `x ≥ 1` (`tendsto_montLeftEdge_integral`). E6, under RH:
+  `∑ Λ(n) a(n/x) n^{-it} = montResMainZ Z x t - ∑'_j φ(-2(j + 1))` (`mont_explicit_exact`). With no
+  hypothesis about ζ, `‖∑'_j φ(-2(j + 1))‖ ≤ trivB · x^{-2}` for `x ≥ 1`,
+  `trivB = ∑'_j (1/2)(1 + j)⁻²` (`norm_tsum_montPhi_trivZero_le`). Under `DigammaLogStatement`,
+  `‖ψ(-1/2 + it) - log(|t| + 2)‖ ≤ 8` (`norm_digamma_leftPt_sub_log_le`, from
+  `ψ(s) = ψ(s + 2) - 1/s - 1/(s + 1)`) and, by Mathlib's `logDeriv_riemannZeta_one_sub` at
+  `-1/2 + it`, `‖(-ζ'/ζ)(-1/2 + it) - log(|t| + 2)‖ ≤ leftConst + 8`
+  (`norm_negLogDeriv_leftPt_sub_log_le`). Assembly: `DigammaLogStatement →
+  ExplicitFormulaLemmaStatement` with `C = leftConst + 8 + trivB` (`explicitFormulaLemma_of_digammaLog`;
+  the zero sum is `zeroSumConverges_holds`'s), and the backbone `fNearOne_of_avgPair_digammaLog_sv`
+  needs RH, `DigammaLogStatement`, `SaffariVaughanBoundStatement` and `AvgPairHyp η`. Classical
+  (Montgomery 1973; Goldston's notes, Prop. 1; Davenport chs. 12 and 17), only formalized; nothing
+  here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
