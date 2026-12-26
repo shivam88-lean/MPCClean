@@ -76,7 +76,8 @@ theorem integral_inv_add_eq_log {z : ℂ} (hz : 0 < z.re) :
     rw [Set.uIcc_of_le zero_le_one] at hu
     have hslit : z + (u : ℂ) ∈ Complex.slitPlane :=
       Complex.mem_slitPlane_iff.mpr (Or.inl (dl_re_add_pos hz hu.1))
-    have h1 : HasDerivAt (fun w : ℂ => z + w) 1 (u : ℂ) := hasDerivAt_id'.const_add z
+    have h1 : HasDerivAt (fun w : ℂ => z + w) 1 (u : ℂ) :=
+      (hasDerivAt_id' : HasDerivAt (fun w : ℂ => w) 1 (u : ℂ)).const_add z
     have h2 := (h1.clog hslit).comp_ofReal
     simpa only [one_div] using h2
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
@@ -171,7 +172,7 @@ theorem tendsto_log_add_sub_log_one_add {s : ℂ} (hs : 0 < s.re) :
     exact h
   have hlog : Tendsto (fun N : ℕ => Complex.log (1 + (s - 1) * (1 / ((N : ℂ) + 1)))) atTop
       (𝓝 0) := by
-    have h := (Complex.continuousAt_clog Complex.one_mem_slitPlane).tendsto.comp hw
+    have h := (continuousAt_clog Complex.one_mem_slitPlane).tendsto.comp hw
     rw [Complex.log_one] at h
     exact h
   refine hlog.congr fun N => ?_
@@ -179,8 +180,8 @@ theorem tendsto_log_add_sub_log_one_add {s : ℂ} (hs : 0 < s.re) :
     Complex.log (s + N) - Complex.log (1 + N)
   have hr : (0 : ℝ) < (N : ℝ) + 1 := by positivity
   have hN1 : (N : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero N
-  have hcast : (((N : ℝ) + 1 : ℝ) : ℂ) = (N : ℂ) + 1 := by push_cast; ring
-  have hk : ((N : ℂ) + 1) * (1 / ((N : ℂ) + 1)) = 1 := by field_simp
+  have hcast : (((N : ℝ) + 1 : ℝ) : ℂ) = (N : ℂ) + 1 := by simp
+  have hk : ((N : ℂ) + 1) * (1 / ((N : ℂ) + 1)) = 1 := mul_one_div_cancel hN1
   have hsN : s + (N : ℂ) = (((N : ℝ) + 1 : ℝ) : ℂ) * (1 + (s - 1) * (1 / ((N : ℂ) + 1))) := by
     rw [hcast]
     linear_combination -(s - 1) * hk
