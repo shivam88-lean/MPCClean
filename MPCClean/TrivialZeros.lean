@@ -174,9 +174,7 @@ theorem hasDerivAt_trivProd {w : ℂ} (hw : w.re < 0) :
         trivFactor w * (Complex.sin ((π : ℂ) * (1 - w) / 2) * ((π : ℂ) / 2))) w := by
   have hA := (differentiableAt_trivFactor hw).hasDerivAt
   have hC := hasDerivAt_trivCos w
-  first
-    | exact hA.mul hC
-    | exact hA.fun_mul hC
+  exact hA.mul hC
 
 /-- `ζ'(-2(n + 1)) = A(ρ) sin(π(1 - ρ)/2) (π/2)` at `ρ = -2(n + 1)`. -/
 theorem deriv_riemannZeta_trivZero (n : ℕ) :
@@ -205,7 +203,7 @@ theorem analyticOrderAt_riemannZeta_trivZero (n : ℕ) :
 /-- **E5a**, in the form used by `montResSum`: `m_{-2(n+1)} = 1`. -/
 theorem analyticOrderNatAt_riemannZeta_trivZero (n : ℕ) :
     analyticOrderNatAt riemannZeta (-2 * ((n : ℂ) + 1)) = 1 := by
-  simp [analyticOrderNatAt, analyticOrderAt_riemannZeta_trivZero]
+  rw [analyticOrderNatAt, analyticOrderAt_riemannZeta_trivZero, ENat.toNat_one]
 
 /-- `-ζ'/ζ` has residue `-1` at each trivial zero: `-ζ'/ζ(s) + 1/(s - ρ)` is bounded near
 `ρ = -2(n + 1)`. -/
