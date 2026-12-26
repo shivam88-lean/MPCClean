@@ -706,9 +706,26 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`montPhi_one`), so `∮ h = 2πi · montResSum Γ x t k` (`rectBdry_montG_zeros`,
   `rectBdry_montH_zeros`) and the right edge is
   `∫_{-T-t}^{T-t} h(5/4 + iy) dy = 2π montResSum + i montEdges` (`montRight_eq`). The trivial-zero
-  multiplicities are kept as `analyticOrderNatAt` values (that they equal `1` is not proved here).
+  multiplicities are kept as `analyticOrderNatAt` values (that they equal `1` is proved in
+  `TrivialZeros.lean`, run 55).
   Classical (Montgomery 1973; Goldston's notes §3; Davenport ch. 17), only formalized; nothing here
   bears on `AvgPairHyp η`.
+- `MPCClean/TrivialZeros.lean`: run 55, angle 13 step 45, E5a, the trivial zeros of ζ are simple.
+  For `Re w < 0`, Mathlib's `riemannZeta_one_sub` at `1 - w` gives `ζ(w) = A(w) C(w)` with
+  `A(w) = 2(2π)^{-(1-w)} Γ(1 - w) ζ(1 - w)` (`trivFactor`, differentiable and nonzero there) and
+  `C(w) = cos(π(1 - w)/2)` (`trivCos`) (`riemannZeta_eq_trivFactor_mul`). At `ρ = -2(n + 1)`,
+  `C(ρ) = 0` and `ζ'(ρ) = A(ρ)(π/2) sin(π(1 - ρ)/2) ≠ 0` (`deriv_riemannZeta_trivZero`,
+  `deriv_riemannZeta_trivZero_ne_zero`), so `ord_ρ ζ = 1` (`analyticOrderAt_riemannZeta_trivZero`,
+  `analyticOrderNatAt_riemannZeta_trivZero`, by Mathlib's
+  `AnalyticAt.analyticOrderAt_eq_one_of_zero_deriv_ne_zero`) and `-ζ'/ζ + 1/(s - ρ)` is bounded near
+  `ρ` (`negLogDeriv_riemannZeta_trivZero_isBigO`). Hence
+  `montResSum Γ x t k = montResMain Γ x t - ∑_{j<k} φ(-2(j + 1))` (`montResSum_eq`),
+  `‖φ(-2(j + 1))‖ ≤ 2x^{-2(j+1)}/((2j + 3/2)(2j + 7/2))` for `x > 0` (`norm_montPhi_trivZero_le`),
+  `≤ (1/2)(1 + j)⁻²` for `x ≥ 1` (`norm_montPhi_trivZero_le_inv_sq`), the trivial-zero series is
+  summable for `x ≥ 1` (`summable_montPhi_trivZero`) and
+  `montResSum Γ x t k → montResMain Γ x t - ∑' j, φ(-2(j + 1))` as `k → ∞` (`tendsto_montResSum`).
+  For `0 < x < 1` the series diverges. Classical (Titchmarsh §2.1, §2.12; Davenport chs. 12 and 17),
+  only formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
