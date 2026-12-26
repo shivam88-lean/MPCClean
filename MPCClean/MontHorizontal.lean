@@ -35,13 +35,14 @@ Notation: on the horizontal edges `s = u + i(±T - t)`, so `s + it = u ± iT`, w
   `x ≥ 1`, `T ≥ 4`, `|t| < T` and an `ε`-good `T`:
   `‖montHoriz x t k T‖ ≤ 4(2k + 9/4)(horizLeftConst + H_{2k+1} + K(1 + 1/ε) log(T + 2))
   x^{5/4}/(T - |t|)²`.
-* **Along good heights** (`montHorizEdges_tendsto`): for `x ≥ 1`, real `t` and `k`, there are
-  heights `T_n ≥ n + |t| + 4` with `ζ(1/2 + iT_n) ≠ 0` and `montHoriz x t k T_n → 0`. The heights
+* **Along good heights** (`montHorizEdges_tendsto`): for real `t` there are heights
+  `T_n ≥ n + |t| + 4` with `ζ(1/2 + iT_n) ≠ 0`, depending on `t` only, such that
+  `montHoriz x t k T_n → 0` for every `x ≥ 1` and every `k`. The heights
   come from run 46's `exists_good_height` with `T₀ = n + |t| + 4`, `ε_n = c/log(n + |t| + 7)`; the
   bound is `O((1 + log² n)/n)`, and `log^m(n + a)/(n + 4) → 0` is Mathlib's
   `Real.tendsto_pow_log_div_mul_add_atTop`.
-* **The limit `T → ∞` for fixed `k`** (`tendsto_montResSum_T`, under RH). Along those heights, for
-  any zero data `Γ_n` at height `T_n`,
+* **The limit `T → ∞` for fixed `k`** (`tendsto_montResSum_T`, under RH). Along those heights,
+  the same for every `x ≥ 1` and `k`, for any zero data `Γ_n` at height `T_n`,
   `2π montResSum Γ_n x t k → ∫_ℝ h(5/4 + iy) dy - ∫_ℝ h(σ_k + iy) dy`,
   from `montRight_eq` (`2π S = R_T - i·montHoriz - L_T`), Mathlib's
   `intervalIntegral_tendsto_integral` for the right edge (integrable by run 52) and the left edge
@@ -230,19 +231,11 @@ theorem norm_montK_le_of_im {s : ℂ} {D : ℝ} (hD : 0 < D) (hs : D ≤ |s.im|)
     ‖montK s‖ ≤ 2 / D ^ 2 := by
   have e1 : (s + 1 / 2).im = s.im := by
     rw [Complex.add_im]
-    have : (1 / 2 : ℂ).im = 0 := by
-      first
-        | (norm_num; done)
-        | (simp; done)
-        | (rw [show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by norm_num, Complex.ofReal_im])
+    have : (1 / 2 : ℂ).im = 0 := by norm_num
     rw [this, add_zero]
   have e2 : (3 / 2 - s).im = -s.im := by
     rw [Complex.sub_im]
-    have : (3 / 2 : ℂ).im = 0 := by
-      first
-        | (norm_num; done)
-        | (simp; done)
-        | (rw [show (3 / 2 : ℂ) = ((3 / 2 : ℝ) : ℂ) by norm_num, Complex.ofReal_im])
+    have : (3 / 2 : ℂ).im = 0 := by norm_num
     rw [this, zero_sub]
   have h1 : D ≤ ‖s + 1 / 2‖ := by
     have h := Complex.abs_im_le_norm (s + 1 / 2)
@@ -388,12 +381,13 @@ theorem tendsto_log_pow_div_nat (a : ℝ) (m : ℕ) :
   congr 1
   ring
 
-/-- **E4(i) along good heights**, under RH: for `x ≥ 1`, real `t` and `k ∈ ℕ` there are heights
-`T_n ≥ n + |t| + 4` with `ζ(1/2 + iT_n) ≠ 0` such that `montHoriz x t k T_n → 0`. -/
-theorem montHorizEdges_tendsto (hRH : RiemannHypothesis) {x : ℝ} (hx : 1 ≤ x) (t : ℝ) (k : ℕ) :
+/-- **E4(i) along good heights**, under RH: for real `t` there are heights `T_n ≥ n + |t| + 4` with
+`ζ(1/2 + iT_n) ≠ 0`, depending on `t` only, such that `montHoriz x t k T_n → 0` for every `x ≥ 1`
+and every `k ∈ ℕ`. -/
+theorem montHorizEdges_tendsto (hRH : RiemannHypothesis) (t : ℝ) :
     ∃ T : ℕ → ℝ, (∀ n : ℕ, (n : ℝ) + |t| + 4 ≤ T n) ∧
       (∀ n : ℕ, riemannZeta (critPt (T n)) ≠ 0) ∧
-      Tendsto (fun n : ℕ => montHoriz x t k (T n)) atTop (𝓝 0) := by
+      ∀ x : ℝ, 1 ≤ x → ∀ k : ℕ, Tendsto (fun n : ℕ => montHoriz x t k (T n)) atTop (𝓝 0) := by
   obtain ⟨K, hK0, hK⟩ := montHorizEdges_le hRH
   obtain ⟨c, hc, hgood⟩ := exists_good_height
   have hex : ∀ n : ℕ, ∃ T ∈ Set.Icc ((n : ℝ) + |t| + 4) ((n : ℝ) + |t| + 4 + 1),
@@ -406,7 +400,7 @@ theorem montHorizEdges_tendsto (hRH : RiemannHypothesis) {x : ℝ} (hx : 1 ≤ x
   refine ⟨T, fun n => (hT n).1, fun n => good_height_ne_zero hc (by
       have := abs_nonneg t
       have := Nat.cast_nonneg (α := ℝ) n
-      linarith) (hfar n), ?_⟩
+      linarith) (hfar n), fun x hx k => ?_⟩
   have hx0 : 0 ≤ x ^ (5 / 4 : ℝ) := Real.rpow_nonneg (by linarith) _
   have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   have hP0 : 0 ≤ 4 * (2 * (k : ℝ) + 9 / 4) := by linarith
@@ -504,18 +498,19 @@ theorem integrable_montH_right {x : ℝ} (hx : 0 < x) (t : ℝ) :
       (by rw [re_line]; norm_num)]
   exact (integrable_mont_integrand hx t).congr (ae_of_all _ hfun)
 
-/-- **The limit `T → ∞` for fixed `k`**, under RH: for `x ≥ 1`, real `t` and `k ∈ ℕ` there are
-heights `T_n → ∞` with `|t| < T_n` and `ζ(1/2 + iT_n) ≠ 0` such that, for any zero data `Γ_n` at
-height `T_n`, `2π montResSum Γ_n x t k → ∫_ℝ h(5/4 + iy) dy - ∫_ℝ h(σ_k + iy) dy`. -/
-theorem tendsto_montResSum_T (hRH : RiemannHypothesis) {x : ℝ} (hx : 1 ≤ x) (t : ℝ) (k : ℕ) :
+/-- **The limit `T → ∞` for fixed `k`**, under RH: for real `t` there are heights `T_n → ∞` with
+`|t| < T_n` and `ζ(1/2 + iT_n) ≠ 0`, depending on `t` only, such that for every `x ≥ 1`, every
+`k ∈ ℕ` and any zero data `Γ_n` at height `T_n`,
+`2π montResSum Γ_n x t k → ∫_ℝ h(5/4 + iy) dy - ∫_ℝ h(σ_k + iy) dy`. -/
+theorem tendsto_montResSum_T (hRH : RiemannHypothesis) (t : ℝ) :
     ∃ T : ℕ → ℝ, Tendsto T atTop atTop ∧ (∀ n : ℕ, |t| < T n) ∧
       (∀ n : ℕ, riemannZeta (critPt (T n)) ≠ 0) ∧
-      ∀ Γ : ℕ → Multiset ℝ, (∀ n : ℕ, IsCriticalOrdinates (T n) (Γ n)) →
+      ∀ x : ℝ, 1 ≤ x → ∀ k : ℕ, ∀ Γ : ℕ → Multiset ℝ,
+        (∀ n : ℕ, IsCriticalOrdinates (T n) (Γ n)) →
         Tendsto (fun n : ℕ => 2 * π * montResSum (Γ n) x t k) atTop
           (𝓝 ((∫ y : ℝ, montH x t (((5 / 4 : ℝ) : ℂ) + (y : ℂ) * I)) -
             ∫ y : ℝ, montH x t (montLeftPt k y))) := by
-  obtain ⟨T, hT, hTz, hH⟩ := montHorizEdges_tendsto hRH hx t k
-  have hx0 : 0 < x := by linarith
+  obtain ⟨T, hT, hTz, hH⟩ := montHorizEdges_tendsto hRH t
   have hTt : ∀ n : ℕ, |t| < T n := fun n => by
     have := Nat.cast_nonneg (α := ℝ) n
     have := hT n
@@ -525,7 +520,8 @@ theorem tendsto_montResSum_T (hRH : RiemannHypothesis) {x : ℝ} (hx : 1 ≤ x) 
     have := abs_nonneg t
     have := hT n
     linarith
-  refine ⟨T, hTtop, hTt, hTz, fun Γ hΓ => ?_⟩
+  refine ⟨T, hTtop, hTt, hTz, fun x hx k Γ hΓ => ?_⟩
+  have hx0 : 0 < x := by linarith
   have hneg : Tendsto (fun n : ℕ => -(n : ℝ)) atTop atBot :=
     tendsto_neg_atTop_atBot.comp tendsto_natCast_atTop_atTop
   have hlo : Tendsto (fun n : ℕ => -T n - t) atTop atBot := by
@@ -553,7 +549,7 @@ theorem tendsto_montResSum_T (hRH : RiemannHypothesis) {x : ℝ} (hx : 1 ≤ x) 
     rw [h]
     linear_combination
       (∫ y : ℝ in (-T n - t)..(T n - t), montH x t (montLeftPt k y)) * Complex.I_sq
-  have hlim := (hR.sub (hH.const_mul I)).sub hL
+  have hlim := (hR.sub ((hH x hx k).const_mul I)).sub hL
   rw [mul_zero, sub_zero] at hlim
   exact hlim.congr fun n => (heq n).symm
 

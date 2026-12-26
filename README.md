@@ -726,6 +726,26 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `montResSum Γ x t k → montResMain Γ x t - ∑' j, φ(-2(j + 1))` as `k → ∞` (`tendsto_montResSum`).
   For `0 < x < 1` the series diverges. Classical (Titchmarsh ch. II; Davenport chs. 12 and 17), only
   formalized; nothing here bears on `AvgPairHyp η`.
+- `MPCClean/MontHorizontal.lean`: run 56, angle 13 step 46, E4(i), the horizontal edges of
+  `[σ_k, 5/4] × [-T - t, T - t]` for Montgomery's integrand `h`, and the limit `T → ∞` for fixed `k`.
+  `H_m ≤ H_n` for `m ≤ n` (`harmonic_le_of_le`); `‖ψ(v)‖ ≤ C log(|Im v| + 2) + H_N` on
+  `1 ≤ Re v ≤ N + 1`, by stepping down `⌊Re v - 1⌋₊` times into run 48's strip
+  (`norm_digamma_le_of_re_le`). With no hypothesis about ζ, for `σ_k ≤ Re w ≤ -1/2` and
+  `|Im w| ≥ 1`, Mathlib's `logDeriv_riemannZeta_one_sub` at `1 - w` gives
+  `‖ζ'/ζ(w)‖ ≤ horizLeftConst + H_{2k+1} + C log(|Im w| + 2)`,
+  `horizLeftConst = ∑ Λ(n) n^{-3/2} + ‖log 2π‖ + π` (`norm_logDeriv_zeta_leftPart_le`). Under RH,
+  with run 49's middle bound and Landau's lemma (run 51), for `|T| ≥ 4`, an `ε`-good `T` and
+  `σ_k ≤ u ≤ 2`: `‖ζ'/ζ(u + iT)‖ ≤ horizLeftConst + H_{2k+1} + K(1 + 1/ε) log(|T| + 2)`
+  (`norm_logDeriv_zeta_segment`). `‖K(s)‖ ≤ 2/D²` for `|Im s| ≥ D > 0` (`norm_montK_le_of_im`).
+  E4(i): for `x ≥ 1`, `T ≥ 4`, `|t| < T` and an `ε`-good `T`, the two horizontal edges
+  (`montHoriz`; `montEdges = montHoriz - i·(left edge)`, `montEdges_eq`) are at most
+  `4(2k + 9/4)(horizLeftConst + H_{2k+1} + K(1 + 1/ε) log(T + 2)) x^{5/4}/(T - |t|)²`
+  (`montHorizEdges_le`). Along good heights `T_n ≥ n + |t| + 4` that depend on `t` only,
+  `montHoriz x t k T_n → 0` for every `x ≥ 1` and `k` (`montHorizEdges_tendsto`), and for any zero
+  data `Γ_n` at height `T_n`, `2π montResSum Γ_n x t k → ∫_ℝ h(5/4 + iy) dy - ∫_ℝ h(σ_k + iy) dy`
+  (`tendsto_montResSum_T`, from `montRight_eq` and Mathlib's `intervalIntegral_tendsto_integral`).
+  Classical (Davenport chs. 15 and 17; Titchmarsh Thm 9.6(A); Montgomery 1973), only formalized;
+  nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
