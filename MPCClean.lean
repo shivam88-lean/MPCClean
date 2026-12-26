@@ -74,3 +74,4 @@ import MPCClean.MontPerron
 import MPCClean.MontLeftEdge
 import MPCClean.MontResidues
 import MPCClean.TrivialZeros
+import MPCClean.MontHorizontal
