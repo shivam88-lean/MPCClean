@@ -81,3 +81,4 @@ import MPCClean.SVSmooth
 import MPCClean.PsiOneExact
 import MPCClean.SVLeftEdge
 import MPCClean.SVFejer
+import MPCClean.SVBlock

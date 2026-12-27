@@ -833,6 +833,20 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   kernel centred at any `u₀` (`fejer_meanValue_shift_le`); and the majorant `1 ≤ 5 K_{1/2}(s)` for
   `0 < |s| ≤ 1/2` (`one_le_five_fejerKer_half`). Classical, only formalized; nothing here bears on
   `AvgPairHyp η`.
+- `MPCClean/SVBlock.lean`: run 60, angle 13 step 51, SV3 and SV3b on a dyadic block with no
+  hypothesis about ζ. For a finite family, `u ↦ K_κ(u - u₀)|∑_j c_j e^{iλ_j u}|²` is integrable
+  (`integrable_fejerKer_shift_mul_normSq`); for `a ≤ b ≤ a + 1`,
+  `∫_a^b |S|² ≤ 5 ∫_ℝ K_{1/2}(u - (a + b)/2)|S|²` (`intervalIntegral_normSq_le_fejer`), so on
+  `[log Y, log 2Y]` the integral is `≤ 5(π/2)∑_{j,k}|c_j||c_k|(1 - |λ_j - λ_k|)₊`
+  (`intervalIntegral_normSq_dyadic_le`). `y^ρ = √y e^{iγ log y}` (`cpow_critPt_eq`) and `y = e^u`
+  give `∫_Y^{2Y} F² ≤ 4Y² ∫_{log Y}^{log 2Y} |W|²` for `F(y) = √y Re W(log y)`
+  (`intervalIntegral_sq_block_le`, `sq_block_zeroSum_le`). SV3b: the near-pair sum is at most
+  `∑_j m_j b_j² ∑_{|λ_j - λ_k| < 1} m_k` (`sum_sum_mul_triW_le`), and the near count is at most
+  `blockCount s (γ - 1) + blockCount s γ` (`nearCount_le`, `nearPair_sum_le`). Result:
+  `∫_Y^{2Y} (D±Z_s)² ≤ 4Y²·5·(π/2)·∑_{γ∈s} 8C|c±_γ|² log(|γ| + 3)` under a local count with constant
+  `C` (`sq_block_svDplus_zeroSum`, `sq_block_svDminus_zeroSum`), and for the zero data at every
+  height with `C` from `localZeroCount_holds` (`sq_block_zeroData`). Classical (Saffari–Vaughan
+  1977; Gallagher 1970), only formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
