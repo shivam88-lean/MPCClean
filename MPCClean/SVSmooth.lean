@@ -119,7 +119,8 @@ theorem svDplus_psiOne_eq {Z R : ℝ → ℝ} {κ δ ε y : ℝ}
   have hne : ε * y ≠ 0 := hεy.ne'
   unfold svDplus
   rw [hE _ p1, hE _ p2, hE _ p3, hE _ h2]
-  field_simp <;> ring
+  field_simp
+  ring
 
 /-- `svDminus ψ₁ = δy - εy - D₋Z + D₋R` under the same hypotheses. -/
 theorem svDminus_psiOne_eq {Z R : ℝ → ℝ} {κ δ ε y : ℝ}
@@ -135,7 +136,8 @@ theorem svDminus_psiOne_eq {Z R : ℝ → ℝ} {κ δ ε y : ℝ}
   have hne : ε * y ≠ 0 := hεy.ne'
   unfold svDminus
   rw [hE _ p1, hE _ p2, hE _ p3, hE _ p4]
-  field_simp <;> ring
+  field_simp
+  ring
 
 /-- **SV2, the two-sided bound.** Under the explicit formula for `x ≥ 2`, with `Δ(y) = ψ((1+δ)y) -
 ψ(y) - δy` and `h = εy`: `-h - D₋Z + D₋R ≤ Δ(y) ≤ h - D₊Z + D₊R`. -/
@@ -192,7 +194,7 @@ theorem vkQuot_sub_eq (γ a b : ℝ) :
   unfold vkQuot
   have h0 := vk_critPt_ne_zero γ
   have h1 := vk_critPt_add_one_ne_zero γ
-  field_simp <;> ring
+  field_simp
 
 /-- `‖B^ρ - A^ρ‖ ≤ 2‖ρ‖(B - A)` for `1/2 ≤ A ≤ B`, from `B^ρ - A^ρ = ρ ∫_A^B t^{ρ-1} dt` and
 `|t^{ρ-1}| = √t/t ≤ 2`. -/
@@ -206,7 +208,7 @@ theorem norm_cpow_crit_sub_le (γ : ℝ) {A B : ℝ} (hA : 1 / 2 ≤ A) (hAB : A
   have heq : (B : ℂ) ^ (critPt γ) - (A : ℂ) ^ (critPt γ) =
       critPt γ * ∫ t in A..B, (t : ℂ) ^ (critPt γ - 1) := by
     rw [hI]
-    field_simp <;> ring
+    field_simp
   have hbd : ‖∫ t in A..B, (t : ℂ) ^ (critPt γ - 1)‖ ≤ 2 * |B - A| := by
     apply intervalIntegral.norm_integral_le_of_norm_le_const
     intro t ht
@@ -454,7 +456,7 @@ theorem svDplus_zeroTerm (γ : ℝ) {δ ε y : ℝ} (hδ : 0 ≤ δ) (hε0 : 0 <
       vkQuot_mul γ (u := 1 - ε) (by linarith) hy.le, hy1, cpow_crit_succ hy]
     unfold svCoefPlus
     push_cast
-    field_simp <;> ring
+    field_simp
   have hre : psiOneZeroTerm ((1 + δ + ε) * y) γ - psiOneZeroTerm ((1 + δ) * y) γ -
       psiOneZeroTerm y γ + psiOneZeroTerm ((1 - ε) * y) γ =
       2 * (vkQuot ((1 + δ + ε) * y) γ - vkQuot ((1 + δ) * y) γ - vkQuot y γ +
@@ -484,7 +486,7 @@ theorem svDminus_zeroTerm (γ : ℝ) {δ ε y : ℝ} (hδ : 0 ≤ δ) (hε0 : 0 
       vkQuot_mul γ (u := 1 + ε) (by linarith) hy.le, hy1, cpow_crit_succ hy]
     unfold svCoefMinus
     push_cast
-    field_simp <;> ring
+    field_simp
   have hre : psiOneZeroTerm ((1 + δ) * y) γ - psiOneZeroTerm ((1 + δ - ε) * y) γ -
       psiOneZeroTerm ((1 + ε) * y) γ + psiOneZeroTerm y γ =
       2 * (vkQuot ((1 + δ) * y) γ - vkQuot ((1 + δ - ε) * y) γ - vkQuot ((1 + ε) * y) γ +

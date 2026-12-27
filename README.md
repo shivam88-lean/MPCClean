@@ -783,6 +783,27 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `fNearOne_of_avgPair_sv` (RH, `SaffariVaughanBoundStatement`, `AvgPairHyp η`). Classical
   (DLMF 5.7.6, 5.11.2; Whittaker–Watson ch. 12), only formalized; nothing here bears on
   `AvgPairHyp η`.
+- `MPCClean/SVSmooth.lean`: run 58, angle 13 step 49, SV1–SV2 toward
+  `SaffariVaughanBoundStatement`, with no hypothesis about ζ. Four-point smoothed differences
+  `svDplus f δ ε y = (f((1+δ+ε)y) - f((1+δ)y) - f(y) + f((1-ε)y))/(εy)` and
+  `svDminus f δ ε y = (f((1+δ)y) - f((1+δ-ε)y) - f((1+ε)y) + f(y))/(εy)`. SV1, from run 42's
+  `psiOne_sub_ge`, `psiOne_sub_le`: `svDminus ψ₁ ≤ ψ((1+δ)y) - ψ(y) ≤ svDplus ψ₁` for `δ ≥ 0`,
+  `ε, y > 0` (`sv_sandwich_lower`, `sv_sandwich_upper`). SV2: if `ψ₁(x) = x²/2 - κx - Z(x) + R(x)`
+  for every `x ≥ 2` and `(1 - ε)y ≥ 2`, then `-εy - D₋Z + D₋R ≤ Δ(y) ≤ εy - D₊Z + D₊R` for
+  `Δ(y) = ψ((1+δ)y) - ψ(y) - δy` (`svDplus_psiOne_eq`, `svDminus_psiOne_eq`, `sv_delta_bounds`) and
+  `Δ(y)² ≤ 5((εy)² + (D₊Z)² + (D₋Z)² + (D₊R)² + (D₋R)²)` (`sv_delta_sq_le`). Coefficients: with
+  `q_γ(u) = u^{ρ+1}/(ρ(ρ+1))` (`vkQuot`), `svDplus` of `2 Re q_γ` is `2 Re(y^ρ c⁺_γ)` and `svDminus`
+  is `2 Re(y^ρ c⁻_γ)` (`svDplus_zeroTerm`, `svDminus_zeroTerm`, and over a multiset
+  `svDplus_zeroSum`, `svDminus_zeroSum`), where `c⁺_γ = (q(1+δ+ε) - q(1+δ) - q(1) + q(1-ε))/ε`,
+  `c⁻_γ = (q(1+δ) - q(1+δ-ε) - q(1+ε) + q(1))/ε` (`svCoefPlus`, `svCoefMinus`). For `0 ≤ δ ≤ 1`,
+  `0 < ε ≤ 1/2`: `‖c⁺_γ‖ ≤ 2(δ + ε)`, `‖c⁻_γ‖ ≤ 2δ` if `ε ≤ δ`, both `≤ 12/(1 + |γ|)` and
+  `≤ 128/(ε(1 + γ²))` (`norm_svCoefPlus_le_A`, `_B`, `_C`, and the `Minus` forms), from
+  `‖B^ρ - A^ρ‖ ≤ 2‖ρ‖(B - A)` for `1/2 ≤ A ≤ B` (`norm_cpow_crit_sub_le`) and
+  `q(p + ε) - q(p) - (q(q₀ + ε) - q(q₀)) = ρ⁻¹∫₀^ε ((s + p)^ρ - (s + q₀)^ρ) ds`
+  (`norm_vkQuot_dd_le_A`). Still to do (run 58's plan): the exact formula SV2a with `R` the
+  integrable left edge, the mean square SV3 with the Fejér majorant, SV0 and the assembly SV4.
+  Classical (Ingham ch. IV; Saffari–Vaughan 1977, Part II §6), only formalized; nothing here bears
+  on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
