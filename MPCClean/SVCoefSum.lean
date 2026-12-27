@@ -26,8 +26,9 @@ Run 60's `sq_block_zeroData` bounds the block mean square of the differenced tru
   height `T`, `0 < δ ≤ 1`, `0 < ε ≤ min(δ, 1/2)` and `Y > 0`,
   `∫_Y^{2Y} (D±Z_{Γ T}(y))² dy ≤ K δ Y² log²(4/δ)`.
 
-On a block with `ε = √(δ/Y)` and `δY ≥ 1` one has `ε ≤ δ`. Classical (Saffari–Vaughan 1977,
-Part II), only formalized; nothing here bears on `AvgPairHyp η`.
+On a block with `ε = √(δ/Y)`, `δY ≥ 1` gives `ε ≤ δ` and `Y ≥ 4δ` gives `ε ≤ 1/2`; that step is
+left to the assembly SV4 and is not proved here. Classical (Saffari–Vaughan 1977, Part II), only
+formalized; nothing here bears on `AvgPairHyp η`.
 -/
 
 open Finset

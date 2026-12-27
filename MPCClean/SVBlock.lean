@@ -33,8 +33,8 @@ zero data `Γ T` at every height `T`. Nothing here assumes RH or anything else a
   `∫_Y^{2Y} (D±Z_s(y))² dy ≤ 4Y² · 5 · (π/2) · ∑_{γ∈s} 8C |c±_γ|² log(|γ| + 3)`. For the zero data
   the constant comes from run 33's `localZeroCount_holds` (`sq_block_zeroData`), uniformly in `T`.
 
-SV3c (not here) bounds the sum uniformly in `T`: if `δY ≥ 1` and `ε = √(δ/Y)` then `ε ≤ δ`, so
-`|c±_γ| ≤ 4δ` by run 58's `norm_svCoefPlus_le_A` and `norm_svCoefMinus_le_A` (used for `|γ| ≤ 1/δ`),
+SV3c (`SVCoefSum.lean`) bounds the sum uniformly in `T`: if `δY ≥ 1` and `ε = √(δ/Y)` then
+`ε ≤ δ`, so `|c±_γ| ≤ 4δ` by run 58's `norm_svCoefPlus_le_A` and `norm_svCoefMinus_le_A` (used for `|γ| ≤ 1/δ`),
 and `|c±_γ| ≤ 12/(1 + |γ|)` by the `_B` bounds (used beyond); with the local count the sum is
 `≪ δ log²(4/δ)`. Classical (Saffari–Vaughan 1977, Part II; the majorant mean value is of
 Selberg–Gallagher type: Gallagher 1970; Montgomery, *Topics in Multiplicative Number Theory*, ch. 1),
