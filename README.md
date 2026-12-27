@@ -847,6 +847,16 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `C` (`sq_block_svDplus_zeroSum`, `sq_block_svDminus_zeroSum`), and for the zero data at every
   height with `C` from `localZeroCount_holds` (`sq_block_zeroData`). Classical (Saffari–Vaughan
   1977; Gallagher 1970), only formalized; nothing here bears on `AvgPairHyp η`.
+- `MPCClean/SVCoefSum.lean`: run 60, angle 13 step 51, SV3c with no hypothesis about ζ. Unit-block
+  majorants (`exists_blockInd_eq_one`, `le_sum_blockInd_mul`, `msum_sum_blockInd_eq`); the
+  telescoping bound `log²(a + 4)/(a + 1)² ≤ 2(φ(a) - φ(a + 1))`, `φ(a) = (log(a + 4) + 2)²/(a + 1)`
+  (`logSq_telescope_step`, `sum_logSq_div_sq_from`). If every point of `s` is positive,
+  `blockCount s u ≤ C log(|u| + 2)`, `0 < δ ≤ 1`, `|c_γ| ≤ 4δ` and `|c_γ| ≤ 12/(1 + |γ|)`, then
+  `∑_{γ∈s} |c_γ|² log(|γ| + 3) ≤ 4736 C δ log²(4/δ)` (`coefSum_le`), with the split at `⌈1/δ⌉`; the
+  same for `c±` when `0 < ε ≤ min(δ, 1/2)` (`coefSum_svCoefPlus_le`, `coefSum_svCoefMinus_le`).
+  With `sq_block_zeroData`: there is `K` with `∫_Y^{2Y} (D±Z_{Γ T})² ≤ K δ Y² log²(4/δ)` for every
+  `T`, `0 < δ ≤ 1`, `0 < ε ≤ min(δ, 1/2)`, `Y > 0` (`sq_block_zeroData_uniform`). Classical
+  (Saffari–Vaughan 1977), only formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
