@@ -33,10 +33,12 @@ zero data `Γ T` at every height `T`. Nothing here assumes RH or anything else a
   `∫_Y^{2Y} (D±Z_s(y))² dy ≤ 4Y² · 5 · (π/2) · ∑_{γ∈s} 8C |c±_γ|² log(|γ| + 3)`. For the zero data
   the constant comes from run 33's `localZeroCount_holds` (`sq_block_zeroData`), uniformly in `T`.
 
-The `1/(1 + γ)`-decay of `c±_γ` (run 58's `norm_svCoefPlus_le_B`) and `N(T) ≪ T log T` then bound the
-sum by `C δ log²(4/δ)` (SV3c, not here). Classical (Saffari–Vaughan 1977, Part II; Gallagher 1970;
-Montgomery, *Topics in Multiplicative Number Theory*, ch. 1), only formalized. Nothing here bears on
-`AvgPairHyp η`.
+SV3c (not here) bounds the sum uniformly in `T`: if `δY ≥ 1` and `ε = √(δ/Y)` then `ε ≤ δ`, so
+`|c±_γ| ≤ 4δ` by run 58's `norm_svCoefPlus_le_A` and `norm_svCoefMinus_le_A` (used for `|γ| ≤ 1/δ`),
+and `|c±_γ| ≤ 12/(1 + |γ|)` by the `_B` bounds (used beyond); with the local count the sum is
+`≪ δ log²(4/δ)`. Classical (Saffari–Vaughan 1977, Part II; the majorant mean value is of
+Selberg–Gallagher type: Gallagher 1970; Montgomery, *Topics in Multiplicative Number Theory*, ch. 1),
+only formalized. Nothing here bears on `AvgPairHyp η`.
 -/
 
 open Filter Topology MeasureTheory Set
@@ -55,10 +57,7 @@ theorem norm_expSum_le {ι : Type*} (s : Finset ι) (lam : ι → ℝ) (c : ι �
 
 theorem continuous_expSum {ι : Type*} (s : Finset ι) (lam : ι → ℝ) (c : ι → ℂ) :
     Continuous fun u : ℝ => ∑ j ∈ s, c j * Complex.exp (((lam j * u : ℝ) : ℂ) * I) := by
-  first
-  | fun_prop
-  | exact continuous_finsetSum _ fun j _ => continuous_const.mul (Complex.continuous_exp.comp
-      ((Complex.continuous_ofReal.comp (continuous_const.mul continuous_id)).mul continuous_const))
+  fun_prop
 
 /-- **SV3-block (i)**: `u ↦ K_κ(u - u₀) |∑_j c_j e^{iλ_j u}|²` is integrable on `ℝ`. -/
 theorem integrable_fejerKer_shift_mul_normSq {ι : Type*} (s : Finset ι) (lam : ι → ℝ)
@@ -354,7 +353,6 @@ theorem nearCount_le (s : Multiset ℝ) (γ : ℝ) :
     split_ifs <;> simp
   rw [e, ← sum_map_blockInd s (γ - 1), ← sum_map_blockInd s γ, ← Multiset.sum_map_add]
   refine Multiset.sum_map_le_sum_map _ _ (fun γ' _ => ?_)
-  try beta_reduce
   have h0 := blockInd_nonneg (γ - 1) γ'
   have h1 := blockInd_nonneg γ γ'
   split_ifs with h
@@ -430,7 +428,9 @@ theorem sq_block_zeroSum_le_localCount (s : Multiset ℝ) (c : ℝ → ℂ) {C :
     (mul_le_mul_of_nonneg_left h2 (by positivity)) (by norm_num)) (by positivity)
 
 /-- **SV3 on a block for `D₊`**: `∫_Y^{2Y} (D₊Z_s(y))² dy ≤ 4Y² · 5 · (π/2) · ∑_{γ∈s} 8C |c⁺_γ|²
-log(|γ| + 3)` for `0 ≤ δ`, `0 < ε ≤ 1`, `Y > 0`, under a local count with constant `C ≥ 0`. -/
+log(|γ| + 3)` for `0 ≤ δ`, `0 < ε ≤ 1`, `Y > 0`, under a local count with constant `C ≥ 0`. For one
+finite `s` such a `C` always exists (`card s / log 2`); the content is a `C` uniform over the zero
+data `Γ T`, as in `sq_block_zeroData`. -/
 theorem sq_block_svDplus_zeroSum (s : Multiset ℝ) {C : ℝ} (hC0 : 0 ≤ C)
     (hC : ∀ u : ℝ, (blockCount s u : ℝ) ≤ C * Real.log (|u| + 2)) {δ ε Y : ℝ} (hδ : 0 ≤ δ)
     (hε0 : 0 < ε) (hε1 : ε ≤ 1) (hY : 0 < Y) :
@@ -455,7 +455,8 @@ theorem sq_block_svDminus_zeroSum (s : Multiset ℝ) {C : ℝ} (hC0 : 0 ≤ C)
 /-- **SV3 on a block for the zero data**: there is `C ≥ 0` such that for every height `T`, every
 `0 ≤ δ`, `0 < ε ≤ 1` and `Y > 0`, `∫_Y^{2Y} (D±Z_{Γ T}(y))² dy ≤ 4Y² · 5 · (π/2) ·
 ∑_{γ∈Γ T} 8C |c±_γ|² log(|γ| + 3)`. The constant is run 33's local zero count
-(`localZeroCount_holds`); no hypothesis about ζ. -/
+(`localZeroCount_holds`), chosen before `T, δ, ε, Y`; no hypothesis about ζ. The sum on the right
+still depends on `T`; SV3c bounds it uniformly. -/
 theorem sq_block_zeroData (Γ : ℝ → Multiset ℝ) (hΓ : ∀ T, IsCriticalOrdinates T (Γ T)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ T δ ε Y : ℝ, 0 ≤ δ → 0 < ε → ε ≤ 1 → 0 < Y →
       ∫ y in Y..2 * Y, svDplus (fun x => psiOneZeroSum (Γ T) x) δ ε y ^ 2 ≤
