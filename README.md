@@ -814,6 +814,25 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   Corollaries: SV2 under RH (`sv_delta_bounds_rh`) and the differenced zero sums as limits of the
   finite sums (`tendsto_svDplus_zeroSum`, `tendsto_svDminus_zeroSum`). Classical (Ingham ch. IV,
   Thm 28), only formalized; nothing here bears on `AvgPairHyp η`.
+- `MPCClean/SVLeftEdge.lean`: run 59, angle 13 step 50, SV2d with no hypothesis about ζ: the
+  four-point differences of the left-edge term `R = psiOneLeftR`. With `g(τ) = h_1(-1/2 + iτ)`
+  (`svLeftG`) and `ρ = 1/2 + iτ`, `R(x) = Re(∫ g(τ) x^ρ dτ)/(2π)` (`psiOneLeftR_eq`) and
+  `D₊R(y) = Re(∫ g(τ) y^ρ e⁺(τ) dτ)/(2πεy)` with `e⁺ = (1+δ+ε)^ρ - (1+δ)^ρ - 1 + (1-ε)^ρ`
+  (`svDplus_leftR_eq`; likewise `svDminus_leftR_eq`). `‖e±‖ ≤ min(4ε(1 + |τ|), 8)`,
+  `‖g(τ)‖ ≤ M(1 + |τ|)^{-3/2}`, and the kernel `svKer` with `∫_ℝ svKer ε |τ| dτ = 48/√ε`
+  (`svKer_abs`) give `|D±R(y)| ≤ C/√(εy)` for `0 ≤ δ ≤ 1`, `0 < ε ≤ 1/2`, `y > 0`
+  (`abs_svDplus_leftR_le`, `abs_svDminus_leftR_le`), and on a block with `ε = √(δ/Y)`, `Y ≥ 4`,
+  `δY ≥ 1`, `y ≥ Y`: `(D±R(y))² ≤ C δY` (`sq_svDplus_leftR_block`, `sq_svDminus_leftR_block`).
+  Classical (Ingham ch. IV), only formalized; nothing here bears on `AvgPairHyp η`.
+- `MPCClean/SVFejer.lean`: run 59, angle 13 step 50, SV3a with no hypothesis about ζ: the Fejér
+  mean value on the whole line. `∫_ℝ K_κ(t) cos(ξt) dt = (π/2)(2κ - |ξ|)₊` and
+  `∫_ℝ K_κ(t) sin(ξt) dt = 0` (`integral_fejerKer_mul_cos_real`, `integral_fejerKer_mul_sin`);
+  for complex `c_j` and real `λ_j`,
+  `∫_ℝ K_κ(u)|∑_j c_j e^{iλ_j u}|² du = (π/2) ∑_{j,k} Re(c_j c̄_k)(2κ - |λ_j - λ_k|)₊`
+  (`fejer_meanValue`), the bound with `|c_j||c_k|` (`fejer_meanValue_le`) and the same bound for the
+  kernel centred at any `u₀` (`fejer_meanValue_shift_le`); and the majorant `1 ≤ 5 K_{1/2}(s)` for
+  `0 < |s| ≤ 1/2` (`one_le_five_fejerKer_half`). Classical, only formalized; nothing here bears on
+  `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every

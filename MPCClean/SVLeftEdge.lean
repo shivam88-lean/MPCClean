@@ -21,7 +21,8 @@ differences `svDplus R δ ε y` and `svDminus R δ ε y` of `SVSmooth.lean`, wit
 * The kernel `k_ε(t) = 4 t^{-1/2}` for `t ≤ 1/ε` and `(8/ε) t^{-3/2}` for `t > 1/ε` (`svKer`)
   dominates `(1 + t)^{-3/2} min(4ε(1 + t), 8)/ε` for `t > 0` (`svKer_bound`), and
   `∫_ℝ k_ε(|τ|) dτ = 48/√ε` (`svKer_abs`; on `(0, ∞)` it is `8/√ε + 16/√ε`, `svKer_integral`).
-  Splitting at `1 + |τ| ≈ 1/ε` is needed: interpolating `min(a, b) ≤ a^θ b^{1-θ}` loses a power.
+  Splitting at `1 + |τ| ≈ 1/ε` is needed: interpolating `min(a, b) ≤ a^θ b^{1-θ}` with `θ < 1/2`
+  loses the factor `ε^{-(1/2-θ)}` (run 59 review).
 * **SV2d**: `|D±R(y)| ≤ C/√(εy)` with `C = 24M/π` depending on nothing (`abs_svDplus_leftR_le`,
   `abs_svDminus_leftR_le`). On a block, with `ε = √(δ/Y)`, `0 < δ ≤ 1`, `Y ≥ 4`, `δY ≥ 1` and
   `y ≥ Y`: `(D±R(y))² ≤ C² δY` (`sq_svDplus_leftR_block`, `sq_svDminus_leftR_block`), so the
