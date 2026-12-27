@@ -663,9 +663,9 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   inversion gives `∫_ℝ u^{-(5/4+iy)} K(5/4 + iy) dy = 2π a(u)` for `u > 0` (`mont_kernel`). E2:
   `2π ∑ Λ(n) a(n/x) n^{-it} = ∫_ℝ (-ζ'/ζ)(5/4 + i(y + t)) x^{5/4+iy} K(5/4 + iy) dy` for `x > 0`,
   real `t` (`mont_perron`, `mont_perron_zeta`), with the integrand integrable
-  (`integrable_mont_integrand`). Stated, not proved: `DigammaLogStatement`,
+  (`integrable_mont_integrand`). Stated here: `DigammaLogStatement`,
   `‖ψ(s) - log(|Im s| + 2)‖ ≤ 4` on `1 ≤ Re s ≤ 2` (Stirling, DLMF 5.11.2), for the residue at
-  `s = -1/2`. The contour shift is not here. Classical (Montgomery 1973; Goldston's notes §3),
+  `s = -1/2` (proved in run 57, `DigammaLog.lean`). The contour shift is not here. Classical (Montgomery 1973; Goldston's notes §3),
   only formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/MontLeftEdge.lean`: run 53, angle 13 step 43, E4(ii), the left edge of the contour
   shift behind `ExplicitFormulaLemmaStatement`, on the lines `Re s = σ_k = -(2k + 1)`, with no
@@ -766,6 +766,23 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   needs RH, `DigammaLogStatement`, `SaffariVaughanBoundStatement` and `AvgPairHyp η`. Classical
   (Montgomery 1973; Goldston's notes, Prop. 1; Davenport chs. 12 and 17), only formalized; nothing
   here bears on `AvgPairHyp η`.
+- `MPCClean/DigammaLog.lean`: run 57, angle 13 step 48, `DigammaLogStatement`, so
+  `ExplicitFormulaLemmaStatement` is a theorem. With `e(z) = 1/z - (log(z + 1) - log z)`
+  (`logStepErr`, principal log): `∫_0^1 (z + u)⁻¹ du = log(z + 1) - log z` for `Re z > 0`
+  (`integral_inv_add_eq_log`, by Mathlib's `HasDerivAt.clog` and the fundamental theorem of
+  calculus), so `‖e(z)‖ ≤ 1/(2c²)` for `0 < c ≤ Re z` (`norm_logStepErr_le`). Telescoping,
+  `∑_{n<N} 1/(s + n) = ∑_{n<N} e(s + n) + log(s + N) - log s` (`sum_logStepErr_eq`);
+  `∑_{n<N} 1/(1 + n) = H_N` (`sum_inv_one_add_natCast`); `log(s + N) - log(1 + N) → 0` for
+  `Re s > 0` (`tendsto_log_add_sub_log_one_add`). With run 48's series and Mathlib's
+  `Complex.digamma_one` and `Real.tendsto_harmonic_sub_log_add_one`:
+  `ψ(s) - log s = -∑_{n≥0} e(s + n)` for `Re s ≥ 1` (`digamma_sub_log_eq`). `trivB = π²/12`
+  (`trivB_eq`, from `hasSum_zeta_two`) bounds that sum (`norm_tsum_logStepErr_le`); with
+  `(|Im s| + 2)/3 ≤ ‖s‖ ≤ |Im s| + 2` and `|arg s| ≤ π/2` this gives
+  `‖ψ(s) - log(|Im s| + 2)‖ ≤ 0.83 + 2 log 2 + π/2 < 4` on `1 ≤ Re s ≤ 2` (`digammaLog_holds`).
+  Corollaries: `explicitFormulaLemma_holds : ExplicitFormulaLemmaStatement` and the backbone
+  `fNearOne_of_avgPair_sv` (RH, `SaffariVaughanBoundStatement`, `AvgPairHyp η`). Classical
+  (DLMF 5.7.6, 5.11.2; Whittaker–Watson ch. 12), only formalized; nothing here bears on
+  `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every

@@ -48,7 +48,8 @@ sum `lim_{T → ∞} zeroCauchySum (Γ T) x t`.
   `DigammaLogStatement`, `SaffariVaughanBoundStatement` and `AvgPairHyp η` give
   `FNearOne 1 (1 + η')` for `0 < η' < η`.
 
-Still open: `DigammaLogStatement` (Stirling-type, classical: DLMF 5.11.2) and
+Still open after this file: `DigammaLogStatement` (Stirling-type, classical: DLMF 5.11.2), which
+`DigammaLog.lean` (run 57) proves (`digammaLog_holds`, `explicitFormulaLemma_holds`), and
 `SaffariVaughanBoundStatement`.
 
 Everything here is classical (Montgomery 1973; Goldston's notes, arXiv math/0412313, Prop. 1;

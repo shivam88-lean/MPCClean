@@ -36,7 +36,8 @@ pole `s = -1/2` of `K` and at the trivial zeros, and the edge bounds) is not in 
 Also stated here, not proved: `DigammaLogStatement`, the two-sided digamma estimate
 `‖ψ(s) - log(|Im s| + 2)‖ ≤ 4` on `1 ≤ Re s ≤ 2`, which the residue at `s = -1/2` needs
 (through `ζ'/ζ(-1/2 + iτ) = -log(|τ| + 2) + O(1)`). It is classical (Stirling's formula for the
-digamma function, DLMF 5.11.2), not in Mathlib v4.36.0.
+digamma function, DLMF 5.11.2), not in Mathlib v4.36.0. `DigammaLog.lean` (run 57) proves it
+(`digammaLog_holds`).
 
 Classical (Montgomery 1973; Goldston's notes §3), only formalized here. Nothing here bears on
 `AvgPairHyp η`.
@@ -486,7 +487,8 @@ supremum is about `π/2`. Run 48 proved only the upper bound `‖ψ(s)‖ ≤ 7 
 (`digammaStripBound_holds`). The residue of the Perron integrand at the pole `s = -1/2` of `K` is
 `x^{-1/2} (-ζ'/ζ)(-1/2 + it)`, and this statement, with the functional equation and the recurrence
 `ψ(s + 1) = ψ(s) + 1/s`, gives `‖ζ'/ζ(-1/2 + iτ) + log(|τ| + 2)‖ ≤ C`, which matches the
-`x^{-1/2} log(|t| + 2)` term of `ExplicitFormulaLemmaStatement`. -/
+`x^{-1/2} log(|t| + 2)` term of `ExplicitFormulaLemmaStatement`. Proved in `DigammaLog.lean`
+(run 57, `digammaLog_holds`). -/
 def DigammaLogStatement : Prop :=
   ∀ s : ℂ, 1 ≤ s.re → s.re ≤ 2 → ‖Complex.digamma s - (Real.log (|s.im| + 2) : ℂ)‖ ≤ 4
 

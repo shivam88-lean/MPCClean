@@ -66,7 +66,8 @@ there is an absolute `C` such that for `x ≥ 1` and real `t`, the full zero sum
 `Z = ∑_γ x^{iγ}/(1 + (t - γ)²)` (all ordinates, the limit of the symmetric truncations) satisfies
 `|2 x^{1/2 - it} Z + ∑_n Λ(n) a_n(x) n^{-it} - 2 x^{1-it}/((1/2 + it)(3/2 - it))
   - x^{-1/2} log(|t| + 2)| ≤ C (x^{-1/2} + x^{-2}/(|t| + 2))`.
-Not proved here. -/
+Not proved here; since run 57 it is a theorem (`explicitFormulaLemma_holds`, `DigammaLog.lean`,
+from `explicitFormulaLemma_of_digammaLog` in `MontExplicit.lean`). -/
 def ExplicitFormulaLemmaStatement : Prop :=
   RiemannHypothesis →
     ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →
