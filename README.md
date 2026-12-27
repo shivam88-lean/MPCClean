@@ -804,6 +804,16 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   integrable left edge, the mean square SV3 with the Fejér majorant, SV0 and the assembly SV4.
   Classical (Ingham ch. IV; Saffari–Vaughan 1977, Part II §6), only formalized; nothing here bears
   on `AvgPairHyp η`.
+- `MPCClean/PsiOneExact.lean`: run 58 (merged in run 59), angle 13 step 49, SV2a under RH: the
+  exact explicit formula for `ψ₁` with the left edge kept as an integral. At the good heights of
+  `exists_good_height`, some `T ∈ [T₀, T₀ + 1]` has `ζ(1/2 + iT) ≠ 0` and
+  `‖(x/2π) perronHoriz x T‖ ≤ K₂ (3 + 9/c) x³/T₀` (`perronHoriz_good_height`). For zero data `Γ`,
+  `x ≥ 2` and `Z` the limit of `psiOneZeroSum (Γ T) x`:
+  `ψ₁(x) = x²/2 - x ζ'(0)/ζ(0) - Z + (x/2π) ∫_ℝ h_x(-1/2 + iy) dy` (`psiOne_exact`), and in real form
+  `ψ₁(x) = x²/2 - κx - Z + R(x)` with `κ = Re(ζ'(0)/ζ(0))`, `R = psiOneLeftR` (`psiOne_exact_re`).
+  Corollaries: SV2 under RH (`sv_delta_bounds_rh`) and the differenced zero sums as limits of the
+  finite sums (`tendsto_svDplus_zeroSum`, `tendsto_svDminus_zeroSum`). Classical (Ingham ch. IV,
+  Thm 28), only formalized; nothing here bears on `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
