@@ -8,7 +8,9 @@ Ported from runs 1–2 of the checkpoint log to Mathlib v4.36.0 in run 5.
 * `singSeries h` is the Hardy–Littlewood singular series `𝔖(h)`.
 * `centeredErr x h` is the centered pair error `Ẽ(x, h)` of L5.
 * `AvgPairHyp η` is the averaged prime-pair estimate L6 asks for on `[1, 1 + η]`.
-* `AvgPairImpliesFNearOneStatement η`: run 1's derived link (statement only, unverified).
+* `AvgPairImpliesFNearOneStatement η`: run 1's derived link. Stated here; proved for `0 < η < 1`
+  in run 62 (`avgPairImpliesFNearOne_holds`, `SVAssembly.lean`), with RH inside `FNearOne`.
+  `AvgPairHyp η` itself is open (the core barrier).
 -/
 
 open Finset
@@ -51,8 +53,9 @@ def AvgPairHyp (η : ℝ) : Prop :=
   ∀ ε > 0, ∃ x₀ : ℕ, ∀ x ≥ x₀, ∀ H : ℕ, 1 ≤ H → (H : ℝ) ≤ (x : ℝ) ^ (η / (1 + η)) →
     |∑ h ∈ Ico 1 H, ((H : ℝ) - h) * centeredErr x h| ≤ ε * H * x * Real.log x
 
-/-- STATEMENT of run 1's derived link (from L2, Goldston–Montgomery 1987, and L5), unverified as
-a theorem: the prime-pair hypothesis gives `F ≈ 1` on `[1, 1+η']` for every `η' < η`. -/
+/-- STATEMENT of run 1's derived link (from L2, Goldston–Montgomery 1987, and L5): the
+prime-pair hypothesis gives `F ≈ 1` on `[1, 1+η']` for every `η' < η`. Proved for `0 < η < 1` in
+run 62 (`avgPairImpliesFNearOne_holds`, `SVAssembly.lean`); `AvgPairHyp η` itself is open. -/
 def AvgPairImpliesFNearOneStatement (η : ℝ) : Prop :=
   AvgPairHyp η → ∀ η' ∈ Set.Ioo 0 η, FNearOne 1 (1 + η')
 

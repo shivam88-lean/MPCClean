@@ -34,6 +34,9 @@ Run 61's `sv4_block` bounds one dyadic block under RH: there is `C ≥ 0` with
   `AvgPairHyp η` gives `FNearOne 1 (1 + η')` for every `η' ∈ (0, η)`, with no other input (RH is
   the hypothesis inside `FNearOne`); that is, run 1's `AvgPairImpliesFNearOneStatement η` holds.
 
+Two hypotheses are redundant and kept as stated (run 62 review): `0 ≤ a` in `psi_sub_le_of_le`
+(for `a < 0`, `ψ(a) = 0` and the bound still holds) and `1 ≤ Z` in `integral_psi_shift_sub_le`.
+
 The result is classical (Saffari–Vaughan 1977, Ann. Inst. Fourier 27, Part II, §6, Lemma 5;
 Selberg 1943), only formalized here. Nothing here bears on whether `AvgPairHyp η`, the core
 barrier, holds.

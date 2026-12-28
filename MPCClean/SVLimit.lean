@@ -32,7 +32,9 @@ block of run 58's route SV0–SV4 to `SaffariVaughanBoundStatement`.
   `(εy)² ≤ 4δY` on the block and `(D±R)² ≤ C′δY` (run 59's `sq_svDplus_leftR_block`), so only the
   measurability of `Δ²` (`ψ` is monotone) and the integrability of `(D±Z)²` from SV3d are needed.
 
-Still open before `SaffariVaughanBoundStatement`: the dyadic sum over blocks `[X/2^{k+1}, X/2^k]`
+Run 62 (`SVAssembly.lean`) closes what this file left open, by a different route for the bottom
+range (a first-moment bound covering `δZ ≤ 8`, which includes SV0); `saffariVaughanBound_holds`.
+As of run 61, still open before `SaffariVaughanBoundStatement`: the dyadic sum over blocks `[X/2^{k+1}, X/2^k]`
 down to `Y₀ = max(4, 1/δ)` (`relSq_integral_dyadic`, with `relSq` written as `ψ(y + δy)`); the
 bottom range `[1, 2Y₀]` when `δX ≥ 1`, which needs the pointwise bound
 `ψ(b) - ψ(a) ≤ (b - a + 1) log b` (the crude remainder of `relSq_integral_le_of_blocks` is too big

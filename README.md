@@ -867,6 +867,18 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `Δ(y) = ψ((1+δ)y) - ψ(y) - δy`, `∫_Y^{2Y} Δ² ≤ C δY² log²(4/δ)` for `0 < δ ≤ 1`, `Y ≥ 4`,
   `δY ≥ 1`. Classical (Saffari–Vaughan 1977, Part II, §6), only formalized; nothing here bears on
   `AvgPairHyp η`.
+- `MPCClean/SVAssembly.lean`: run 62, angle 13 step 53, `SaffariVaughanBoundStatement` is a theorem
+  (`saffariVaughanBound_holds`, under RH, its own hypothesis). The increment bound
+  `ψ(b) - ψ(a) ≤ (b - a + 1) log b` for `0 ≤ a ≤ b`, `b ≥ 1` (`psi_sub_le_of_le`); the first moment
+  `∫₁^Z (ψ(y + h) - ψ(y)) dy ≤ h ψ(Z + h)` (`integral_psi_shift_sub_le`); the small range
+  `∫₁^Z (ψ(y + δy) - ψ(y) - δy)² ≤ 256 δZ² log²(4/δ)` for `0 < δ ≤ 1`, `Z ≥ 1`, `δZ ≤ 8`
+  (`relSq_integral_le_small`), which covers the case `δX < 1` and the bottom range; the dyadic
+  induction from `sv4_block` with threshold `max(8, 2/δ)` (`relSq_integral_le_of_sv4`,
+  `relSq_integral_le_all`); `log(4/δ) ≤ 2 log(2/δ)` (`log_four_div_le_two_mul`). The backbone
+  `fNearOne_of_avgPairHyp` then needs no stated input: for `0 < η < 1`, `AvgPairHyp η` gives
+  `FNearOne 1 (1 + η')` for every `η' ∈ (0, η)`, with RH inside `FNearOne`
+  (`avgPairImpliesFNearOne_holds`). Classical (Saffari–Vaughan 1977; Selberg 1943;
+  Goldston–Montgomery 1987), only formalized; `AvgPairHyp η`, the core barrier, stays open.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
