@@ -879,6 +879,21 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `FNearOne 1 (1 + η')` for every `η' ∈ (0, η)`, with RH inside `FNearOne`
   (`avgPairImpliesFNearOne_holds`). Classical (Saffari–Vaughan 1977; Selberg 1943;
   Goldston–Montgomery 1987), only formalized; `AvgPairHyp η`, the core barrier, stays open.
+- `MPCClean/BarrierQuant.lean`: run 63, angle 15, a quantitative form of the core barrier, for a
+  general error `E : ℕ → ℕ → ℝ` and `S(x, H) = ∑_{1≤h<H} (H - h) E(x, h)`. Q1:
+  `|S| ≤ H ∑_{1≤h<H} |E|` (`abs_weightedSum_le`, `abs_weightedSum_le_top`). Q2, the `ℓ¹` criterion:
+  if `∑_{1≤h≤x^β} |E(x, h)| = o(x log x)` (`TopL1Small`) and `η/(1+η) ≤ β`, then `AvgPairBound E η`
+  (`avgPairBound_of_topL1Small`); for `centeredErr` this is `AvgPairHyp η`, and
+  `RH → TopL1Small centeredErr β` gives `FNearOne 1 (1 + η')` (`fNearOne_of_topL1Small`); a top-scale
+  power saving with `β ≤ κ` suffices (`topL1Small_of_topPowerSaving`, `fNearOne_of_topPowerSaving`).
+  Q2′: the same from a bound at every scale (`AbsPowerSaving`, `avgPairBound_of_absPowerSaving`),
+  a hypothesis of pointwise strength (twin primes; false for `κ ≥ 1/2` by Littlewood). Q3: the
+  models `x (log x)^(-A)` (`logModel`) and `x · x^(-δ)` (`powModel`) have the shape of
+  Matomäki–Radziwiłł–Tao's theorem (`MRTShape`; for every `A` in the second case) but fail
+  `AvgPairBound E η` (for `δ < η/(1+η)` in the second case), so no argument from such a bound alone
+  gives `AvgPairHyp η` (`not_forall_mrtShape_imp_avgPairBound`,
+  `not_forall_mrtShapeAll_imp_avgPairBound`, `not_forall_absLogSaving_imp_avgPairBound`).
+  Elementary and standard; it locates the barrier and does not touch whether `AvgPairHyp η` holds.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
