@@ -13,33 +13,51 @@ asks for
 with `Ẽ = centeredErr` the centred Hardy–Littlewood pair error. This file states, for a general
 error function `E : ℕ → ℕ → ℝ`, which `ℓ¹` bounds on `h ↦ E x h` reach that precision.
 
-* **Q1** (`abs_weightedSum_le`, `abs_weightedPairSum_le`): `|S(x, H)| ≤ H ∑_{1≤h<H} |E x h|`.
-* **Q2, a power saving suffices** (`avgPairBound_of_absPowerSaving`, `avgPairHyp_of_absPowerSaving`,
-  `fNearOne_of_absPowerSaving`, `exists_fNearOne_of_absPowerSaving`). `AbsPowerSaving E θ κ` says
-  `∑_{1≤h<H} |E x h| ≤ C H x^(1-κ)` for all large `x` and `1 ≤ H ≤ x^θ`. If `η > 0` and
-  `η/(1+η) ≤ θ, κ`, then `|S| ≤ C H² x^(1-κ) ≤ C H x ≤ ε H x log x` once `log x ≥ C/ε`. Through
-  the backbone, `AbsPowerSaving centeredErr θ κ` for any `θ, κ > 0` gives `FNearOne 1 (1 + η')`
-  for some `η' > 0`. The `ℓ²` form (`SqPowerSaving`, the shape of Mikawa's variance bounds over
-  `h`) implies the `ℓ¹` form by Cauchy–Schwarz (`absPowerSaving_of_sq`).
-* **Q3, a log saving does not** (`absLogSaving_logModel`, `not_avgPairBound_logModel`,
-  `not_forall_absLogSaving_imp_avgPairBound`). `AbsLogSaving E θ A` says
-  `∑_{1≤h<H} |E x h| ≤ C H x (log x)^(-A)` for all large `x` and `1 ≤ H ≤ x^θ`. The constant model
-  `e(x, h) = x (log x)^(-A)` has this for every `θ` (with `C = 1`), but its weighted sum is exactly
-  `x (log x)^(-A) H(H - 1)/2` (`sum_Ico_one_weight`), which exceeds `H x log x` at
-  `H = ⌊x^(η/(1+η))⌋` for all large `x`, since `(log x)^(A+1) = o(x^(η/(1+η)))`. So no argument
-  that uses only an `ℓ¹` bound with a log saving can prove an `AvgPairHyp`-type bound for any
-  `η > 0`, whatever `θ` and `A`.
+* **Q1** (`abs_weightedSum_le`, `abs_weightedPairSum_le`, `abs_weightedSum_le_top`):
+  `|S(x, H)| ≤ H ∑_{1≤h<H} |E x h| ≤ H ∑_{1≤h≤x^β} |E x h|` for `H ≤ x^β`.
+* **Q2, the `ℓ¹` criterion at the top scale** (`avgPairBound_of_topL1Small`,
+  `avgPairHyp_of_topL1Small`, `fNearOne_of_topL1Small`, `topL1Small_of_topPowerSaving`,
+  `fNearOne_of_topPowerSaving`). `TopL1Small E β` says that for every `ε > 0`, eventually
+  `∑_{1≤h≤x^β} |E x h| ≤ ε x log x`. By Q1 this gives `|S(x, H)| ≤ ε H x log x` for every
+  `1 ≤ H ≤ x^(η/(1+η))` once `η/(1+η) ≤ β`. A top-scale power saving `TopPowerSaving E β κ`
+  (`∑_{1≤h≤x^β} |E x h| ≤ C x^(1+β-κ)`, an average error of at most `C x^(1-κ)` per shift) gives
+  `TopL1Small E β` when `β ≤ κ`. Through the backbone, `RH → TopL1Small centeredErr β` gives
+  `FNearOne 1 (1 + η')` for every `η' ∈ (0, η)` whenever `0 < η < 1` and `η/(1+η) ≤ β`. These are
+  averages over the shifts `h ≤ x^β` only: a single shift may carry an error as large as
+  `ε x log x`, so they say nothing about any one `h`.
+* **Q2′, an earlier and much stronger form** (`AbsPowerSaving`, `avgPairBound_of_absPowerSaving`
+  and its corollaries; `SqPowerSaving`, `absPowerSaving_of_sq`). `AbsPowerSaving E θ κ` asks for
+  `∑_{1≤h<H} |E x h| ≤ C H x^(1-κ)` for EVERY `1 ≤ H ≤ x^θ`, small `H` included. The implication is
+  correct, but the hypothesis has pointwise strength (run 63 review). At `H = 3` it gives
+  `|Ẽ(x, 2)| ≤ 3C x^(1-κ)`, the twin-prime asymptotic with a power saving. At `H = 2`, since
+  `Ẽ(x, 1) = -2(ψ(x) - x) + Λ(x) - 2 + O(log³ x)`, it gives `ψ(x) - x = O(x^(1-κ))`, so by
+  Littlewood's `ψ(x) - x = Ω±(x^(1/2) log log log x)` it is false for every `κ ≥ 1/2`. For `θ > 1`
+  it is false for `centeredErr` because of the values `(𝔖(h) - 1)(h - x)` at `h > x`. For
+  `0 < κ < 1/2` and `0 < θ ≤ 1` it is open, and it implies the twin prime conjecture.
+* **Q3, a log saving does not suffice** (`absLogSaving_logModel`, `mrtShape_logModel`,
+  `not_avgPairBound_logModel`, `not_forall_absLogSaving_imp_avgPairBound`,
+  `not_forall_mrtShape_imp_avgPairBound`, `not_topL1Small_logModel`). The constant model
+  `e(x, h) = x (log x)^(-A)` has an `ℓ¹` log saving for every `H` (`AbsLogSaving`, with `C = 1`) and
+  has the shape of Matomäki–Radziwiłł–Tao's theorem in every range of `H`, with no exceptional
+  shifts (`MRTShape`). But its weighted sum is exactly `x (log x)^(-A) H(H - 1)/2`
+  (`sum_Ico_one_weight`), which exceeds `H x log x` at `H = ⌊x^(η/(1+η))⌋` for all large `x`, since
+  `(log x)^(A+1) = o(x^(η/(1+η)))`. So no argument that uses only a bound of either shape can prove
+  an `AvgPairHyp`-type bound for any `η > 0`, whatever the range of `H` and whatever `A`.
 
-What this does and does not say. `AbsPowerSaving centeredErr θ κ` is open for every `θ, κ > 0` as
-far as known; it is not known to be false, and the Hardy–Littlewood conjecture with error
-`O(x^(1/2+ε))` uniformly in `h ≤ x^θ` would give it for `κ < 1/2` (together with RH for the `ψ`
-terms inside `Ẽ`). The best averaged theorem for `Λ(n)Λ(n + h)`, Matomäki–Radziwiłł–Tao
-(arXiv 1707.01315, Theorem 1.3(i)), gives `∑_{X<n≤2X} Λ(n)Λ(n+h) = 𝔖(h)X + O(X log^(-A) X)` for
-all but `O(H log^(-A) X)` shifts `|h - h₀| ≤ H`, when `X^(8/33+ε) ≤ H ≤ X^(1-ε)`: a log saving,
-the shape Q3 rules out as a sole input. Q3 is about the abstract implication only: it does not say
-that `AvgPairHyp η` is false, nor that MRT-type bounds cannot be combined with other information
-about `centeredErr` (for example sign cancellation in `h`). All of this is elementary and is the
-standard reading of the barrier; it is formalized here, not new.
+What this does and does not say. `TopPowerSaving centeredErr β κ` (hence `TopL1Small`) is open for
+`0 < β ≤ κ < 1/2` as far as known. The Hardy–Littlewood conjecture with error `O(x^(1/2+ε))`
+uniformly in `h ≤ x^β`, with RH for the `ψ` terms inside `Ẽ`, would give it for every `κ < 1/2`.
+The best averaged theorem for `Λ(n)Λ(n + h)`, Matomäki–Radziwiłł–Tao (arXiv 1707.01315,
+Theorem 1.3(i)), gives `∑_{X<n≤2X} Λ(n)Λ(n+h) = 𝔖(h)X + O(X log^(-A) X)` for all but
+`O(H log^(-A) X)` shifts `|h - h₀| ≤ H`, when `X^(8/33+ε) ≤ H ≤ X^(1-ε)` and `0 ≤ h₀ ≤ X^(1-ε)`.
+That is a log saving (they note that Siegel zeros block power savings for `Λ`), and the model
+satisfies every such shape, so Q3 applies to it a fortiori. Q3 is about the abstract implication
+only. It does not say that `AvgPairHyp η` is false, nor that MRT-type bounds cannot be combined
+with other information about `centeredErr` (sign cancellation in `h`, or the positivity of
+short-interval variances). Q3 also leaves aside a second gap, of range: `AvgPairHyp η` needs every
+`H ≤ x^(η/(1+η))`, while MRT covers `H ≥ X^(8/33+ε)` only, so for `η ≤ 8/25` the two ranges do not
+meet. All of this is elementary and is the standard reading of the barrier (Montgomery 1973;
+Goldston–Montgomery 1987); it is formalized here, not new.
 -/
 
 open Finset Filter
@@ -92,17 +110,114 @@ theorem abs_weightedPairSum_le (x H : ℕ) :
     |weightedPairSum x H| ≤ (H : ℝ) * ∑ h ∈ Ico 1 H, |centeredErr x h| :=
   abs_weightedSum_le centeredErr x H
 
-/-! ## Q2: an averaged power saving suffices -/
+/-- **Q1** at the top scale: for `H ≤ x^β`, `|S(x, H)| ≤ H ∑_{1≤h≤x^β} |E(x, h)|` (the sum runs
+over `h ∈ [1, ⌊x^β⌋ + 1)`), since the `ℓ¹` sums grow with `H`. -/
+theorem abs_weightedSum_le_top (E : ℕ → ℕ → ℝ) {β : ℝ} {x H : ℕ} (hH : (H : ℝ) ≤ (x : ℝ) ^ β) :
+    |weightedSum E x H| ≤ (H : ℝ) * ∑ h ∈ Ico 1 (⌊(x : ℝ) ^ β⌋₊ + 1), |E x h| := by
+  have hfl : H ≤ ⌊(x : ℝ) ^ β⌋₊ := Nat.le_floor hH
+  have hsub : Ico 1 H ⊆ Ico 1 (⌊(x : ℝ) ^ β⌋₊ + 1) := Finset.Ico_subset_Ico_right (by omega)
+  have hmono : ∑ h ∈ Ico 1 H, |E x h| ≤ ∑ h ∈ Ico 1 (⌊(x : ℝ) ^ β⌋₊ + 1), |E x h| :=
+    Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => abs_nonneg _)
+  exact le_trans (abs_weightedSum_le E x H) (mul_le_mul_of_nonneg_left hmono (Nat.cast_nonneg H))
 
-/-- An averaged power saving in `ℓ¹`: there are `C ≥ 0` and `x₀` with
-`∑_{1≤h<H} |E(x, h)| ≤ C H x^(1-κ)` for all `x ≥ x₀` and `1 ≤ H ≤ x^θ`. -/
+/-! ## Q2: the `ℓ¹` criterion at the top scale -/
+
+/-- The `ℓ¹` mass of `E(x, ·)` over the shifts `1 ≤ h ≤ x^β` is `o(x log x)`: for every `ε > 0`,
+eventually `∑_{1≤h≤x^β} |E(x, h)| ≤ ε x log x` (the sum runs over `h ∈ [1, ⌊x^β⌋ + 1)`). An average
+over the shifts only: it says nothing about any single `h`. -/
+def TopL1Small (E : ℕ → ℕ → ℝ) (β : ℝ) : Prop :=
+  ∀ ε > 0, ∃ x₀ : ℕ, ∀ x ≥ x₀,
+    ∑ h ∈ Ico 1 (⌊(x : ℝ) ^ β⌋₊ + 1), |E x h| ≤ ε * x * Real.log x
+
+/-- A power saving at the top scale: there are `C ≥ 0` and `x₀` with
+`∑_{1≤h≤x^β} |E(x, h)| ≤ C x^(1+β-κ)` for `x ≥ x₀`, an average error of at most `C x^(1-κ)` per
+shift. Open for `E = centeredErr` and `0 < β ≤ κ < 1/2` as far as known. -/
+def TopPowerSaving (E : ℕ → ℕ → ℝ) (β κ : ℝ) : Prop :=
+  ∃ C : ℝ, 0 ≤ C ∧ ∃ x₀ : ℕ, ∀ x ≥ x₀,
+    ∑ h ∈ Ico 1 (⌊(x : ℝ) ^ β⌋₊ + 1), |E x h| ≤ C * (x : ℝ) ^ (1 + β - κ)
+
+/-- **Q2**: if `η/(1+η) ≤ β`, then `TopL1Small E β` gives `AvgPairBound E η`. -/
+theorem avgPairBound_of_topL1Small {E : ℕ → ℕ → ℝ} {β η : ℝ} (hβ : η / (1 + η) ≤ β)
+    (hE : TopL1Small E β) : AvgPairBound E η := by
+  intro ε hε
+  obtain ⟨x₀, hx₀⟩ := hE ε hε
+  refine ⟨max x₀ 1, fun x hx H _ hHx => ?_⟩
+  have hxx₀ : x₀ ≤ x := le_trans (le_max_left _ _) hx
+  have hx1 : (1 : ℝ) ≤ x := by exact_mod_cast le_trans (le_max_right _ _) hx
+  have hHβ : (H : ℝ) ≤ (x : ℝ) ^ β := le_trans hHx (Real.rpow_le_rpow_of_exponent_le hx1 hβ)
+  calc |weightedSum E x H| ≤ (H : ℝ) * ∑ h ∈ Ico 1 (⌊(x : ℝ) ^ β⌋₊ + 1), |E x h| :=
+        abs_weightedSum_le_top E hHβ
+    _ ≤ (H : ℝ) * (ε * x * Real.log x) :=
+        mul_le_mul_of_nonneg_left (hx₀ x hxx₀) (Nat.cast_nonneg H)
+    _ = ε * H * x * Real.log x := by ring
+
+/-- **Q2** for the centred pair error: `TopL1Small centeredErr β` gives `AvgPairHyp η` whenever
+`η/(1+η) ≤ β`. -/
+theorem avgPairHyp_of_topL1Small {β η : ℝ} (hβ : η / (1 + η) ≤ β)
+    (hE : TopL1Small centeredErr β) : AvgPairHyp η :=
+  (avgPairBound_centeredErr_iff η).mp (avgPairBound_of_topL1Small hβ hE)
+
+/-- **Q2** through the backbone, with RH available to the input: for `0 < η < 1` with
+`η/(1+η) ≤ β`, `RH → TopL1Small centeredErr β` gives `FNearOne 1 (1 + η')` for every
+`η' ∈ (0, η)`. -/
+theorem fNearOne_of_topL1Small {β η : ℝ} (hη0 : 0 < η) (hη1 : η < 1) (hβ : η / (1 + η) ≤ β)
+    (hE : RiemannHypothesis → TopL1Small centeredErr β) :
+    ∀ η' ∈ Set.Ioo 0 η, FNearOne 1 (1 + η') := by
+  intro η' hη' hRH
+  exact fNearOne_of_avgPairHyp hη0 hη1 (avgPairHyp_of_topL1Small hβ (hE hRH)) η' hη' hRH
+
+/-- A top-scale power saving with `β ≤ κ` gives `TopL1Small`: `C x^(1+β-κ) ≤ C x ≤ ε x log x`
+once `log x ≥ C/ε`. -/
+theorem topL1Small_of_topPowerSaving {E : ℕ → ℕ → ℝ} {β κ : ℝ} (hβκ : β ≤ κ)
+    (hE : TopPowerSaving E β κ) : TopL1Small E β := by
+  obtain ⟨C, hC, x₀, hx₀⟩ := hE
+  intro ε hε
+  have hev : ∀ᶠ x : ℕ in atTop, C / ε ≤ Real.log x :=
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop (C / ε)
+  obtain ⟨x₁, hx₁⟩ := Filter.eventually_atTop.mp hev
+  refine ⟨max (max x₀ x₁) 1, fun x hx => ?_⟩
+  have hxx₀ : x₀ ≤ x := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hx
+  have hxx₁ : x₁ ≤ x := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hx
+  have hx1 : (1 : ℝ) ≤ x := by exact_mod_cast le_trans (le_max_right _ _) hx
+  have hlog : C / ε ≤ Real.log x := hx₁ x hxx₁
+  have hC' : C ≤ ε * Real.log x := by
+    rw [div_le_iff₀ hε] at hlog
+    linarith
+  have hpow : (x : ℝ) ^ (1 + β - κ) ≤ x := by
+    calc (x : ℝ) ^ (1 + β - κ) ≤ (x : ℝ) ^ (1 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
+      _ = x := Real.rpow_one _
+  calc ∑ h ∈ Ico 1 (⌊(x : ℝ) ^ β⌋₊ + 1), |E x h| ≤ C * (x : ℝ) ^ (1 + β - κ) := hx₀ x hxx₀
+    _ ≤ C * x := mul_le_mul_of_nonneg_left hpow hC
+    _ = x * C := by ring
+    _ ≤ x * (ε * Real.log x) := mul_le_mul_of_nonneg_left hC' (by linarith)
+    _ = ε * x * Real.log x := by ring
+
+/-- **Q2** with a top-scale power saving, through the backbone: for `0 < η < 1` with
+`η/(1+η) ≤ β ≤ κ`, `RH → TopPowerSaving centeredErr β κ` gives `FNearOne 1 (1 + η')` for every
+`η' ∈ (0, η)`. -/
+theorem fNearOne_of_topPowerSaving {β κ η : ℝ} (hη0 : 0 < η) (hη1 : η < 1)
+    (hβ : η / (1 + η) ≤ β) (hβκ : β ≤ κ)
+    (hE : RiemannHypothesis → TopPowerSaving centeredErr β κ) :
+    ∀ η' ∈ Set.Ioo 0 η, FNearOne 1 (1 + η') :=
+  fNearOne_of_topL1Small hη0 hη1 hβ (fun hRH => topL1Small_of_topPowerSaving hβκ (hE hRH))
+
+/-! ## Q2′: the same with a bound at every scale (a much stronger hypothesis) -/
+
+/-- A power saving in `ℓ¹` at every scale: there are `C ≥ 0` and `x₀` with
+`∑_{1≤h<H} |E(x, h)| ≤ C H x^(1-κ)` for all `x ≥ x₀` and EVERY `1 ≤ H ≤ x^θ`. For
+`E = centeredErr` this has pointwise strength (run 63 review): `H = 3` gives the twin-prime
+asymptotic with a power saving, and `H = 2` gives `ψ(x) - x = O(x^(1-κ))`, so it is false for
+`κ ≥ 1/2` by Littlewood's theorem; it is also false for `θ > 1` (the values at `h > x`). For
+`0 < κ < 1/2`, `0 < θ ≤ 1` it is open. Use `TopPowerSaving` for the averaged form. -/
 def AbsPowerSaving (E : ℕ → ℕ → ℝ) (θ κ : ℝ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∃ x₀ : ℕ, ∀ x ≥ x₀, ∀ H : ℕ, 1 ≤ H → (H : ℝ) ≤ (x : ℝ) ^ θ →
     ∑ h ∈ Ico 1 H, |E x h| ≤ C * H * (x : ℝ) ^ (1 - κ)
 
-/-- An averaged power saving in `ℓ²` (the shape of Mikawa-type variance bounds over `h`): there
-are `C ≥ 0` and `x₀` with `∑_{1≤h<H} E(x, h)² ≤ C H (x^(1-κ))²` for all `x ≥ x₀` and
-`1 ≤ H ≤ x^θ`. -/
+/-- A power saving in `ℓ²` at every scale: there are `C ≥ 0` and `x₀` with
+`∑_{1≤h<H} E(x, h)² ≤ C H (x^(1-κ))²` for all `x ≥ x₀` and every `1 ≤ H ≤ x^θ`. Mikawa's and
+Matomäki–Radziwiłł–Tao's mean-square bounds have this `ℓ²` form over `h`, but with a log saving and
+only for `H ≥ x^(1/3+ε)` (resp. `x^(8/33+ε)`); a log saving falls under Q3, not here. -/
 def SqPowerSaving (E : ℕ → ℕ → ℝ) (θ κ : ℝ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∃ x₀ : ℕ, ∀ x ≥ x₀, ∀ H : ℕ, 1 ≤ H → (H : ℝ) ≤ (x : ℝ) ^ θ →
     ∑ h ∈ Ico 1 H, E x h ^ 2 ≤ C * H * ((x : ℝ) ^ (1 - κ)) ^ 2
@@ -130,10 +245,10 @@ theorem absPowerSaving_of_sq {E : ℕ → ℕ → ℝ} {θ κ : ℝ} (hE : SqPow
         rw [mul_pow, mul_pow, Real.sq_sqrt hC]
         ring
 
-/-- **Q2**: an averaged `ℓ¹` power saving gives the `AvgPairHyp`-type bound. If `η > 0` and
+/-- **Q2′**: an `ℓ¹` power saving at every scale gives the `AvgPairHyp`-type bound. If
 `η/(1+η) ≤ θ` and `η/(1+η) ≤ κ`, then `AbsPowerSaving E θ κ` gives `AvgPairBound E η`:
 `|S| ≤ H ∑|E| ≤ C H² x^(1-κ) ≤ C H x^κ x^(1-κ) = C H x ≤ ε H x log x` once `log x ≥ C/ε`. -/
-theorem avgPairBound_of_absPowerSaving {E : ℕ → ℕ → ℝ} {θ κ η : ℝ} (hη : 0 < η)
+theorem avgPairBound_of_absPowerSaving {E : ℕ → ℕ → ℝ} {θ κ η : ℝ}
     (hθ : η / (1 + η) ≤ θ) (hκ : η / (1 + η) ≤ κ) (hE : AbsPowerSaving E θ κ) :
     AvgPairBound E η := by
   obtain ⟨C, hC, x₀, hx₀⟩ := hE
@@ -170,23 +285,23 @@ theorem avgPairBound_of_absPowerSaving {E : ℕ → ℕ → ℝ} {θ κ η : ℝ
     _ ≤ (H * x) * (ε * Real.log x) := mul_le_mul_of_nonneg_left hC' hHx0
     _ = ε * H * x * Real.log x := by ring
 
-/-- **Q2** for the centred pair error: `AbsPowerSaving centeredErr θ κ` gives `AvgPairHyp η`
-whenever `η > 0` and `η/(1+η) ≤ θ, κ`. -/
-theorem avgPairHyp_of_absPowerSaving {θ κ η : ℝ} (hη : 0 < η) (hθ : η / (1 + η) ≤ θ)
+/-- **Q2′** for the centred pair error: `AbsPowerSaving centeredErr θ κ` gives `AvgPairHyp η`
+whenever `η/(1+η) ≤ θ, κ`. -/
+theorem avgPairHyp_of_absPowerSaving {θ κ η : ℝ} (hθ : η / (1 + η) ≤ θ)
     (hκ : η / (1 + η) ≤ κ) (hE : AbsPowerSaving centeredErr θ κ) : AvgPairHyp η :=
-  (avgPairBound_centeredErr_iff η).mp (avgPairBound_of_absPowerSaving hη hθ hκ hE)
+  (avgPairBound_centeredErr_iff η).mp (avgPairBound_of_absPowerSaving hθ hκ hE)
 
-/-- **Q2** through the backbone: for `0 < η < 1` with `η/(1+η) ≤ θ, κ`,
+/-- **Q2′** through the backbone: for `0 < η < 1` with `η/(1+η) ≤ θ, κ`,
 `AbsPowerSaving centeredErr θ κ` gives `FNearOne 1 (1 + η')` for every `η' ∈ (0, η)` (RH is the
-hypothesis inside `FNearOne`). -/
+hypothesis inside `FNearOne`). The hypothesis is false for `κ ≥ 1/2`; see `AbsPowerSaving`. -/
 theorem fNearOne_of_absPowerSaving {θ κ η : ℝ} (hη0 : 0 < η) (hη1 : η < 1)
     (hθ : η / (1 + η) ≤ θ) (hκ : η / (1 + η) ≤ κ) (hE : AbsPowerSaving centeredErr θ κ) :
     ∀ η' ∈ Set.Ioo 0 η, FNearOne 1 (1 + η') :=
-  fNearOne_of_avgPairHyp hη0 hη1 (avgPairHyp_of_absPowerSaving hη0 hθ hκ hE)
+  fNearOne_of_avgPairHyp hη0 hη1 (avgPairHyp_of_absPowerSaving hθ hκ hE)
 
-/-- **Q2**, existence form: any averaged `ℓ¹` power saving for `centeredErr`, however small
-`θ > 0` and `κ > 0`, gives `F ≈ 1` on some interval `[1, 1 + η']` with `η' > 0` (under RH, inside
-`FNearOne`). Here `η = min(θ, κ, 1/2)` and `η' = η/2`. -/
+/-- **Q2′**, existence form: `AbsPowerSaving centeredErr θ κ` with `θ, κ > 0` gives `F ≈ 1` on
+some interval `[1, 1 + η']` with `η' > 0` (under RH, inside `FNearOne`), with `η = min(θ, κ, 1/2)`
+and `η' = η/2`. Vacuous for `κ ≥ 1/2`, where the hypothesis is false (see `AbsPowerSaving`). -/
 theorem exists_fNearOne_of_absPowerSaving {θ κ : ℝ} (hθ : 0 < θ) (hκ : 0 < κ)
     (hE : AbsPowerSaving centeredErr θ κ) : ∃ η' > 0, FNearOne 1 (1 + η') := by
   obtain ⟨η, hηdef⟩ : ∃ η : ℝ, η = min (min θ κ) (1 / 2) := ⟨_, rfl⟩
@@ -201,9 +316,10 @@ theorem exists_fNearOne_of_absPowerSaving {θ κ : ℝ} (hθ : 0 < θ) (hκ : 0 
 
 /-! ## Q3: a log saving in `ℓ¹` does not suffice -/
 
-/-- An averaged log saving in `ℓ¹` (the shape of Matomäki–Radziwiłł–Tao's bound): there are
-`C ≥ 0` and `x₀` with `∑_{1≤h<H} |E(x, h)| ≤ C H x (log x)^(-A)` for all `x ≥ x₀` and
-`1 ≤ H ≤ x^θ`. -/
+/-- A log saving in `ℓ¹` at every scale: there are `C ≥ 0` and `x₀` with
+`∑_{1≤h<H} |E(x, h)| ≤ C H x (log x)^(-A)` for all `x ≥ x₀` and every `1 ≤ H ≤ x^θ`. For
+`centeredErr` this is stronger than anything known (at `H = 3` it is the twin-prime asymptotic with
+a log saving); `MRTShape` is the shape of the known theorem. -/
 def AbsLogSaving (E : ℕ → ℕ → ℝ) (θ A : ℝ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∃ x₀ : ℕ, ∀ x ≥ x₀, ∀ H : ℕ, 1 ≤ H → (H : ℝ) ≤ (x : ℝ) ^ θ →
     ∑ h ∈ Ico 1 H, |E x h| ≤ C * H * x * Real.log x ^ (-A)
@@ -318,11 +434,49 @@ theorem not_avgPairBound_logModel (A : ℝ) {η : ℝ} (hη : 0 < η) :
 
 /-- **Q3**, the no-go form: for every `θ`, `A` and `η > 0`, it is false that every error function
 with an `ℓ¹` log saving `AbsLogSaving E θ A` satisfies `AvgPairBound E η`. So a proof of
-`AvgPairHyp η` cannot rest on such a bound for `centeredErr` alone; it needs a power saving
-(Q2) or sign cancellation in `h`. -/
+`AvgPairHyp η` cannot rest on such a bound for `centeredErr` alone; it needs more, such as the
+top-scale smallness of Q2 or sign cancellation in `h`. -/
 theorem not_forall_absLogSaving_imp_avgPairBound (θ A : ℝ) {η : ℝ} (hη : 0 < η) :
     ¬ ∀ E : ℕ → ℕ → ℝ, AbsLogSaving E θ A → AvgPairBound E η := fun h =>
   not_avgPairBound_logModel A hη (h _ (absLogSaving_logModel θ A))
+
+/-- The shape of Matomäki–Radziwiłł–Tao's Theorem 1.3(i) (arXiv 1707.01315), for an error
+function `E` and shifts `1 ≤ h < H`: there are `C ≥ 0` and `x₀` such that for all `x ≥ x₀` and
+`x^θ₀ ≤ H ≤ x^θ`, at most `C H (log x)^(-A)` shifts `1 ≤ h < H` have `|E(x, h)| > C x (log x)^(-A)`.
+MRT prove this shape for the raw dyadic error `∑_{X<n≤2X} Λ(n)Λ(n+h) - 𝔖(h)X` with
+`θ₀ = 8/33 + ε`, `θ = 1 - ε` (and shifts around any `h₀ ≤ X^(1-ε)`), not for `centeredErr`. -/
+def MRTShape (E : ℕ → ℕ → ℝ) (θ₀ θ A : ℝ) : Prop :=
+  ∃ C : ℝ, 0 ≤ C ∧ ∃ x₀ : ℕ, ∀ x ≥ x₀, ∀ H : ℕ, (x : ℝ) ^ θ₀ ≤ H → (H : ℝ) ≤ (x : ℝ) ^ θ →
+    ((((Ico 1 H).filter (fun h => C * x * Real.log x ^ (-A) < |E x h|)).card : ℕ) : ℝ) ≤
+      C * H * Real.log x ^ (-A)
+
+/-- The model has the MRT shape in every range, with `C = 1` and no exceptional shifts. -/
+theorem mrtShape_logModel (θ₀ θ A : ℝ) : MRTShape (logModel A) θ₀ θ A := by
+  refine ⟨1, zero_le_one, 0, fun x _ H _ _ => ?_⟩
+  have hc : (0 : ℝ) ≤ (x : ℝ) * Real.log x ^ (-A) :=
+    mul_nonneg (Nat.cast_nonneg x) (Real.rpow_nonneg (Real.log_natCast_nonneg x) _)
+  have hempty : (Ico 1 H).filter
+      (fun h => 1 * (x : ℝ) * Real.log x ^ (-A) < |logModel A x h|) = ∅ := by
+    apply Finset.filter_false_of_mem
+    intro h _
+    unfold logModel
+    rw [abs_of_nonneg hc, one_mul]
+    exact lt_irrefl _
+  rw [hempty, Finset.card_empty, Nat.cast_zero]
+  exact mul_nonneg (mul_nonneg zero_le_one (Nat.cast_nonneg H))
+    (Real.rpow_nonneg (Real.log_natCast_nonneg x) _)
+
+/-- **Q3** against the MRT shape: for every range `θ₀, θ`, every `A` and every `η > 0`, it is false
+that every error function with `MRTShape E θ₀ θ A` satisfies `AvgPairBound E η`. -/
+theorem not_forall_mrtShape_imp_avgPairBound (θ₀ θ A : ℝ) {η : ℝ} (hη : 0 < η) :
+    ¬ ∀ E : ℕ → ℕ → ℝ, MRTShape E θ₀ θ A → AvgPairBound E η := fun h =>
+  not_avgPairBound_logModel A hη (h _ (mrtShape_logModel θ₀ θ A))
+
+/-- The model fails the top-scale criterion of Q2 for every `β > 0`: its top-scale `ℓ¹` mass is
+`⌊x^β⌋ x (log x)^(-A)`, not `o(x log x)`. (By Q2 with `η = β`, `β/(1+β) ≤ β`.) -/
+theorem not_topL1Small_logModel (A : ℝ) {β : ℝ} (hβ : 0 < β) : ¬ TopL1Small (logModel A) β :=
+  fun h => not_avgPairBound_logModel A hβ
+    (avgPairBound_of_topL1Small (div_le_self hβ.le (by linarith)) h)
 
 end MPCClean
 
@@ -340,3 +494,12 @@ end MPCClean
 #print axioms MPCClean.weightedSum_logModel
 #print axioms MPCClean.not_avgPairBound_logModel
 #print axioms MPCClean.not_forall_absLogSaving_imp_avgPairBound
+#print axioms MPCClean.abs_weightedSum_le_top
+#print axioms MPCClean.avgPairBound_of_topL1Small
+#print axioms MPCClean.avgPairHyp_of_topL1Small
+#print axioms MPCClean.fNearOne_of_topL1Small
+#print axioms MPCClean.topL1Small_of_topPowerSaving
+#print axioms MPCClean.fNearOne_of_topPowerSaving
+#print axioms MPCClean.mrtShape_logModel
+#print axioms MPCClean.not_forall_mrtShape_imp_avgPairBound
+#print axioms MPCClean.not_topL1Small_logModel
