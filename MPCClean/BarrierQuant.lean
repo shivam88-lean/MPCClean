@@ -22,9 +22,16 @@ error function `E : ℕ → ℕ → ℝ`, which `ℓ¹` bounds on `h ↦ E x h` 
   `1 ≤ H ≤ x^(η/(1+η))` once `η/(1+η) ≤ β`. A top-scale power saving `TopPowerSaving E β κ`
   (`∑_{1≤h≤x^β} |E x h| ≤ C x^(1+β-κ)`, an average error of at most `C x^(1-κ)` per shift) gives
   `TopL1Small E β` when `β ≤ κ`. Through the backbone, `RH → TopL1Small centeredErr β` gives
-  `FNearOne 1 (1 + η')` for every `η' ∈ (0, η)` whenever `0 < η < 1` and `η/(1+η) ≤ β`. These are
-  averages over the shifts `h ≤ x^β` only: a single shift may carry an error as large as
-  `ε x log x`, so they say nothing about any one `h`.
+  `FNearOne 1 (1 + η')` for every `η' ∈ (0, η)` whenever `0 < η < 1` and `η/(1+η) ≤ β`.
+  `TopL1Small` is an average over the shifts `h ≤ x^β` only: the bound `|Ẽ(x, h)| ≤ ε x log x` it
+  gives for one shift is weaker than the Selberg-sieve bound `|Ẽ(x, h)| ≪ x log log x`. It does
+  carry a quasi-RH, though: the odd shifts give `Ẽ(x, h) = -2(ψ(x) - x) + O(h log x + log³ x)`, so
+  `TopL1Small centeredErr β` gives `ψ(x) - x ≪ x^(1-β) log x` (run 63 review 2); hence the RH
+  inside the hypothesis of `fNearOne_of_topL1Small`. `TopPowerSaving` is strictly stronger and has
+  pointwise strength again: one term of the sum is at most the sum, so for `β < κ` it gives
+  `|Ẽ(x, 2)| = o(x)`, the twin prime conjecture, and for `β = κ` it gives `|Ẽ(x, h)| ≤ C x`, which
+  makes every even `h` with `𝔖(h) > C` a difference of infinitely many prime pairs; it also gives
+  `ψ(x) - x ≪ x^(1-κ) + x^β log x`, so it is false for `0 < β < 1/2 ≤ κ` by Littlewood.
 * **Q2′, an earlier and much stronger form** (`AbsPowerSaving`, `avgPairBound_of_absPowerSaving`
   and its corollaries; `SqPowerSaving`, `absPowerSaving_of_sq`). `AbsPowerSaving E θ κ` asks for
   `∑_{1≤h<H} |E x h| ≤ C H x^(1-κ)` for EVERY `1 ≤ H ≤ x^θ`, small `H` included. The implication is
@@ -38,25 +45,34 @@ error function `E : ℕ → ℕ → ℝ`, which `ℓ¹` bounds on `h ↦ E x h` 
   `not_avgPairBound_logModel`, `not_forall_absLogSaving_imp_avgPairBound`,
   `not_forall_mrtShape_imp_avgPairBound`, `not_topL1Small_logModel`). The constant model
   `e(x, h) = x (log x)^(-A)` has an `ℓ¹` log saving for every `H` (`AbsLogSaving`, with `C = 1`) and
-  has the shape of Matomäki–Radziwiłł–Tao's theorem in every range of `H`, with no exceptional
-  shifts (`MRTShape`). But its weighted sum is exactly `x (log x)^(-A) H(H - 1)/2`
+  has the shape of Matomäki–Radziwiłł–Tao's theorem for that `A` in every range of `H`, with no
+  exceptional shifts (`MRTShape`). But its weighted sum is exactly `x (log x)^(-A) H(H - 1)/2`
   (`sum_Ico_one_weight`), which exceeds `H x log x` at `H = ⌊x^(η/(1+η))⌋` for all large `x`, since
-  `(log x)^(A+1) = o(x^(η/(1+η)))`. So no argument that uses only a bound of either shape can prove
-  an `AvgPairHyp`-type bound for any `η > 0`, whatever the range of `H` and whatever `A`.
+  `(log x)^(A+1) = o(x^(η/(1+η)))`.
+* **Q3 for every `A` at once, and the sharpness of `κ ≥ η/(1+η)`** (`mrtShape_powModel`,
+  `not_avgPairBound_powModel`, `not_forall_mrtShapeAll_imp_avgPairBound`). MRT's theorem holds for
+  every `A`, which no single `logModel A` matches. The power model `e(x, h) = x · x^(-δ)` with
+  `0 < δ` has `MRTShape` for every `A` (no exceptional shifts once `(log x)^A ≤ x^δ`), yet for
+  `δ < η/(1+η)` it fails the `AvgPairHyp`-type bound. So even a per-shift power saving `x^(-δ)` is
+  not enough without cancellation unless `δ ≥ η/(1+η)`, the condition `κ ≥ η/(1+η)` of Q2 and Q2′.
 
-What this does and does not say. `TopPowerSaving centeredErr β κ` (hence `TopL1Small`) is open for
-`0 < β ≤ κ < 1/2` as far as known. The Hardy–Littlewood conjecture with error `O(x^(1/2+ε))`
-uniformly in `h ≤ x^β`, with RH for the `ψ` terms inside `Ẽ`, would give it for every `κ < 1/2`.
+What this does and does not say. `TopL1Small centeredErr β` is open for `0 < β < 1/2` as far as
+known, even under RH: under RH it would give, through the proved backbone, `F ≈ 1` on some
+`[1, 1 + η']`, which is open. So `TopPowerSaving centeredErr β κ`, which is stronger, is open too for
+`0 < β ≤ κ < 1/2`. The Hardy–Littlewood conjecture with error `O(x^(1/2+ε))` uniformly in
+`h ≤ x^β`, with RH for the `ψ` terms inside `Ẽ`, would give `TopPowerSaving` for every `κ < 1/2`.
 The best averaged theorem for `Λ(n)Λ(n + h)`, Matomäki–Radziwiłł–Tao (arXiv 1707.01315,
 Theorem 1.3(i)), gives `∑_{X<n≤2X} Λ(n)Λ(n+h) = 𝔖(h)X + O(X log^(-A) X)` for all but
 `O(H log^(-A) X)` shifts `|h - h₀| ≤ H`, when `X^(8/33+ε) ≤ H ≤ X^(1-ε)` and `0 ≤ h₀ ≤ X^(1-ε)`.
-That is a log saving (they note that Siegel zeros block power savings for `Λ`), and the model
-satisfies every such shape, so Q3 applies to it a fortiori. Q3 is about the abstract implication
+That is a log saving: MRT say they cannot obtain power savings for correlations of `Λ`, and their
+`Λ` constants are ineffective through Siegel's theorem (their Remark 1.5). The models satisfy
+every such shape, so Q3 applies to it a fortiori. Q3 is about the abstract implication
 only. It does not say that `AvgPairHyp η` is false, nor that MRT-type bounds cannot be combined
 with other information about `centeredErr` (sign cancellation in `h`, or the positivity of
-short-interval variances). Q3 also leaves aside a second gap, of range: `AvgPairHyp η` needs every
-`H ≤ x^(η/(1+η))`, while MRT covers `H ≥ X^(8/33+ε)` only, so for `η ≤ 8/25` the two ranges do not
-meet. All of this is elementary and is the standard reading of the barrier (Montgomery 1973;
+short-interval variances). On range: `AvgPairHyp η` needs every `H ≤ x^(η/(1+η))`, while MRT
+covers `X^(8/33+ε) ≤ H ≤ X^(1-ε)` only. For bounds proportional to `H`, as MRT's are, the part
+`H < X^(8/33+ε)` is never covered, and for `η ≤ 8/25` nothing is. An `ℓ¹` bound at one top scale
+covers every smaller `H` (Q1), so for the `ℓ¹` route the range is not a separate obstacle. All of this is elementary and is the standard reading of the barrier (Montgomery 1973;
 Goldston–Montgomery 1987); it is formalized here, not new.
 -/
 
@@ -131,7 +147,9 @@ def TopL1Small (E : ℕ → ℕ → ℝ) (β : ℝ) : Prop :=
 
 /-- A power saving at the top scale: there are `C ≥ 0` and `x₀` with
 `∑_{1≤h≤x^β} |E(x, h)| ≤ C x^(1+β-κ)` for `x ≥ x₀`, an average error of at most `C x^(1-κ)` per
-shift. Open for `E = centeredErr` and `0 < β ≤ κ < 1/2` as far as known. -/
+shift. Strictly stronger than `TopL1Small` when `β ≤ κ`, with pointwise strength for
+`E = centeredErr` (see the module docstring: twin primes for `β < κ`, false for
+`0 < β < 1/2 ≤ κ`). Open for `E = centeredErr` and `0 < β ≤ κ < 1/2` as far as known. -/
 def TopPowerSaving (E : ℕ → ℕ → ℝ) (β κ : ℝ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∃ x₀ : ℕ, ∀ x ≥ x₀,
     ∑ h ∈ Ico 1 (⌊(x : ℝ) ^ β⌋₊ + 1), |E x h| ≤ C * (x : ℝ) ^ (1 + β - κ)
@@ -206,18 +224,20 @@ theorem fNearOne_of_topPowerSaving {β κ η : ℝ} (hη0 : 0 < η) (hη1 : η <
 
 /-- A power saving in `ℓ¹` at every scale: there are `C ≥ 0` and `x₀` with
 `∑_{1≤h<H} |E(x, h)| ≤ C H x^(1-κ)` for all `x ≥ x₀` and EVERY `1 ≤ H ≤ x^θ`. For
-`E = centeredErr` this has pointwise strength (run 63 review): `H = 3` gives the twin-prime
-asymptotic with a power saving, and `H = 2` gives `ψ(x) - x = O(x^(1-κ))`, so it is false for
-`κ ≥ 1/2` by Littlewood's theorem; it is also false for `θ > 1` (the values at `h > x`). For
-`0 < κ < 1/2`, `0 < θ ≤ 1` it is open. Use `TopPowerSaving` for the averaged form. -/
+`E = centeredErr` and `θ > 0` this has pointwise strength (run 63 review): `H = 3` gives the
+twin-prime asymptotic with a power saving, and `H = 2` gives `ψ(x) - x = O(x^(1-κ))`, so it is false
+for `κ ≥ 1/2` by Littlewood's theorem; it is also false for `θ > 1` and `κ > 0` (the values at
+`h > x`). For `0 < κ < 1/2`, `0 < θ ≤ 1` it is open. (For `θ ≤ 0` only `H = 1` is allowed and it
+holds trivially.) Use `TopL1Small` for the averaged criterion. -/
 def AbsPowerSaving (E : ℕ → ℕ → ℝ) (θ κ : ℝ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∃ x₀ : ℕ, ∀ x ≥ x₀, ∀ H : ℕ, 1 ≤ H → (H : ℝ) ≤ (x : ℝ) ^ θ →
     ∑ h ∈ Ico 1 H, |E x h| ≤ C * H * (x : ℝ) ^ (1 - κ)
 
 /-- A power saving in `ℓ²` at every scale: there are `C ≥ 0` and `x₀` with
 `∑_{1≤h<H} E(x, h)² ≤ C H (x^(1-κ))²` for all `x ≥ x₀` and every `1 ≤ H ≤ x^θ`. Mikawa's and
-Matomäki–Radziwiłł–Tao's mean-square bounds have this `ℓ²` form over `h`, but with a log saving and
-only for `H ≥ x^(1/3+ε)` (resp. `x^(8/33+ε)`); a log saving falls under Q3, not here. -/
+Matomäki–Radziwiłł–Tao's results (stated as exceptional-set bounds, from which `ℓ²` and `ℓ¹` forms
+follow with sieve bounds) save only a power of `log x` and hold only for `H ≥ x^(1/3+ε)` (resp.
+`x^(8/33+ε)`); a log saving falls under Q3, not here. -/
 def SqPowerSaving (E : ℕ → ℕ → ℝ) (θ κ : ℝ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∃ x₀ : ℕ, ∀ x ≥ x₀, ∀ H : ℕ, 1 ≤ H → (H : ℝ) ≤ (x : ℝ) ^ θ →
     ∑ h ∈ Ico 1 H, E x h ^ 2 ≤ C * H * ((x : ℝ) ^ (1 - κ)) ^ 2
@@ -318,8 +338,8 @@ theorem exists_fNearOne_of_absPowerSaving {θ κ : ℝ} (hθ : 0 < θ) (hκ : 0 
 
 /-- A log saving in `ℓ¹` at every scale: there are `C ≥ 0` and `x₀` with
 `∑_{1≤h<H} |E(x, h)| ≤ C H x (log x)^(-A)` for all `x ≥ x₀` and every `1 ≤ H ≤ x^θ`. For
-`centeredErr` this is stronger than anything known (at `H = 3` it is the twin-prime asymptotic with
-a log saving); `MRTShape` is the shape of the known theorem. -/
+`centeredErr`, `A > 0` and `θ > 0` this is stronger than anything known (at `H = 3` it is the
+twin-prime asymptotic with a log saving); `MRTShape` is the shape of the known theorem. -/
 def AbsLogSaving (E : ℕ → ℕ → ℝ) (θ A : ℝ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∃ x₀ : ℕ, ∀ x ≥ x₀, ∀ H : ℕ, 1 ≤ H → (H : ℝ) ≤ (x : ℝ) ^ θ →
     ∑ h ∈ Ico 1 H, |E x h| ≤ C * H * x * Real.log x ^ (-A)
@@ -478,6 +498,134 @@ theorem not_topL1Small_logModel (A : ℝ) {β : ℝ} (hβ : 0 < β) : ¬ TopL1Sm
   fun h => not_avgPairBound_logModel A hβ
     (avgPairBound_of_topL1Small (div_le_self hβ.le (by linarith)) h)
 
+/-! ## Q3 for every `A` at once: the power model -/
+
+/-- The power model `e(x, h) = x · x^(-δ)`: a power saving `x^(-δ)` in every term, no sign
+cancellation in `h`. -/
+noncomputable def powModel (δ : ℝ) (x _h : ℕ) : ℝ :=
+  (x : ℝ) * (x : ℝ) ^ (-δ)
+
+/-- The power model's weighted sum: `S(x, H) = x · x^(-δ) · H(H - 1)/2`. -/
+theorem weightedSum_powModel (δ : ℝ) (x H : ℕ) :
+    weightedSum (powModel δ) x H = (x : ℝ) * (x : ℝ) ^ (-δ) * ((H : ℝ) * ((H : ℝ) - 1) / 2) := by
+  unfold weightedSum powModel
+  rw [← Finset.sum_mul, sum_Ico_one_weight]
+  ring
+
+/-- For `δ > 0` the power model has `MRTShape` for every `A`, with `C = 1` and no exceptional
+shifts once `(log x)^A ≤ x^δ`. -/
+theorem mrtShape_powModel (θ₀ θ A : ℝ) {δ : ℝ} (hδ : 0 < δ) : MRTShape (powModel δ) θ₀ θ A := by
+  have h1 := (isLittleO_log_rpow_rpow_atTop A hδ).def (by norm_num : (0 : ℝ) < 1)
+  have h3 : ∀ᶠ y : ℝ in atTop, (3 : ℝ) ≤ y := eventually_ge_atTop 3
+  have hR : ∀ᶠ y : ℝ in atTop, Real.log y ^ A ≤ y ^ δ ∧ (3 : ℝ) ≤ y := by
+    filter_upwards [h1, h3] with y hy1 hy3
+    refine ⟨?_, hy3⟩
+    have hy0 : (0 : ℝ) ≤ y := by linarith
+    have hy1' : ‖Real.log y ^ A‖ ≤ 1 * ‖y ^ δ‖ := hy1
+    have e1 : ‖Real.log y ^ A‖ = |Real.log y ^ A| := Real.norm_eq_abs _
+    have e2 : ‖y ^ δ‖ = y ^ δ := by
+      rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg hy0 _)]
+    rw [e1, e2, one_mul] at hy1'
+    exact le_trans (le_abs_self _) hy1'
+  have hN : ∀ᶠ n : ℕ in atTop, Real.log (n : ℝ) ^ A ≤ (n : ℝ) ^ δ ∧ (3 : ℝ) ≤ (n : ℝ) :=
+    (tendsto_natCast_atTop_atTop : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop).eventually hR
+  obtain ⟨x₀, hx₀⟩ := Filter.eventually_atTop.mp hN
+  refine ⟨1, zero_le_one, x₀, fun x hx H _ _ => ?_⟩
+  obtain ⟨hxa, hxb⟩ := hx₀ x hx
+  have hx0 : (0 : ℝ) < x := by linarith
+  have hL : 0 < Real.log (x : ℝ) := Real.log_pos (by linarith)
+  have hPA : 0 < Real.log (x : ℝ) ^ A := Real.rpow_pos_of_pos hL _
+  have hQ : (x : ℝ) ^ (-δ) ≤ Real.log (x : ℝ) ^ (-A) := by
+    rw [Real.rpow_neg hx0.le, Real.rpow_neg hL.le]
+    exact inv_anti₀ hPA hxa
+  have hc : (0 : ℝ) ≤ (x : ℝ) * (x : ℝ) ^ (-δ) :=
+    mul_nonneg hx0.le (Real.rpow_nonneg hx0.le _)
+  have hempty : (Ico 1 H).filter
+      (fun h => 1 * (x : ℝ) * Real.log x ^ (-A) < |powModel δ x h|) = ∅ := by
+    apply Finset.filter_false_of_mem
+    intro h _
+    unfold powModel
+    rw [abs_of_nonneg hc, one_mul, not_lt]
+    exact mul_le_mul_of_nonneg_left hQ hx0.le
+  rw [hempty, Finset.card_empty, Nat.cast_zero]
+  exact mul_nonneg (mul_nonneg zero_le_one (Nat.cast_nonneg H)) (Real.rpow_nonneg hL.le _)
+
+/-- For `δ < η/(1+η)` the power model violates the `AvgPairHyp`-type bound already at `ε = 1`:
+at `H = ⌊x^(η/(1+η))⌋` its weighted sum exceeds `H x log x` for all large `x`, because
+`2 x^δ log x < H - 1` there (`log x = o(x^(η/(1+η) - δ))`). -/
+theorem not_avgPairBound_powModel {δ η : ℝ} (hη : 0 < η) (hδ : δ < η / (1 + η)) :
+    ¬ AvgPairBound (powModel δ) η := by
+  intro hP
+  have hθ : 0 < η / (1 + η) := div_pos hη (by linarith)
+  have hθδ : 0 < η / (1 + η) - δ := by linarith
+  obtain ⟨x₀, hx₀⟩ := hP 1 one_pos
+  have h1 := (isLittleO_log_rpow_atTop hθδ).def (by norm_num : (0 : ℝ) < 1 / 4)
+  have h2 : ∀ᶠ y : ℝ in atTop, (4 : ℝ) ≤ y ^ (η / (1 + η)) :=
+    (tendsto_rpow_atTop hθ).eventually_ge_atTop 4
+  have h3 : ∀ᶠ y : ℝ in atTop, (3 : ℝ) ≤ y := eventually_ge_atTop 3
+  have hR : ∀ᶠ y : ℝ in atTop, Real.log y ≤ 1 / 4 * y ^ (η / (1 + η) - δ) ∧
+      (4 : ℝ) ≤ y ^ (η / (1 + η)) ∧ (3 : ℝ) ≤ y := by
+    filter_upwards [h1, h2, h3] with y hy1 hy2 hy3
+    refine ⟨?_, hy2, hy3⟩
+    have hy0 : (0 : ℝ) ≤ y := by linarith
+    have hy1' : ‖Real.log y‖ ≤ 1 / 4 * ‖y ^ (η / (1 + η) - δ)‖ := hy1
+    have e1 : ‖Real.log y‖ = |Real.log y| := Real.norm_eq_abs _
+    have e2 : ‖y ^ (η / (1 + η) - δ)‖ = y ^ (η / (1 + η) - δ) := by
+      rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg hy0 _)]
+    rw [e1, e2] at hy1'
+    exact le_trans (le_abs_self _) hy1'
+  have hN : ∀ᶠ n : ℕ in atTop, Real.log (n : ℝ) ≤ 1 / 4 * (n : ℝ) ^ (η / (1 + η) - δ) ∧
+      (4 : ℝ) ≤ (n : ℝ) ^ (η / (1 + η)) ∧ (3 : ℝ) ≤ (n : ℝ) :=
+    (tendsto_natCast_atTop_atTop : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop).eventually hR
+  obtain ⟨x, ⟨hxa, hxb, hxc⟩, hxx₀⟩ := (hN.and (eventually_ge_atTop x₀)).exists
+  have hx0 : (0 : ℝ) < x := by linarith
+  have hL : 0 < Real.log (x : ℝ) := Real.log_pos (by linarith)
+  obtain ⟨H, hHdef⟩ : ∃ H : ℕ, H = ⌊(x : ℝ) ^ (η / (1 + η))⌋₊ := ⟨_, rfl⟩
+  have hHx : (H : ℝ) ≤ (x : ℝ) ^ (η / (1 + η)) := by
+    rw [hHdef]; exact Nat.floor_le (Real.rpow_nonneg hx0.le _)
+  have hHlt : (x : ℝ) ^ (η / (1 + η)) < H + 1 := by
+    rw [hHdef]; exact Nat.lt_floor_add_one _
+  have hH1 : 1 ≤ H := by
+    rw [hHdef]; exact (Nat.one_le_floor_iff _).mpr (by linarith)
+  have hH1r : (1 : ℝ) ≤ H := by exact_mod_cast hH1
+  have hbound := hx₀ x hxx₀ H hH1 hHx
+  rw [weightedSum_powModel] at hbound
+  have hxδ : 0 < (x : ℝ) ^ δ := Real.rpow_pos_of_pos hx0 _
+  have hxnδ : 0 < (x : ℝ) ^ (-δ) := Real.rpow_pos_of_pos hx0 _
+  have hexp1 : -δ + δ = 0 := by ring
+  have hδmul : (x : ℝ) ^ (-δ) * (x : ℝ) ^ δ = 1 := by
+    rw [← Real.rpow_add hx0, hexp1, Real.rpow_zero]
+  have hexp2 : δ + (η / (1 + η) - δ) = η / (1 + η) := by ring
+  have hsplit : (x : ℝ) ^ δ * (x : ℝ) ^ (η / (1 + η) - δ) = (x : ℝ) ^ (η / (1 + η)) := by
+    rw [← Real.rpow_add hx0, hexp2]
+  have hm : (x : ℝ) ^ δ * Real.log x ≤ (x : ℝ) ^ δ * (1 / 4 * (x : ℝ) ^ (η / (1 + η) - δ)) :=
+    mul_le_mul_of_nonneg_left hxa hxδ.le
+  have hP2 : 2 * ((x : ℝ) ^ δ * Real.log x) < (H : ℝ) - 1 := by linarith
+  have hk : 2 * Real.log (x : ℝ) < (x : ℝ) ^ (-δ) * ((H : ℝ) - 1) := by
+    calc 2 * Real.log (x : ℝ)
+        = ((x : ℝ) ^ (-δ) * (x : ℝ) ^ δ) * (2 * Real.log (x : ℝ)) := by rw [hδmul, one_mul]
+      _ = (x : ℝ) ^ (-δ) * (2 * ((x : ℝ) ^ δ * Real.log x)) := by ring
+      _ < (x : ℝ) ^ (-δ) * ((H : ℝ) - 1) := mul_lt_mul_of_pos_left hP2 hxnδ
+  have hxH : 0 < (x : ℝ) * H := mul_pos hx0 (by linarith)
+  have hk2 := mul_lt_mul_of_pos_left hk hxH
+  have hgt : 1 * (H : ℝ) * x * Real.log x <
+      (x : ℝ) * (x : ℝ) ^ (-δ) * ((H : ℝ) * ((H : ℝ) - 1) / 2) := by
+    linarith
+  have hHm1 : (0 : ℝ) ≤ (H : ℝ) - 1 := by linarith
+  have hpos : 0 ≤ (x : ℝ) * (x : ℝ) ^ (-δ) * ((H : ℝ) * ((H : ℝ) - 1) / 2) :=
+    mul_nonneg (mul_nonneg hx0.le hxnδ.le)
+      (div_nonneg (mul_nonneg (by linarith) hHm1) (by norm_num))
+  rw [abs_of_nonneg hpos] at hbound
+  linarith
+
+/-- **Q3** against the MRT shape for every `A` at once: for every range `θ₀, θ` and every
+`η > 0`, it is false that every error function with `MRTShape E θ₀ θ A` for all `A` satisfies
+`AvgPairBound E η`. The witness is `powModel δ` with `δ = (η/(1+η))/2`. -/
+theorem not_forall_mrtShapeAll_imp_avgPairBound (θ₀ θ : ℝ) {η : ℝ} (hη : 0 < η) :
+    ¬ ∀ E : ℕ → ℕ → ℝ, (∀ A : ℝ, MRTShape E θ₀ θ A) → AvgPairBound E η := fun h =>
+  not_avgPairBound_powModel hη (half_lt_self (div_pos hη (by linarith)))
+    (h _ (fun A => mrtShape_powModel θ₀ θ A (half_pos (div_pos hη (by linarith)))))
+
 end MPCClean
 
 #print axioms MPCClean.avgPairBound_centeredErr_iff
@@ -503,3 +651,7 @@ end MPCClean
 #print axioms MPCClean.mrtShape_logModel
 #print axioms MPCClean.not_forall_mrtShape_imp_avgPairBound
 #print axioms MPCClean.not_topL1Small_logModel
+#print axioms MPCClean.weightedSum_powModel
+#print axioms MPCClean.mrtShape_powModel
+#print axioms MPCClean.not_avgPairBound_powModel
+#print axioms MPCClean.not_forall_mrtShapeAll_imp_avgPairBound
