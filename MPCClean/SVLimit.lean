@@ -33,8 +33,11 @@ block of run 58's route SV0–SV4 to `SaffariVaughanBoundStatement`.
   measurability of `Δ²` (`ψ` is monotone) and the integrability of `(D±Z)²` from SV3d are needed.
 
 Still open before `SaffariVaughanBoundStatement`: the dyadic sum over blocks `[X/2^{k+1}, X/2^k]`
-down to `Y ≈ 1/δ`, the range `y ≤ max(4, 1/δ)`, and the change from `log²(4/δ)` to `log²(2/δ)`
-(`log(4/δ) ≤ 3 log(2/δ)` for `0 < δ ≤ 1`). Classical (Saffari–Vaughan 1977, Part II, §6, Lemma 5;
+down to `Y₀ = max(4, 1/δ)` (`relSq_integral_dyadic`, with `relSq` written as `ψ(y + δy)`); the
+bottom range `[1, 2Y₀]` when `δX ≥ 1`, which needs the pointwise bound
+`ψ(b) - ψ(a) ≤ (b - a + 1) log b` (the crude remainder of `relSq_integral_le_of_blocks` is too big
+there); SV0, the case `δX < 1`, by counting the integers in `(y, (1+δ)y]`; and the change from
+`log²(4/δ)` to `log²(2/δ)` (`log(4/δ) ≤ 2 log(2/δ)` for `0 < δ ≤ 1`, since `log(2/δ) ≥ log 2`). Classical (Saffari–Vaughan 1977, Part II, §6, Lemma 5;
 Ingham ch. IV), only formalized. Nothing here bears on `AvgPairHyp η`.
 -/
 
@@ -150,7 +153,8 @@ theorem abs_svDminus_zeroSum_le (s : Multiset ℝ) {C : ℝ} (hC0 : 0 ≤ C)
 /-! ## The pointwise limit `T → ∞` -/
 
 /-- `D₊Z_{Γ T}(y) → D₊Z(y)` as `T → ∞` when the truncations converge to `Z(x)` for `x ≥ 2` and
-`(1 - ε)y ≥ 2`. -/
+`(1 - ε)y ≥ 2`. The same limit as `tendsto_svDplus_zeroSum` (`PsiOneExact.lean`), stated for
+`svDplus` of the truncation instead of its multiset form, so it needs no `ε ≤ 1`. -/
 theorem tendsto_svDplus_trunc {Γ : ℝ → Multiset ℝ} {Z : ℝ → ℝ}
     (hZ : ∀ x : ℝ, 2 ≤ x → Tendsto (fun T : ℝ => psiOneZeroSum (Γ T) x) atTop (𝓝 (Z x)))
     {δ ε y : ℝ} (hδ : 0 ≤ δ) (hε0 : 0 < ε) (hy : 0 < y) (h2 : 2 ≤ (1 - ε) * y) :
@@ -224,7 +228,8 @@ theorem block_sq_limit {G : ℕ → ℝ → ℝ} {g : ℝ → ℝ} {Y M B : ℝ}
 /-- **SV3d.** For zero data `Γ` and `Z(x) = lim_{T→∞} psiOneZeroSum (Γ T) x` for `x ≥ 2`, there is
 `K ≥ 0` such that for `0 < δ ≤ 1`, `0 < ε ≤ δ`, `ε ≤ 1/2` and `Y ≥ 4`, `(D±Z)²` is interval integrable
 on `[Y, 2Y]` and `∫_Y^{2Y} (D±Z(y))² dy ≤ K δY² log²(4/δ)`. No hypothesis about ζ beyond the
-convergence `hZ` (which holds under RH by `psiOneZeroSum_converges`). -/
+convergence `hZ`. Under RH `hZ` holds by `psiOneZeroSum_converges`; the truncations also converge
+without RH, since `∑ γ⁻² < ∞`, but that is not proved here. -/
 theorem sv3d_block (Γ : ℝ → Multiset ℝ) (hΓ : ∀ T, IsCriticalOrdinates T (Γ T)) {Z : ℝ → ℝ}
     (hZ : ∀ x : ℝ, 2 ≤ x → Tendsto (fun T : ℝ => psiOneZeroSum (Γ T) x) atTop (𝓝 (Z x))) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ δ ε Y : ℝ, 0 < δ → δ ≤ 1 → 0 < ε → ε ≤ δ → ε ≤ 1 / 2 → 4 ≤ Y →
