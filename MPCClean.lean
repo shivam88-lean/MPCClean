@@ -84,3 +84,4 @@ import MPCClean.SVFejer
 import MPCClean.SVBlock
 import MPCClean.SVCoefSum
 import MPCClean.SVLimit
+import MPCClean.SVAssembly
