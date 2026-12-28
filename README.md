@@ -857,6 +857,16 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   With `sq_block_zeroData`: there is `K` with `∫_Y^{2Y} (D±Z_{Γ T})² ≤ K δ Y² log²(4/δ)` for every
   `T`, `0 < δ ≤ 1`, `0 < ε ≤ min(δ, 1/2)`, `Y > 0` (`sq_block_zeroData_uniform`). Classical
   (Saffari–Vaughan 1977), only formalized; nothing here bears on `AvgPairHyp η`.
+- `MPCClean/SVLimit.lean`: run 61, angle 13 step 52, SV3d and SV4 on one block. Measurability of
+  the truncated zero sums and their four-point differences; under a local count,
+  `|D±Z_s(y)| ≤ 2√y (128/ε)(32 C log 2)` (`abs_svDplus_zeroSum_le`); the pointwise limit
+  `D±Z_{Γ T}(y) → D±Z(y)` (`tendsto_svDplus_trunc`); dominated convergence on a block
+  (`block_sq_limit`). SV3d (`sv3d_block`, no hypothesis about ζ beyond the convergence of the
+  truncations): `(D±Z)²` is interval integrable on `[Y, 2Y]` and `∫_Y^{2Y} (D±Z)² ≤ K δY² log²(4/δ)`
+  for `0 < δ ≤ 1`, `0 < ε ≤ min(δ, 1/2)`, `Y ≥ 4`. SV4 on one block (`sv4_block`, under RH): with
+  `Δ(y) = ψ((1+δ)y) - ψ(y) - δy`, `∫_Y^{2Y} Δ² ≤ C δY² log²(4/δ)` for `0 < δ ≤ 1`, `Y ≥ 4`,
+  `δY ≥ 1`. Classical (Saffari–Vaughan 1977, Part II, §6), only formalized; nothing here bears on
+  `AvgPairHyp η`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
