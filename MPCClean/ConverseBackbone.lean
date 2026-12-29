@@ -19,18 +19,29 @@ link is elementary: `AvgPairHyp η → VarianceAsymp η` (`varianceAsymp_of_avgP
   `x`, the short-interval variance asymptotic for all `1 ≤ H ≤ x^(η/(1+η))` and the averaged
   prime-pair bound are the same statement.
 * `GMDirectStatement` (a STATEMENT, not proved): the direct direction of Goldston–Montgomery
-  (1987; Goldston's notes, arXiv math/0412313, Theorem 7) in the discrete fixed-`H` form used
-  here: under RH, `F ≈ 1` on `[1, 1 + η]` gives `VarianceAsymp η'` for every `η' ∈ (0, η)`. Known in
-  substance; this exact form (pointwise in `x`, all `1 ≤ H ≤ x^(η'/(1+η'))`) is unverified, and if it
-  were false the two theorems below that take it would be vacuous.
-* `avgPairHyp_of_fNearOne` and `exists_avgPairHyp_iff_exists_fNearOne`: from `GMDirectStatement`,
+  (1987) in the discrete fixed-`H` form used here: under RH, `F ≈ 1` on `[1, 1 + η]` gives
+  `VarianceAsymp η'` for every `η' ∈ (0, η)`. Plausibly true (run 64 review), along this route:
+  Goldston's notes (arXiv math/0412313), Theorem 7 part 1 with `B₂ = 1` and `B₁ = 1/(1 + η'')`,
+  `η' < η'' < η` (`F ≈ 1` for `X^(B₁)(log X)^(-3) ≤ T ≤ X(log X)³` gives eq. (9.1) for
+  `X^(-1) ≤ δ ≤ X^(-B₁)`); Montgomery's theorem for `α` slightly below `1`, for the end
+  `X ≤ T ≤ X(log X)³` that `FNearOne 1 (1 + η)` does not cover (a theorem under RH, stated here only
+  as `MontgomerySmallAlphaStatement`); a restricted-range Saffari–Vaughan step from relative to
+  fixed intervals, eq. (9.1) to eq. (9.3) (Goldston states it only for the full range
+  `1 ≤ h ≤ X^(1-ε)`, so this form is not in the source); and a continuous-to-discrete step. The
+  proved `DiscreteToContStatement` and `SaffariVaughanStatement` go the other way and cannot be
+  reused. If the statement were false, the two theorems below that take it would be vacuous.
+* `avgPairHyp_of_fNearOne` and `exists_avgPairHyp_iff_exists_fNearOne`: GIVEN `GMDirectStatement`,
   under RH, `FNearOne 1 (1 + η)` gives `AvgPairHyp η'` for every `η' ∈ (0, η)`, so `AvgPairHyp η`
-  holds for some `η ∈ (0, 1)` exactly when `F ≈ 1` holds on some `[1, 1 + η]`, `η ∈ (0, 1)`. The
-  formal reduction of run 62 is then tight: the core barrier is equivalent to PCC just past
-  `α = 1`, as Goldston–Montgomery's theorem says.
+  holds for some `η ∈ (0, 1)` exactly when SPC holds on some `[1, 1 + η]`, `η ∈ (0, 1)`, in the
+  uniform-limit form `FNearOne`. For a fixed `η` there is a loss each way: `AvgPairHyp η` gives
+  `F ≈ 1` on `[1, 1 + η']`, which gives `AvgPairHyp η''`, with `η'' < η' < η`. Goldston–Montgomery
+  relate `F` to the short-interval variance of primes; the passage to prime pairs is the elementary
+  L5 identity.
 
-Everything here is classical (Montgomery 1973; Goldston–Montgomery 1987); it is formalized, not
-new, and it says nothing on whether either side holds.
+Everything here is classical: the variance–pair identity goes back to Montgomery (1973), Bolanz
+(1987) and Goldston–Montgomery (1987), and is used by Montgomery–Soundararajan (2004); the direct
+direction is Goldston–Montgomery's, with Montgomery's `α < 1` theorem as an input. It is formalized,
+not new, and it says nothing on whether either side holds.
 -/
 
 open Finset Filter
@@ -207,11 +218,13 @@ theorem varianceAsymp_iff_avgPairHyp {η : ℝ} (hη0 : 0 < η) (hη1 : η < 1) 
     varianceAsymp_of_avgPair_weak hη0 hη1 diagonalStatement_holds singSeriesAvgWeak_holds
       singSeriesMeanStatement_holds⟩
 
-/-- STATEMENT of the direct direction of Goldston–Montgomery (1987; Goldston's notes, arXiv
-math/0412313, Theorem 7) in the discrete fixed-`H` form used here: for `0 < η < 1`, under RH,
-`F ≈ 1` on `[1, 1 + η]` gives `VarianceAsymp η'` for every `η' ∈ (0, η)`. Known in substance
-(through Goldston's eq. (9.1), Saffari–Vaughan's passage from relative to fixed intervals, and the
-discrete-to-continuous step); this exact form is unverified. Not proved here. -/
+/-- STATEMENT of the direct direction of Goldston–Montgomery (1987) in the discrete fixed-`H` form
+used here: for `0 < η < 1`, under RH, `F ≈ 1` on `[1, 1 + η]` gives `VarianceAsymp η'` for every
+`η' ∈ (0, η)`. Plausibly true, through Goldston's notes (arXiv math/0412313), Theorem 7 part 1
+with `B₂ = 1`, Montgomery's theorem for `α` slightly below `1`, a restricted-range
+relative-to-fixed Saffari–Vaughan step (eq. (9.1) to eq. (9.3); not in the source, which states
+only the full range) and a continuous-to-discrete step. This exact form is unverified. Not proved
+here. -/
 def GMDirectStatement : Prop :=
   ∀ η : ℝ, 0 < η → η < 1 → RiemannHypothesis → FNearOne 1 (1 + η) →
     ∀ η' ∈ Set.Ioo 0 η, VarianceAsymp η'
@@ -224,9 +237,10 @@ theorem avgPairHyp_of_fNearOne (hGD : GMDirectStatement) {η : ℝ} (hη0 : 0 < 
   intro η' hη'
   exact avgPairHyp_of_varianceAsymp hη'.1 (lt_trans hη'.2 hη1) (hGD η hη0 hη1 hRH hF η' hη')
 
-/-- **The reduction is tight, given `GMDirectStatement`**: under RH, `AvgPairHyp η` holds for some
-`η ∈ (0, 1)` if and only if `F ≈ 1` holds on `[1, 1 + η]` for some `η ∈ (0, 1)`. The forward
-direction is the proved backbone `fNearOne_of_avgPairHyp`. -/
+/-- **The reduction is tight, given `GMDirectStatement`** (unproved): under RH, `AvgPairHyp η` holds
+for some `η ∈ (0, 1)` if and only if `F ≈ 1` holds on `[1, 1 + η]` for some `η ∈ (0, 1)`. The
+forward direction is the proved backbone `fNearOne_of_avgPairHyp`; only the backward direction uses
+`GMDirectStatement`. For a fixed `η` there is a loss each way. -/
 theorem exists_avgPairHyp_iff_exists_fNearOne (hGD : GMDirectStatement)
     (hRH : RiemannHypothesis) :
     (∃ η ∈ Set.Ioo (0 : ℝ) 1, AvgPairHyp η) ↔ (∃ η ∈ Set.Ioo (0 : ℝ) 1, FNearOne 1 (1 + η)) := by

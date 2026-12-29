@@ -908,6 +908,14 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`fNearOne_of_chanTPC_all`): the leading-order case of Chan's Theorem 1.4, an implication that
   goes back to Montgomery (1973), Bolanz (1987) and Goldston–Montgomery (1987). Known, only
   formalized; TPC is open.
+- `MPCClean/ConverseBackbone.lean`: run 64, angle 16, step 1 (the converse of the backbone). With no
+  hypothesis about `ζ`, for `0 < η < 1`, `VarianceAsymp η → AvgPairHyp η` (the L5 identity read the
+  other way; `avgPairHyp_of_varianceAsymp`), so `VarianceAsymp η ↔ AvgPairHyp η`
+  (`varianceAsymp_iff_avgPairHyp`). `GMDirectStatement`, stated and not proved, is the direct
+  direction of Goldston–Montgomery in this discrete form (under RH, `FNearOne 1 (1 + η)` gives
+  `VarianceAsymp η'` for `η' < η`). Given it, under RH, `FNearOne 1 (1 + η)` gives `AvgPairHyp η'`
+  (`avgPairHyp_of_fNearOne`), and `AvgPairHyp` holds for some `η ∈ (0, 1)` exactly when `F ≈ 1` does on
+  some `[1, 1 + η]` (`exists_avgPairHyp_iff_exists_fNearOne`). Classical, only formalized.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
