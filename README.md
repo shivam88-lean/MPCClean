@@ -916,6 +916,16 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `VarianceAsymp η'` for `η' < η`). Given it, under RH, `FNearOne 1 (1 + η)` gives `AvgPairHyp η'`
   (`avgPairHyp_of_fNearOne`), and `AvgPairHyp` holds for some `η ∈ (0, 1)` exactly when `F ≈ 1` does on
   some `[1, 1 + η]` (`exists_avgPairHyp_iff_exists_fNearOne`). Classical, only formalized.
+- `MPCClean/GMDirect.lean`: run 65, angle 16, step 2. `GMDirectStatement` split along Goldston's
+  Theorem 7 part 1 (Goldston–Montgomery 1987). Proved with no hypothesis about `ζ`: for `0 < η < 1`
+  and `η/(1 + η) ≤ θ`, `ContVarAsymp θ → VarianceAsymp η` (`varianceAsymp_of_contVarAsymp`, by the
+  edge-window bound). Proved: under RH, `FNearOne 1 (1 + η)` and `MontgomerySmallAlphaStatement`
+  give `Thm7Hyp B₁ 1`, Theorem 7's hypothesis `F(X, T) ~ (T/2π) log T` uniformly for
+  `X^(B₁) (log X)^(-3) ≤ T ≤ X (log X)^3`, for every `B₁ > 1/(1 + η)` (`thm7Hyp_of_fNearOne`).
+  Stated, not proved: `GMThm7DirectStatement` (Theorem 7 part 1, known) and `SVRelToFixedStatement`
+  (relative to fixed intervals on a restricted range, not in the sources). Proved: the three
+  stated inputs give `GMDirectStatement` (`gmDirect_of_split`), hence the converse
+  `FNearOne 1 (1 + η) → AvgPairHyp η'` (`avgPairHyp_of_fNearOne_split`). Classical, only formalized.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
