@@ -926,6 +926,23 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (relative to fixed intervals on a restricted range, not in the sources). Proved: the three
   stated inputs give `GMDirectStatement` (`gmDirect_of_split`), hence the converse
   `FNearOne 1 (1 + η) → AvgPairHyp η'` (`avgPairHyp_of_fNearOne_split`). Classical, only formalized.
+- `MPCClean/SVRelFixed.lean`: run 66, angle 16, step 3. `SVRelToFixedStatement` from two
+  stated inputs. Proved with no hypothesis about `ζ`: R3, `ψ(y + u) - ψ(y) - u = f(y, h) +
+  f(y + h, u - h)` and `t J(X, h) ≤ t(1 + t) J(X, u) + (1 + t) J(X + h, u - h)` with its reverse
+  (`contVar_split_le`, `contVar_split_le'`); `u ↦ J(X, u)` measurable and interval integrable;
+  R3′, `l J(Y, l) ≤ 2 ∫_{2l}^{3l} J(Y, k) dk + 2 ∫_l^{2l} J(Y + l, m) dm` (`contVar_le_avg`); the a
+  priori bound `J(Y, l) ≪ lY log Y` from the window asymptotic (`contVar_apriori_of_window`); and
+  the unsmoothing `WindowAsymp θ → ContVarAsymp θ` (`contVarAsymp_of_window`). Stated, not proved:
+  `SVWindowStatement` (under RH, (9.1) for `X^(-1) ≤ δ ≤ X^(-B₁)` gives the window asymptotic
+  `∫_h^{(1+r)h} J(X, u) du = ∫_h^{(1+r)h} uX log(X/u) du + o(rh·hX log X)` for `2 ≤ h ≤ X^θ`,
+  `θ < 1 - B₁`; not in the sources in this range) and `ContVarNearOneStatement` (`1 ≤ h ≤ 2`,
+  elementary). Proved: they give `SVRelToFixedStatement` (`svRelToFixed_of_steps`) and, with run
+  65's inputs, `GMDirectStatement` (`gmDirect_of_window`). Classical technique, only formalized.
+- `MPCClean/SVSector.lean`: run 66, angle 16, R1. The sector identity
+  `∫_a^b (I(Y, δ) - I(Y', δ)) dδ = ∫_{Y'}^Y y⁻¹ ∫_{ay}^{by} w(y, u) du dy` (`sector_eq`) and the
+  inner and outer rectangle bounds by `Y⁻¹ ∫_p^q (J(Y, u) - J(Y', u)) du` and
+  `Y'⁻¹ ∫_p^q (J(Y, u) - J(Y', u)) du` (`sector_lower`, `sector_upper`), with no hypothesis about
+  `ζ`. Tools for a future proof of `SVWindowStatement`.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
