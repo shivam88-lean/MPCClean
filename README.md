@@ -937,7 +937,9 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `∫_h^{(1+r)h} J(X, u) du = ∫_h^{(1+r)h} uX log(X/u) du + o(rh·hX log X)` for `2 ≤ h ≤ X^θ`,
   `θ < 1 - B₁`; not in the sources in this range) and `ContVarNearOneStatement` (`1 ≤ h ≤ 2`,
   elementary). Proved: they give `SVRelToFixedStatement` (`svRelToFixed_of_steps`) and, with run
-  65's inputs, `GMDirectStatement` (`gmDirect_of_window`). Classical technique, only formalized.
+  65's inputs, `GMDirectStatement` (`gmDirect_of_window`). The reduction is lossless
+  (`SVRelToFixedStatement` gives `SVWindowStatement` back by integration), so `SVWindowStatement`
+  carries all the analytic content of the link. Classical technique, only formalized.
 - `MPCClean/SVSector.lean`: run 66, angle 16, R1. The sector identity
   `∫_a^b (I(Y, δ) - I(Y', δ)) dδ = ∫_{Y'}^Y y⁻¹ ∫_{ay}^{by} w(y, u) du dy` (`sector_eq`) and the
   inner and outer rectangle bounds by `Y⁻¹ ∫_p^q (J(Y, u) - J(Y', u)) du` and

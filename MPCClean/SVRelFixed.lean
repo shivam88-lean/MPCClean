@@ -20,13 +20,16 @@ the rest as two Props:
   `WindowAsymp θ` for every `0 < θ < 1 - B₁`. Its paper route (run 66 notes, R1, R2, R4, R5):
   average `I(Y, δ) - I(Y', δ)` over `δ` in a sector, compare the sector with rectangles in
   `(y, u)` on blocks `[Y/(1 + μ), Y]` with `μ ≪ r` (two scales), sum the blocks, and bound the
-  bottom range `y ≤ Y₀ ≍ h^(1/(1-B₁))` by the fixed-`h` Selberg bound under RH
-  (Saffari–Vaughan 1977, Part II, Lemma 6, eq. (6.20)). It is NOT proved here; it is an
-  unverified input.
+  bottom range `y ≤ Y₀ = max(c h^(1/(1-B₁)), X^(1/2))` by Saffari–Vaughan's fixed-`h` bound under
+  RH (Saffari–Vaughan 1977, Part II, Lemma 6, eq. (6.20)). It is NOT proved here; it is an
+  unverified input, and it carries all the analytic content of the link: `SVRelToFixedStatement`
+  gives `SVWindowStatement` back by integrating `ContVarAsymp θ''` for `θ < θ'' < 1 - B₁`, so the
+  reduction below is lossless and only the averaged form is new.
 * `ContVarNearOneStatement`: `ContVarAsymp`'s asymptotic for `1 ≤ h ≤ 2`. No hypothesis about
   `ζ` is needed: a window of length at most `2` holds at most two consecutive integers `n + 1`,
   `n + 2`, and `Λ(n + 1)Λ(n + 2) ≠ 0` forces one of them to be a power of `2`, so the pair sum is
-  `O(log³ X)`; with `∑ Λ² ~ X log X` this gives `J(X, h) = hX log X + O(X)`. NOT proved here.
+  `O(log³ X)`; with `∑ Λ² ~ X log X` this gives `J(X, h) = hX log X + o(X log X)`. NOT proved
+  here.
 
 PROVED here (no hypothesis about `ζ`):
 
@@ -330,14 +333,18 @@ def WindowAsymp (θ : ℝ) : Prop :=
 
 /-- STATEMENT, not proved here and not in the sources in this form (run 66 notes, R1, R2, R4, R5):
 under RH, for `0 < B₁ < 1`, Goldston's (9.1) uniformly for `X^(-1) ≤ δ ≤ X^(-B₁)` gives the window
-asymptotic `WindowAsymp θ` for every `0 < θ < 1 - B₁`. Route: R1, the sector identity
-`∫_a^b (I(Y, δ) - I(Y', δ)) dδ = ∫_{Y'}^Y y⁻¹ ∫_{ay}^{by} w(y, u) du dy`, with inner and outer
-rectangles (`SVSector.lean`); R2, on blocks `[Y/(1 + μ), Y]` with `μ ≪ r` the sector integrals
-have the main term with relative error `O(μ/r + ε'/μ)`, valid while `h ≥ 1 + μ` and
-`(1 + r)(1 + μ)h ≤ Y^(1-B₁)`; R5, the sum over the blocks down to
-`Y₀ = max(c·h^(1/(1-B₁)), X^(1/2))`; R4, the bottom range by the fixed-`h` Selberg bound
-`J(Y₀, u) ≪ uY₀ log² Y₀` under RH (Saffari–Vaughan 1977, Part II, Lemma 6, eq. (6.20), read
-through OCR), which is `o(uX log X)` because `θ < 1 - B₁`. RH enters only through R4. -/
+asymptotic `WindowAsymp θ` for every `0 < θ < 1 - B₁`. Route (run 66 review found no error):
+R1, the sector identity `∫_a^b (I(Y, δ) - I(Y', δ)) dδ = ∫_{Y'}^Y y⁻¹ ∫_{ay}^{by} w(y, u) du dy`,
+with inner and outer rectangles (`SVSector.lean`); R2, on blocks `[Y/(1 + μ), Y]` with `μ < r`
+the sector integrals have the main term with relative error `O(μ/r + μ + ε'/μ + 1/log X)`, valid
+while `h ≥ 1 + μ` and `(1 + r)(1 + μ)h ≤ Y^(1-B₁)`, with `μ = rε₀` and `ε' = rε₀²` (so
+`ε' < μ/2`); R5, the sum over the blocks down to `Y₀ = max(c·h^(1/(1-B₁)), X^(1/2))`,
+`c ≥ 4^(1/(1-B₁))`; R4, the bottom range by Saffari–Vaughan's fixed-`h` bound under RH,
+`∫₁^Y (ψ(y + u) - ψ(y) - u)² dy ≪ uY log²(2Y/u)` for `0 < u ≤ Y` (Saffari–Vaughan 1977, Part II,
+Lemma 6, eq. (6.20), read through OCR; quoted in Chan, arXiv math/0206292, eq. (3)), which is
+`o(uX log X)` at `Y₀` because `θ < 1 - B₁`. RH enters only through R4. Deriving R4 from
+`saffariVaughanBound_holds` alone (`δ ≤ 1`) leaves `y ≲ 2u` to Chebyshev's bound, enough only for
+`θ < 1/2`; the general case needs von Koch's bound (`vonKoch_holds`) there. -/
 def SVWindowStatement : Prop :=
   ∀ B₁ : ℝ, 0 < B₁ → B₁ < 1 → RiemannHypothesis → RelVarAsympOn B₁ 1 →
     ∀ θ : ℝ, 0 < θ → θ < 1 - B₁ → WindowAsymp θ
@@ -346,8 +353,9 @@ def SVWindowStatement : Prop :=
 hypothesis about `ζ`. A window `(y, y + h]` with `h ≤ 2` holds at most the two integers
 `n + 1, n + 2` (`n = ⌊y⌋`), and `Λ(n + 1)Λ(n + 2) ≠ 0` forces one of them to be a power of `2`, so
 `∑_{n ≤ X} Λ(n + 1)Λ(n + 2) = O(log³ X)`; with `∑_{n ≤ X} Λ(n)² ~ X log X` and `ψ(X) = O(X)` this
-gives `J(X, h) = hX log X + O(X)`, and `hX log h = O(X)`. (For `h > 2` the pairs `Λ(n)Λ(n + 2)`
-enter and the argument fails.) -/
+gives `J(X, h) = hX log X + o(X log X)`, and `hX log h = O(X)`. (For `h > 2` the pairs
+`Λ(n)Λ(n + 2)` enter and this argument fails; a sieve upper bound would cover bounded `h`, but it
+is not needed here.) -/
 def ContVarNearOneStatement : Prop :=
   ∀ ε > 0, ∃ X₀ : ℝ, ∀ X ≥ X₀, ∀ h : ℝ, 1 ≤ h → h ≤ 2 →
     |contVar X h - h * X * Real.log (X / h)| ≤ ε * h * X * Real.log X
