@@ -21,9 +21,13 @@ so `F(X, T) / ((T/2π) log T) = montgomeryF (Γ T) T (log X / log T)`.
 The four links, for `η' < η'' < η` and `B₁ = 1/(1 + η'')`:
 
 1. `thm7Hyp_of_fNearOne` (PROVED; RH enters only through the two inputs): `FNearOne 1 (1 + η)` and
-   Montgomery's theorem `F(α) = α + o(1)` on `[1/2, 1]` (`MontgomerySmallAlphaStatement`, a known
-   theorem, stated in `PCCStatement.lean`) give `Thm7Hyp B₁ 1`, the hypothesis of Theorem 7 part 1
-   with `B₂ = 1`, for every `B₁ > 1/(1 + η)`. For `T` in that range, `α = log X / log T` lies in
+   `F(α) = α + o(1)` uniformly on `[1/2, 1]` (`MontgomerySmallAlphaStatement`, a known theorem,
+   stated in `PCCStatement.lean`) give `Thm7Hyp B₁ 1`, the hypothesis of Theorem 7 part 1
+   with `B₂ = 1`, for every `B₁ > 1/(1 + η)`. Uniformity up to `α = 1` is needed, since the proof
+   uses `α ∈ [1 - 3 log log X / log X, 1)`: Montgomery (1973) gives `[0, 1 - ε]` (Goldston's notes,
+   eq. (4.10)); the range up to `1` is Goldston–Montgomery's, via a sieve bound for prime pairs
+   (eq. (4.11)). The term `T^(-2α) log T` of Montgomery's theorem is `≤ T^(-1) log T` on `[1/2, 1]`.
+   For `T` in that range, `α = log X / log T` lies in
    `[log X/(log X + 3 log log X), log X/(B₁ log X - 3 log log X)]`, inside `[1/2, 1 + η]` for large
    `X`, and `1 - α ≤ 3 log log X / log X` below `1`.
 2. `GMThm7DirectStatement` (a STATEMENT of a known theorem, not proved here): Theorem 7 part 1,
@@ -39,14 +43,19 @@ The four links, for `η' < η'' < η` and `B₁ = 1/(1 + η'')`:
    `J(x, H) = ∑_{n<x} (ψ(n + H) - ψ(n) - H)²`, and `primeVar x H` differs from it only in at most
    `3H` edge windows, so by at most `3H (H (log(x + H) + 1))² = o(Hx log x)` for
    `H ≤ x^(η/(1+η))`, `η/(1 + η) < 1/2` (`abs_primeVar_sub_contVar_le`, `EdgeWindows.lean`).
+   For `θ ≥ 1`, `ContVarAsymp θ` is false (for `h > X` the main term `hX log(X/h)` is negative),
+   so the lemma is vacuous there; the composition uses it only with `θ < 1/2`.
 
 `gmDirect_of_split` (PROVED): `GMThm7DirectStatement`, `SVRelToFixedStatement` and
 `MontgomerySmallAlphaStatement` give `GMDirectStatement`. So, given those three stated inputs,
 under RH, `FNearOne 1 (1 + η)` gives `AvgPairHyp η'` for every `η' ∈ (0, η)`
 (`avgPairHyp_of_fNearOne_split`).
 
-Everything here is classical (Montgomery 1973; Goldston–Montgomery 1987; Saffari–Vaughan 1977),
-only formalized. Nothing here bears on whether `AvgPairHyp η` (the core barrier) holds.
+Links 1, 2 and 4 are classical (Montgomery 1973; Goldston–Montgomery 1987), only formalized.
+Link 3 is the Saffari–Vaughan (1977) technique on a range the sources do not state, so it is an
+unverified input. Run 65's review: under RH the range `θ < 1 - B₁` is the natural one for this
+method (the part `y ≤ h^(1/(1-B₁))` must be bounded by Selberg's RH bound, which is small exactly
+when `θ < 1 - B₁`). Nothing here bears on whether `AvgPairHyp η` (the core barrier) holds.
 -/
 
 open Finset Filter Asymptotics
@@ -313,8 +322,10 @@ theorem thm7Hyp_of_fNearOne (hM : MontgomerySmallAlphaStatement) {η B₁ : ℝ}
 /-- STATEMENT of a known theorem, not proved here: Goldston's notes (arXiv math/0412313),
 Theorem 7 part 1 (Goldston–Montgomery 1987). Assume RH and `0 < B₁ ≤ B₂ ≤ 1`. If (9.2) holds
 uniformly for `X^(B₁) (log X)^(-3) ≤ T ≤ X^(B₂) (log X)^3` (`Thm7Hyp B₁ B₂`), then (9.1) holds
-uniformly for `X^(-B₂) ≤ δ ≤ X^(-B₁)` (`RelVarAsympOn B₁ B₂`). The notes give the ranges and refer
-to Goldston–Montgomery for the proof; this Lean form is unverified against the 1987 paper. -/
+uniformly for `X^(-B₂) ≤ δ ≤ X^(-B₁)` (`RelVarAsympOn B₁ B₂`). The notes sketch the proof (their
+(9.9)) and send the details to Goldston–Montgomery (1987); this Lean form was checked against the
+notes, not against the 1987 paper. In the notes the `X` of `F(X, T)` and of the `T`-range is the
+`X` of `I(X, δ)`. -/
 def GMThm7DirectStatement : Prop :=
   ∀ B₁ B₂ : ℝ, 0 < B₁ → B₁ ≤ B₂ → B₂ ≤ 1 → RiemannHypothesis → Thm7Hyp B₁ B₂ →
     RelVarAsympOn B₁ B₂
