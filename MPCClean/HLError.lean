@@ -26,23 +26,35 @@ This file moves the criterion to that form.
   the `ψ` terms is `x log² x`, not `o(x log x)`. It is no restriction for the backbone, since
   `η/(1+η) < 1/2` exactly when `η < 1`.
 * **A classical hypothesis that meets the criterion** (`HLPairUniform`, `ChanTPCStatement`,
-  `topL1Small_hl_of_hlPairUniform`, `fNearOne_of_hlPairUniform`, `fNearOne_of_chanTPC`,
-  `fNearOne_of_chanTPC_all`). `HLPairUniform κ` is the Hardy–Littlewood prime-pair formula with an
-  error `C N^κ` uniform in the shift: `|∑_{n ≤ N} Λ(n)Λ(n + d) - 𝔖(d) N| ≤ C N^κ` for `N ≥ N₀` and
-  `1 ≤ d ≤ N`. Chan (arXiv math/0305340, §4, hypothesis TPC) assumes it for every `κ > 1/2`,
-  uniformly in `|d| ≤ N`; `ChanTPCStatement` is that hypothesis for `1 ≤ d ≤ N` only, which is
-  weaker. If `0 ≤ κ` and `β + κ ≤ 1` with `β < 1`, then `HLPairUniform κ` gives
-  `TopL1Small hlErr β`. So `RH → ChanTPCStatement` gives `FNearOne 1 (1 + η')` for every
-  `η' ∈ (0, 1)`, that is `F ≈ 1` on `[1, 2 - ε]` for every `ε > 0`. This recovers in Lean, in the
-  uniform-limit form `FNearOne`, the conclusion of Chan's Theorem 1.4 (RH and TPC give the pair
-  correlation asymptotic for `T ≤ x ≤ T^(2-29ε)`), without its secondary terms.
+  `topL1Small_hl_of_hlPairUniform`, `avgPairHyp_of_chanTPC`, `fNearOne_of_hlPairUniform`,
+  `fNearOne_of_chanTPC`, `fNearOne_of_chanTPC_all`). `HLPairUniform κ` is the Hardy–Littlewood
+  prime-pair formula with an error `C N^κ` uniform in the shift:
+  `|∑_{n ≤ N} Λ(n)Λ(n + d) - 𝔖(d) N| ≤ C N^κ` for `N ≥ N₀` and `1 ≤ d ≤ N`. Chan (arXiv
+  math/0305340, §4, hypothesis TPC) assumes this for every `κ > 1/2`, written "uniformly in
+  `|d| ≤ N`". Read literally that is false at `d = 0` (`∑ Λ(n)² ~ N log N`) and for negative `d` with
+  `|d| ≍ N` (the sum is then about `𝔖(|d|)(N - |d|)`); Chan uses only positive shifts. So
+  `ChanTPCStatement`, for `1 ≤ d ≤ N`, is the intended hypothesis, as in Goldston's notes (arXiv
+  math/0412313, eq. (6.3), with `0 < k ≤ N`). If `0 ≤ κ` and `β + κ ≤ 1` with `β < 1`, then
+  `HLPairUniform κ` gives `TopL1Small hlErr β`; only the shifts `d ≤ N^(1/2)` are used. So RH and
+  `ChanTPCStatement` give `AvgPairHyp η` for every `0 < η < 1` (`avgPairHyp_of_chanTPC`), and
+  `RH → ChanTPCStatement` gives `FNearOne 1 (1 + η')` for every `η' ∈ (0, 1)`, that is `F ≈ 1` on
+  `[1, 2 - ε]` for every `ε > 0`. In the uniform-limit form `FNearOne`, this is the leading-order,
+  `h = 0` case of Chan's Theorem 1.4 (RH and TPC give the pair correlation asymptotic for
+  `T ≤ x ≤ T^(2-29ε)`). The implication is older: Montgomery (1973) remarked that the
+  Hardy–Littlewood formula with a uniform error would give `F ~ 1` up to `α = 2 - ε`; Bolanz (1987)
+  carried it out, and Goldston–Montgomery (1987) derived it through the short-interval variance
+  (Goldston's notes, §6 and §9). Chan (2004) adds the second-order terms; Montgomery–Soundararajan
+  (2004) use the same uniform hypothesis for moments of primes in short intervals.
 
 What this does and does not say. Everything here is elementary and known; it is formalized, not
-new. TPC, and `HLPairUniform κ` for any `κ < 1`, are open: the first gives the twin prime conjecture
-with a power saving. The theorems show that the backbone's single hypothesis is implied by a
-standard conjecture from the literature (so the formal reduction is not vacuous), and that under RH
-the barrier is the same whether it is written with `Ẽ` or with the raw error. Nothing here bears on
-whether `AvgPairHyp η` holds.
+new. TPC, and `HLPairUniform κ` for any `κ < 1`, are open: each gives the twin prime conjecture
+with a power saving. `HLPairUniform κ` for `κ ≤ 1/2` is expected to be false, so those cases of
+`fNearOne_of_hlPairUniform` are empty, which is harmless. The theorems show that the backbone's
+single hypothesis `AvgPairHyp η` is no stronger than RH plus a standard conjecture from the
+literature (this does not show that it holds), and that under RH the barrier is the same whether it
+is written with `Ẽ` or with the raw error. `TopL1Small hlErr β` itself says nothing about `ψ` (the
+odd shifts contribute only `O(log³ x)`), which is why RH enters the equivalence and why `hlErr` is
+the better-posed form of the open input. Nothing here bears on whether `AvgPairHyp η` holds.
 -/
 
 open Finset Filter
@@ -273,7 +285,9 @@ theorem topL1Small_iff_hl_of_rh (hRH : RiemannHypothesis) {β : ℝ} (hβ : β <
 
 /-- **Q4b** through the backbone: for `0 < η < 1` and `η/(1+η) ≤ β < 1/2`,
 `RH → TopL1Small hlErr β` gives `FNearOne 1 (1 + η')` for every `η' ∈ (0, η)`. The open input is
-then exactly `∑_{1 ≤ h ≤ x^β} |∑_{m ≤ x - h} Λ(m)Λ(m + h) - 𝔖(h)(x - h)| = o(x log x)`. -/
+then exactly `∑_{1 ≤ h ≤ x^β} |∑_{m ≤ x - h} Λ(m)Λ(m + h) - 𝔖(h)(x - h)| = o(x log x)`. The
+hypothesis `hη1` is redundant here (it follows from `hβ` and `hβ2`); it is kept to match
+`fNearOne_of_topL1Small`. -/
 theorem fNearOne_of_topL1Small_hl {β η : ℝ} (hη0 : 0 < η) (hη1 : η < 1) (hβ : η / (1 + η) ≤ β)
     (hβ2 : β < 1 / 2) (hE : RiemannHypothesis → TopL1Small hlErr β) :
     ∀ η' ∈ Set.Ioo 0 η, FNearOne 1 (1 + η') :=
@@ -283,14 +297,17 @@ theorem fNearOne_of_topL1Small_hl {β η : ℝ} (hη0 : 0 < η) (hη1 : η < 1) 
 
 /-- Hardy–Littlewood for prime pairs with an error `C N^κ` uniform in the shift: there are `C ≥ 0`
 and `N₀` with `|∑_{1 ≤ n ≤ N} Λ(n)Λ(n + d) - 𝔖(d) N| ≤ C N^κ` for all `N ≥ N₀` and `1 ≤ d ≤ N`.
-Open for every `κ < 1` (it gives twin primes with a power saving at `d = 2`). -/
+Open for every `κ < 1` (it gives twin primes with a power saving at `d = 2`), and expected to be
+false for `κ ≤ 1/2`. -/
 def HLPairUniform (κ : ℝ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ d : ℕ, 1 ≤ d → d ≤ N →
     |(∑ n ∈ Icc 1 N, (Λ n : ℝ) * (Λ (n + d) : ℝ)) - singSeries d * N| ≤ C * (N : ℝ) ^ κ
 
-/-- Chan's hypothesis TPC (arXiv math/0305340, §4), restricted to `1 ≤ d ≤ N`: for every `κ > 1/2`,
-`HLPairUniform κ`. Chan assumes `∑_{n ≤ N} Λ(n)Λ(n + d) = 𝔖(d) N + O(N^(1/2+ε))` for every
-`ε > 0`, uniformly in `|d| ≤ N`, which implies this. An open conjecture. -/
+/-- Chan's hypothesis TPC (arXiv math/0305340, §4) for positive shifts: for every `κ > 1/2`,
+`HLPairUniform κ`. Chan writes `∑_{n ≤ N} Λ(n)Λ(n + d) = 𝔖(d) N + O(N^(1/2+ε))` for every
+`ε > 0`, uniformly in `|d| ≤ N`; read literally that fails at `d = 0` and for negative `d` with
+`|d| ≍ N`, and Chan uses only positive shifts, so this is the intended hypothesis (Goldston's notes,
+arXiv math/0412313, eq. (6.3), with `0 < k ≤ N`). An open conjecture. -/
 def ChanTPCStatement : Prop :=
   ∀ κ : ℝ, 1 / 2 < κ → HLPairUniform κ
 
@@ -368,6 +385,18 @@ theorem topL1Small_hl_of_hlPairUniform {β κ : ℝ} (hβ : β < 1) (hκ0 : 0 �
     _ ≤ x * (ε * Real.log x) := mul_le_mul_of_nonneg_left hC' hx0.le
     _ = ε * x * Real.log x := by ring
 
+/-- **RH and Chan's TPC give the backbone's hypothesis**: for `0 < η < 1`, RH and
+`ChanTPCStatement` give `AvgPairHyp η`. It uses `β = η/(1+η) < 1/2` and `κ = 1 - β > 1/2`. -/
+theorem avgPairHyp_of_chanTPC (hRH : RiemannHypothesis) (hTPC : ChanTPCStatement) {η : ℝ}
+    (hη0 : 0 < η) (hη1 : η < 1) : AvgPairHyp η := by
+  have hβ2 : η / (1 + η) < 1 / 2 := by
+    rw [div_lt_iff₀ (show (0 : ℝ) < 1 + η by linarith)]
+    linarith
+  exact avgPairHyp_of_topL1Small le_rfl
+    ((topL1Small_iff_hl_of_rh hRH hβ2).mpr
+      (topL1Small_hl_of_hlPairUniform (by linarith) (by linarith) (by linarith)
+        (hTPC (1 - η / (1 + η)) (by linarith))))
+
 /-- For `0 < η < 1`, `0 ≤ κ ≤ 1 - η/(1+η)` and `RH → HLPairUniform κ`, the backbone gives
 `FNearOne 1 (1 + η')` for every `η' ∈ (0, η)`. -/
 theorem fNearOne_of_hlPairUniform {η κ : ℝ} (hη0 : 0 < η) (hη1 : η < 1) (hκ0 : 0 ≤ κ)
@@ -379,9 +408,10 @@ theorem fNearOne_of_hlPairUniform {η κ : ℝ} (hη0 : 0 < η) (hη1 : η < 1) 
   exact fNearOne_of_topL1Small_hl hη0 hη1 le_rfl hβ2
     (fun hRH => topL1Small_hl_of_hlPairUniform (by linarith) hκ0 (by linarith) (hHL hRH))
 
-/-- **Chan's hypothesis gives `F ≈ 1` past `α = 1`** (Chan, arXiv math/0305340, Theorem 1.4, in the
-uniform-limit form): for `0 < η < 1`, `RH → ChanTPCStatement` gives `FNearOne 1 (1 + η')` for every
-`η' ∈ (0, η)`. It uses `κ = 1 - η/(1+η) > 1/2`. -/
+/-- **Chan's hypothesis gives `F ≈ 1` past `α = 1`**: for `0 < η < 1`, `RH → ChanTPCStatement` gives
+`FNearOne 1 (1 + η')` for every `η' ∈ (0, η)`. It uses `κ = 1 - η/(1+η) > 1/2`. This is the
+leading-order, `h = 0` case of Chan's Theorem 1.4 (arXiv math/0305340) in the uniform-limit form;
+the implication goes back to Montgomery (1973), Bolanz (1987) and Goldston–Montgomery (1987). -/
 theorem fNearOne_of_chanTPC {η : ℝ} (hη0 : 0 < η) (hη1 : η < 1)
     (hTPC : RiemannHypothesis → ChanTPCStatement) :
     ∀ η' ∈ Set.Ioo 0 η, FNearOne 1 (1 + η') := by
@@ -410,6 +440,7 @@ end MPCClean
 #print axioms MPCClean.topL1Small_iff_hl_of_rh
 #print axioms MPCClean.fNearOne_of_topL1Small_hl
 #print axioms MPCClean.topL1Small_hl_of_hlPairUniform
+#print axioms MPCClean.avgPairHyp_of_chanTPC
 #print axioms MPCClean.fNearOne_of_hlPairUniform
 #print axioms MPCClean.fNearOne_of_chanTPC
 #print axioms MPCClean.fNearOne_of_chanTPC_all

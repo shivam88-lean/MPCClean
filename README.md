@@ -894,6 +894,20 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   gives `AvgPairHyp η` (`not_forall_mrtShape_imp_avgPairBound`,
   `not_forall_mrtShapeAll_imp_avgPairBound`, `not_forall_absLogSaving_imp_avgPairBound`).
   Elementary and standard; it locates the barrier and does not touch whether `AvgPairHyp η` holds.
+- `MPCClean/HLError.lean`: run 64, angle 15, Q4: the `ℓ¹` criterion for the raw Hardy–Littlewood
+  error `hlErr x h = ∑_{m ≤ x-h} Λ(m)Λ(m+h) - 𝔖(h)(x - h)`. With no hypothesis, for `h ≤ x`,
+  `Ẽ(x, h) = hlErr x h - (ψ(x-h) - (x-h)) - (ψ(x) - x) + (ψ(h) - h)` (`centeredErr_eq_hlErr`, from
+  `sum_Icc_vonMangoldt_shift`). Under RH and for `β < 1/2`, von Koch's bound makes the `ψ` terms
+  `o(x log x)` in `ℓ¹` (`psiTerms_l1_small`), so `TopL1Small centeredErr β ↔ TopL1Small hlErr β`
+  (`topL1Small_iff_hl_of_rh`) and `RH → TopL1Small hlErr β` gives `FNearOne 1 (1 + η')`
+  (`fNearOne_of_topL1Small_hl`). `HLPairUniform κ` is Hardy–Littlewood with an error `C N^κ`
+  uniform in `1 ≤ d ≤ N`, and `ChanTPCStatement` is it for every `κ > 1/2` (Chan, arXiv
+  math/0305340, §4, for positive shifts). It gives `TopL1Small hlErr β` when `β + κ ≤ 1`
+  (`topL1Small_hl_of_hlPairUniform`), so RH and TPC give `AvgPairHyp η` for `0 < η < 1`
+  (`avgPairHyp_of_chanTPC`) and `F ≈ 1` on `[1, 1 + η']` for every `η' < 1`
+  (`fNearOne_of_chanTPC_all`): the leading-order case of Chan's Theorem 1.4, an implication that
+  goes back to Montgomery (1973), Bolanz (1987) and Goldston–Montgomery (1987). Known, only
+  formalized; TPC is open.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
