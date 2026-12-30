@@ -39,7 +39,7 @@ the other links of `SVWindowStatement`'s route, are not formalized here.
 -/
 
 open Filter Set
-open scoped Topology
+open scoped Topology Interval
 
 namespace MPCClean
 
