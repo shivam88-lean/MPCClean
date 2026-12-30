@@ -15,7 +15,8 @@ Notation: `J(Y, u) = contVar Y u`, `I(Y, δ) = relVar Y δ`, `M(Y, u) = uY log(Y
 `winJ Y p q = ∫_p^q J(Y, u) du` and `mainW Y p q = ∫_p^q M(Y, u) du`.
 
 * R2, one block (`sw_block_upper`, `sw_block_lower`). Let `Y = (1 + μ)Y'` with `Y' ≥ 1`, a window
-  `[p, q]` with `q = (1 + r)p`, `p ≥ 2`, `q ≤ Y'`, and a small parameter `s ≤ 1/40` with
+  `[p, q]` with `q = (1 + r)p`, `p ≥ 2` (the lemmas need only `p > 0`; the caller needs
+  `p ≥ 1 + μ` for the range of `δ` at `Y'`), `q ≤ Y'`, and a small parameter `s ≤ 1/40` with
   `μ ≤ s r` and `ε' ≤ s μ`. If (9.1) holds with error `ε'` at `Y` and at `Y'` for
   `δ ∈ [p/Y, q/Y']`, then
   `winJ Y p q - winJ Y' p q ≤ (1 + 20 s)(mainW Y p q - mainW Y' p q)`, and, if also
@@ -40,12 +41,18 @@ Notation: `J(Y, u) = contVar Y u`, `I(Y, δ) = relVar Y δ`, `M(Y, u) = uY log(Y
 With `svRelToFixed_of_window` (`SVNearOne.lean`) and `gmDirect_of_split` (`GMDirect.lean`), the
 converse of the backbone rests only on `GMThm7DirectStatement` and
 `MontgomerySmallAlphaStatement`, both stated classical inputs (`gmDirect_of_known`,
-`avgPairHyp_of_fNearOne_known`).
+`avgPairHyp_of_fNearOne_known`). Those two results are only as good as those two statements:
+`GMThm7DirectStatement` was checked against Goldston's notes, not against the 1987 paper, and
+`MontgomerySmallAlphaStatement` asks for Montgomery's theorem uniformly up to `α = 1`.
 
-Everything here is the classical Saffari–Vaughan technique (Saffari–Vaughan 1977, Part II, §6;
-Goldston–Montgomery 1987; Chan, arXiv math/0409530, Theorem 4.1), only formalized. RH enters only
-through R4 (`svFixedBound_holds`). Nothing here bears on whether `AvgPairHyp η` (the core
-barrier) holds.
+The technique is classical (Saffari–Vaughan 1977, Part II, §6; Goldston–Montgomery 1987; Chan,
+arXiv math/0409530, Theorem 4.1). The restricted-range form proved here (`δ ≤ X^(-B₁)` gives
+`h ≤ X^θ` for `θ < 1 - B₁`) is not stated in the sources checked: Goldston's notes (arXiv
+math/0412313, §9) cite Saffari–Vaughan for (9.1) ⇒ (9.3) only on `1 ≤ h ≤ X^(1-ε)`, and Chan's
+Theorem 4.1 and Languasco–Perelli–Zaccagnini (arXiv 1311.0597, Remark 5) treat essentially the full
+range. So it is a routine extension of a classical argument, and the block sandwich with an exact
+telescope is a variant of Saffari–Vaughan's argument, not a copy of it. RH enters only through R4
+(`svFixedBound_holds`). Nothing here bears on whether `AvgPairHyp η` (the core barrier) holds.
 -/
 
 open Filter Set
@@ -137,11 +144,11 @@ theorem sw_subst {Y : ℝ} (hY : 0 < Y) (a b : ℝ) :
 
 /-! ## R2: one block -/
 
+set_option maxHeartbeats 1000000 in
 /-- **R2, upper bound on one block**: for `Y = (1 + μ)Y'`, `Y' ≥ 1`, a window `[p, q]` with
 `q = (1 + r)p`, `p ≥ 2`, `q ≤ Y'`, `0 < r ≤ 1`, `0 < s ≤ 1/40`, `0 < μ ≤ s r` and
 `0 ≤ ε' ≤ s μ`: if (9.1) holds with error `ε'` at `Y` and at `Y'` for every
 `δ ∈ [p/Y, q/Y']`, then `winJ Y p q - winJ Y' p q ≤ (1 + 20 s)(mainW Y p q - mainW Y' p q)`. -/
-set_option maxHeartbeats 1000000 in
 theorem sw_block_upper {Y Y' μ r s ε' p q : ℝ}
     (hY'1 : 1 ≤ Y') (hμ0 : 0 < μ) (hY : Y = Y' * (1 + μ))
     (hr0 : 0 < r) (hr1 : r ≤ 1) (hs0 : 0 < s) (hs1 : s ≤ 1 / 40)
@@ -310,10 +317,12 @@ theorem sw_block_upper {Y Y' μ r s ε' p q : ℝ}
     exact le_of_mul_le_mul_left (by rw [mul_zero]; linarith only [h0, hT]) hY0
   have hstep7 : (1 + 4 * s) * ((Y - Y') * Y) * ((1 + 8 * s) * mainW Y p q)
       ≤ (1 + 4 * s) * (1 + 8 * s) * Y * (Y * (mainW Y p q - mainW Y' p q)) := by
-    have := mul_le_mul_of_nonneg_left hT
-      (mul_nonneg (mul_nonneg (by linarith only [hs0] : (0 : ℝ) ≤ 1 + 4 * s)
-        (by linarith only [hs0])) hY0.le)
-    linarith only [this]
+    have hc0 : 0 ≤ (1 + 4 * s) * (1 + 8 * s) * Y :=
+      mul_nonneg (mul_nonneg (by linarith only [hs0]) (by linarith only [hs0])) hY0.le
+    calc (1 + 4 * s) * ((Y - Y') * Y) * ((1 + 8 * s) * mainW Y p q)
+        = (1 + 4 * s) * (1 + 8 * s) * Y * ((Y - Y') * mainW Y p q) := by ring
+      _ ≤ (1 + 4 * s) * (1 + 8 * s) * Y * (Y * (mainW Y p q - mainW Y' p q)) :=
+        mul_le_mul_of_nonneg_left hT hc0
   have hstep8 : (1 + 4 * s) * (1 + 8 * s) * Y * (Y * (mainW Y p q - mainW Y' p q))
       ≤ (1 + 20 * s) * (Y ^ 2 * (mainW Y p q - mainW Y' p q)) := by
     have hc : (1 + 4 * s) * (1 + 8 * s) ≤ 1 + 20 * s := by nlinarith only [hs0, hs1]
@@ -327,9 +336,9 @@ theorem sw_block_upper {Y Y' μ r s ε' p q : ℝ}
   rw [hW, ← hWD]
   exact le_of_mul_le_mul_left hfin (pow_pos hY0 2)
 
+set_option maxHeartbeats 1000000 in
 /-- **R2, lower bound on one block**: under the hypotheses of `sw_block_upper` and
 `s log(Y/q) ≥ 1`, `(1 - 20 s)(mainW Y p q - mainW Y' p q) ≤ winJ Y p q - winJ Y' p q`. -/
-set_option maxHeartbeats 1000000 in
 theorem sw_block_lower {Y Y' μ r s ε' p q : ℝ}
     (hY'1 : 1 ≤ Y') (hμ0 : 0 < μ) (hY : Y = Y' * (1 + μ))
     (hr0 : 0 < r) (hr1 : r ≤ 1) (hs0 : 0 < s) (hs1 : s ≤ 1 / 40)
@@ -600,8 +609,8 @@ theorem sw_mul4_le {a b c d a' b' c' d' : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc
   have habc := mul_le_mul hab h3 hc (mul_nonneg ha' hb')
   exact mul_le_mul habc h4 hd (mul_nonneg (mul_nonneg ha' hb') hc')
 
-/-- **The bottom block**: a pointwise bound `J(Z, l) ≤ C l Z log⁴(2Z)` for `1 ≤ l ≤ Z` (R4) gives
-`winJ Z p q ≤ (q - p) C q Z log⁴(2Z)` for `1 ≤ p ≤ q ≤ Z`. -/
+/-- **The bottom block**: for `Z ≥ 2` and `C ≥ 0`, a pointwise bound `J(Z, l) ≤ C l Z log⁴(2Z)` for
+`1 ≤ l ≤ Z` (R4) gives `winJ Z p q ≤ (q - p) C q Z log⁴(2Z)` for `1 ≤ p ≤ q ≤ Z`. -/
 theorem sw_bottom {C Z p q : ℝ} (hC : 0 ≤ C) (hZ2 : 2 ≤ Z) (hp1 : 1 ≤ p) (hpq : p ≤ q)
     (hqZ : q ≤ Z) (hJ : ∀ l : ℝ, 1 ≤ l → l ≤ Z → contVar Z l ≤ C * l * Z * Real.log (2 * Z) ^ 4) :
     winJ Z p q ≤ (q - p) * (C * q * Z * Real.log (2 * Z) ^ 4) := by
@@ -619,10 +628,10 @@ theorem sw_bottom {C Z p q : ℝ} (hC : 0 ≤ C) (hZ2 : 2 ≤ Z) (hp1 : 1 ≤ p)
 
 /-! ## The assembly -/
 
+set_option maxHeartbeats 1000000 in
 /-- **`SVWindowStatement` holds** (R1, R2, R4, R5 of run 66, with R4 from
 `svFixedBound_holds`): under RH, for `0 < B₁ < 1`, `RelVarAsympOn B₁ 1` gives `WindowAsymp θ`
 for every `0 < θ < 1 - B₁`. -/
-set_option maxHeartbeats 1000000 in
 theorem svWindow_holds : SVWindowStatement := by
   intro B₁ hB0 hB1 hRH hR θ hθ0 hθ r hr0 hr1 ε hε
   obtain ⟨C₀, hC₀⟩ := svFixedBound_holds hRH

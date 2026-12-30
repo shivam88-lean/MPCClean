@@ -4,7 +4,8 @@ import MPCClean.SVRelFixed
 /-!
 # Angle 16 (run 66): R1, the sector identity and its rectangle sandwich
 
-Tools for a future proof of `SVWindowStatement` (`SVRelFixed.lean`). With `w(y, u) = winSq u y`,
+Tools for the proof of `SVWindowStatement` (`SVRelFixed.lean`; proved in run 69, `svWindow_holds`,
+`SVWindow.lean`). With `w(y, u) = winSq u y`,
 `J(Y, u) = contVar Y u` and `I(Y, δ) = relVar Y δ`, for `0 ≤ a ≤ b` and `1 ≤ Y' ≤ Y`:
 
 * R1, the sector identity (`sector_eq`):

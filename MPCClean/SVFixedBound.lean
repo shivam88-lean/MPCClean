@@ -36,7 +36,7 @@ The steps:
 
 Everything here is classical (Saffari–Vaughan 1977, Part II, §6; Goldston–Montgomery 1987), only
 formalized, and nothing here bears on whether `AvgPairHyp η` (the core barrier) holds. R2 and R5,
-the other links of `SVWindowStatement`'s route, are not formalized here.
+the other links of `SVWindowStatement`'s route, are formalized in run 69 (`SVWindow.lean`).
 -/
 
 open Filter Set

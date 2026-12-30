@@ -223,8 +223,9 @@ used here: for `0 < η < 1`, under RH, `F ≈ 1` on `[1, 1 + η]` gives `Varianc
 `η' ∈ (0, η)`. Plausibly true, through Goldston's notes (arXiv math/0412313), Theorem 7 part 1
 with `B₂ = 1`, Montgomery's theorem for `α` slightly below `1`, a restricted-range
 relative-to-fixed Saffari–Vaughan step (eq. (9.1) to eq. (9.3); not in the source, which states
-only the full range) and a continuous-to-discrete step. This exact form is unverified. Not proved
-here. -/
+only the full range) and a continuous-to-discrete step. Not proved here; run 69 derives it from
+`GMThm7DirectStatement` and `MontgomerySmallAlphaStatement` (`gmDirect_of_known`,
+`SVWindow.lean`). -/
 def GMDirectStatement : Prop :=
   ∀ η : ℝ, 0 < η → η < 1 → RiemannHypothesis → FNearOne 1 (1 + η) →
     ∀ η' ∈ Set.Ioo 0 η, VarianceAsymp η'

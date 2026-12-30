@@ -36,7 +36,7 @@ target error is `o(N log N)`. For `h > 2` the pairs `Λ(n)Λ(n + 2)` enter and t
 
 Nothing here is new mathematics (it is the prime number theorem in the form `∑ Λ² ~ N log N` plus
 the parity of consecutive integers), and nothing here bears on whether `AvgPairHyp η` (the core
-barrier) holds. `SVWindowStatement` is still a stated, unproved input.
+barrier) holds. `SVWindowStatement` is proved in run 69 (`svWindow_holds`, `SVWindow.lean`).
 -/
 
 open Finset Filter
@@ -366,7 +366,8 @@ theorem svRelToFixed_of_window (hW : SVWindowStatement) : SVRelToFixedStatement 
 
 /-- **`GMDirectStatement` from three stated inputs**: `GMThm7DirectStatement` (known; its Lean
 form was checked against Goldston's notes, not against the 1987 paper),
-`SVWindowStatement` (unverified, not in the sources) and `MontgomerySmallAlphaStatement`
+`SVWindowStatement` (not in the sources in this form; proved in run 69, `svWindow_holds`) and
+`MontgomerySmallAlphaStatement`
 (known). -/
 theorem gmDirect_of_window_nearOne (hT7 : GMThm7DirectStatement) (hW : SVWindowStatement)
     (hM : MontgomerySmallAlphaStatement) : GMDirectStatement :=

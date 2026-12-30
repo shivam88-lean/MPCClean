@@ -932,8 +932,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`contVar_split_le`, `contVar_split_le'`); `u ↦ J(X, u)` measurable and interval integrable;
   R3′, `l J(Y, l) ≤ 2 ∫_{2l}^{3l} J(Y, k) dk + 2 ∫_l^{2l} J(Y + l, m) dm` (`contVar_le_avg`); the a
   priori bound `J(Y, l) ≪ lY log Y` from the window asymptotic (`contVar_apriori_of_window`); and
-  the unsmoothing `WindowAsymp θ → ContVarAsymp θ` (`contVarAsymp_of_window`). Stated, not proved:
-  `SVWindowStatement` (under RH, (9.1) for `X^(-1) ≤ δ ≤ X^(-B₁)` gives the window asymptotic
+  the unsmoothing `WindowAsymp θ → ContVarAsymp θ` (`contVarAsymp_of_window`). Stated here, proved in run 69
+  (`SVWindow.lean`): `SVWindowStatement` (under RH, (9.1) for `X^(-1) ≤ δ ≤ X^(-B₁)` gives the window asymptotic
   `∫_h^{(1+r)h} J(X, u) du = ∫_h^{(1+r)h} uX log(X/u) du + o(rh·hX log X)` for `2 ≤ h ≤ X^θ`,
   `θ < 1 - B₁`; not in the sources in this range) and `ContVarNearOneStatement` (`1 ≤ h ≤ 2`,
   elementary; proved in run 67, `SVNearOne.lean`). Proved: they give `SVRelToFixedStatement` (`svRelToFixed_of_steps`) and, with run
@@ -944,7 +944,7 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `∫_a^b (I(Y, δ) - I(Y', δ)) dδ = ∫_{Y'}^Y y⁻¹ ∫_{ay}^{by} w(y, u) du dy` (`sector_eq`) and the
   inner and outer rectangle bounds by `Y⁻¹ ∫_p^q (J(Y, u) - J(Y', u)) du` and
   `Y'⁻¹ ∫_p^q (J(Y, u) - J(Y', u)) du` (`sector_lower`, `sector_upper`), with no hypothesis about
-  `ζ`. Tools for a future proof of `SVWindowStatement`.
+  `ζ`. Tools for the proof of `SVWindowStatement` (run 69, `SVWindow.lean`).
 - `MPCClean/SVNearOne.lean`: run 67, angle 16. `ContVarNearOneStatement` proved with no hypothesis
   about `ζ` (`contVarNearOne_holds`): `Λ(m) ≤ log 2` for even `m`, so
   `Λ(n + 1)Λ(n + 2) ≤ log 2 · (Λ(n + 1) + Λ(n + 2))` (`lamS_mul_succ_le`); for `1 ≤ h ≤ 2` the unit
@@ -959,7 +959,7 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   Saffari–Vaughan's `l Y log²(2Y/l)` and enough for R5: von Koch's bound on the bottom block
   (`fb_contVar_crude`), `sector_lower` with the Saffari–Vaughan relative bound on one dyadic block
   (`fb_window_step`), telescoping (`fb_window_uniform`) and R3′. Classical, only formalized. R2 and R5
-  are not formalized.
+  are formalized in run 69 (`SVWindow.lean`).
 - `MPCClean/BarrierL2.lean`: run 68, angle 15, Q5: the `ℓ²` form of the core barrier.
   `TopL2Small E β` (`∑_{1≤h≤x^β} E(x, h)² ≤ ε² x^(2-β) log² x` eventually, for every `ε > 0`) gives
   `TopL1Small E β` by Cauchy–Schwarz (`topL1Small_of_topL2Small`), so under RH, for

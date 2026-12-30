@@ -35,7 +35,8 @@ The four links, for `η' < η'' < η` and `B₁ = 1/(1 + η'')`:
 3. `SVRelToFixedStatement` (a STATEMENT, not in the sources in this form): under RH, (9.1) for
    `X^(-1) ≤ δ ≤ X^(-B₁)` gives `ContVarAsymp θ` for every `0 < θ < 1 - B₁`. Goldston cites
    Saffari–Vaughan for the passage from relative intervals `(x, x + δx]` to fixed ones `(x, x + h]`
-   only on the full range `1 ≤ h ≤ X^(1-ε)` (eq. (9.3)); the restricted range is unverified.
+   only on the full range `1 ≤ h ≤ X^(1-ε)` (eq. (9.3)); the restricted range is not in the sources.
+   Run 69 proves it under RH (`svRelToFixed_of_window svWindow_holds`, `SVWindow.lean`).
    `ContVarAsymp θ` also asks for `(log X)⁻⁴ ≤ h < 1`, which holds with no hypothesis
    (`contVarAsymp_small`, `ContVarSmall.lean`).
 4. `varianceAsymp_of_contVarAsymp` (continuous to discrete, PROVED, no hypothesis about `ζ`): for
@@ -52,8 +53,8 @@ under RH, `FNearOne 1 (1 + η)` gives `AvgPairHyp η'` for every `η' ∈ (0, η
 (`avgPairHyp_of_fNearOne_split`).
 
 Links 1, 2 and 4 are classical (Montgomery 1973; Goldston–Montgomery 1987), only formalized.
-Link 3 is the Saffari–Vaughan (1977) technique on a range the sources do not state, so it is an
-unverified input. Run 65's review: under RH the range `θ < 1 - B₁` is the natural one for this
+Link 3 is the Saffari–Vaughan (1977) technique on a range the sources do not state, so it was an
+unverified input until run 69, which proves it under RH (`SVWindow.lean`). Run 65's review: under RH the range `θ < 1 - B₁` is the natural one for this
 method (the part `y ≤ h^(1/(1-B₁))` must be bounded by Selberg's RH bound, which is small exactly
 when `θ < 1 - B₁`). Nothing here bears on whether `AvgPairHyp η` (the core barrier) holds.
 -/
@@ -330,7 +331,8 @@ def GMThm7DirectStatement : Prop :=
   ∀ B₁ B₂ : ℝ, 0 < B₁ → B₁ ≤ B₂ → B₂ ≤ 1 → RiemannHypothesis → Thm7Hyp B₁ B₂ →
     RelVarAsympOn B₁ B₂
 
-/-- STATEMENT, not proved here and not in the sources in this form: the Saffari–Vaughan passage
+/-- STATEMENT, not proved in this file and not in the sources in this form (proved under RH in run 69:
+`svRelToFixed_of_window svWindow_holds`, `SVWindow.lean`): the Saffari–Vaughan passage
 from relative to fixed intervals on a restricted range. Under RH, for `0 < B₁ < 1`, (9.1) uniformly
 for `X^(-1) ≤ δ ≤ X^(-B₁)` gives `ContVarAsymp θ` for every `0 < θ < 1 - B₁`. Goldston's notes
 cite Saffari–Vaughan (1977) for (9.1) ⇒ (9.3) only on the full range `1 ≤ h ≤ X^(1-ε)`. Run 64's

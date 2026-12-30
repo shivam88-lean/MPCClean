@@ -21,8 +21,8 @@ the rest as two Props:
   average `I(Y, δ) - I(Y', δ)` over `δ` in a sector, compare the sector with rectangles in
   `(y, u)` on blocks `[Y/(1 + μ), Y]` with `μ ≪ r` (two scales), sum the blocks, and bound the
   bottom range `y ≤ Y₀ = max(c h^(1/(1-B₁)), X^(1/2))` by Saffari–Vaughan's fixed-`h` bound under
-  RH (Saffari–Vaughan 1977, Part II, Lemma 6, eq. (6.20)). It is NOT proved here; it is an
-  unverified input, and it carries all the analytic content of the link: `SVRelToFixedStatement`
+  RH (Saffari–Vaughan 1977, Part II, Lemma 6, eq. (6.20)). It is NOT proved here; run 69 proves it
+  under RH (`svWindow_holds`, `SVWindow.lean`). It carries all the analytic content of the link: `SVRelToFixedStatement`
   gives `SVWindowStatement` back by integrating `ContVarAsymp θ''` for `θ < θ'' < 1 - B₁`, so the
   reduction below is lossless and only the averaged form is new.
 * `ContVarNearOneStatement`: `ContVarAsymp`'s asymptotic for `1 ≤ h ≤ 2`. No hypothesis about
@@ -333,7 +333,8 @@ def WindowAsymp (θ : ℝ) : Prop :=
         - ∫ u in h..((1 + r) * h), u * X * Real.log (X / u)|
       ≤ ε * (r * h) * h * X * Real.log X
 
-/-- STATEMENT, not proved here and not in the sources in this form (run 66 notes, R1, R2, R4, R5):
+/-- STATEMENT, not proved in this file (proved in run 69: `svWindow_holds`, `SVWindow.lean`) and not in
+the sources in this form (run 66 notes, R1, R2, R4, R5):
 under RH, for `0 < B₁ < 1`, Goldston's (9.1) uniformly for `X^(-1) ≤ δ ≤ X^(-B₁)` gives the window
 asymptotic `WindowAsymp θ` for every `0 < θ < 1 - B₁`. Route (run 66 review found no error):
 R1, the sector identity `∫_a^b (I(Y, δ) - I(Y', δ)) dδ = ∫_{Y'}^Y y⁻¹ ∫_{ay}^{by} w(y, u) du dy`,
@@ -348,8 +349,8 @@ Lemma 6, eq. (6.20), read through OCR; quoted in Chan, arXiv math/0206292, eq. (
 `saffariVaughanBound_holds` alone (`δ ≤ 1`) leaves `y ≲ 2u` to Chebyshev's bound, enough only for
 `θ < 1/2`; the general case needs von Koch's bound (`vonKoch_holds`) there. Run 67 proves R4
 under RH in a weaker form that suffices for R5, `J(Y, l) ≤ C l Y log⁴(2Y)` for `Y ≥ 2` and
-`1 ≤ l ≤ Y` (`svFixedBound_holds`, `SVFixedBound.lean`). R2 and R5 are not formalized, so this
-statement is still an unproved input. -/
+`1 ≤ l ≤ Y` (`svFixedBound_holds`, `SVFixedBound.lean`). Run 69 formalizes R2 and R5 and proves
+this statement (`svWindow_holds`, `SVWindow.lean`). -/
 def SVWindowStatement : Prop :=
   ∀ B₁ : ℝ, 0 < B₁ → B₁ < 1 → RiemannHypothesis → RelVarAsympOn B₁ 1 →
     ∀ θ : ℝ, 0 < θ → θ < 1 - B₁ → WindowAsymp θ
