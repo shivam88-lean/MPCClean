@@ -141,6 +141,7 @@ theorem sw_subst {Y : ℝ} (hY : 0 < Y) (a b : ℝ) :
 `q = (1 + r)p`, `p ≥ 2`, `q ≤ Y'`, `0 < r ≤ 1`, `0 < s ≤ 1/40`, `0 < μ ≤ s r` and
 `0 ≤ ε' ≤ s μ`: if (9.1) holds with error `ε'` at `Y` and at `Y'` for every
 `δ ∈ [p/Y, q/Y']`, then `winJ Y p q - winJ Y' p q ≤ (1 + 20 s)(mainW Y p q - mainW Y' p q)`. -/
+set_option maxHeartbeats 1000000 in
 theorem sw_block_upper {Y Y' μ r s ε' p q : ℝ}
     (hY'1 : 1 ≤ Y') (hμ0 : 0 < μ) (hY : Y = Y' * (1 + μ))
     (hr0 : 0 < r) (hr1 : r ≤ 1) (hs0 : 0 < s) (hs1 : s ≤ 1 / 40)
@@ -152,17 +153,19 @@ theorem sw_block_upper {Y Y' μ r s ε' p q : ℝ}
       |relVar Y' δ - 1 / 2 * δ * Y' ^ 2 * Real.log (1 / δ)|
         ≤ ε' * δ * Y' ^ 2 * Real.log (1 / δ)) :
     winJ Y p q - winJ Y' p q ≤ (1 + 20 * s) * (mainW Y p q - mainW Y' p q) := by
-  have hY'0 : 0 < Y' := by linarith
-  have hc1 : (1 : ℝ) ≤ 1 + μ := by linarith
+  have hY'0 : 0 < Y' := by linarith only [hY'1]
+  have hc1 : (1 : ℝ) ≤ 1 + μ := by linarith only [hμ0]
   have hY'Y : Y' ≤ Y := by rw [hY]; exact le_mul_of_one_le_right hY'0.le hc1
-  have hY0 : 0 < Y := by linarith
-  have hY1 : 1 ≤ Y := by linarith
-  have hp0 : 0 < p := by linarith
-  have hpq : p ≤ q := by rw [hq]; nlinarith
-  have hq0 : 0 < q := by linarith
+  have hY0 : 0 < Y := by linarith only [hY'0, hY'Y]
+  have hY1 : 1 ≤ Y := by linarith only [hY'1, hY'Y]
+  have hp0 : 0 < p := by linarith only [hp]
+  have hpq : p ≤ q := by rw [hq]; exact le_mul_of_one_le_left hp0.le (by linarith only [hr0])
+  have hq0 : 0 < q := by linarith only [hp0, hpq]
   have hqY0 : q ≤ Y := le_trans hqY hY'Y
-  have hsr : s * r ≤ 1 / 40 := by nlinarith
-  have hμ1 : μ ≤ 1 := by linarith
+  have hsr : s * r ≤ 1 / 40 := by
+    have := mul_le_mul hs1 hr1 hr0.le (by norm_num : (0 : ℝ) ≤ 1 / 40)
+    linarith only [this]
+  have hμ1 : μ ≤ 1 := by linarith only [hμr, hsr]
   -- the window difference as one integral
   have hW : winJ Y p q - winJ Y' p q = ∫ u in p..q, (contVar Y u - contVar Y' u) := by
     unfold winJ
@@ -191,7 +194,7 @@ theorem sw_block_upper {Y Y' μ r s ε' p q : ℝ}
     have e1 := abs_le.mp (hIY δ hδ)
     have e2 := abs_le.mp (hIY' δ hδ)
     rw [hKU]
-    linarith [e1.2, e2.1]
+    linarith only [e1.2, e2.1]
   have hint1 : IntervalIntegrable (fun δ => relVar Y δ - relVar Y' δ) MeasureTheory.volume
       (p / Y) (q / Y') :=
     (sw_relVar_intervalIntegrable hY1 ha0 hab).sub (sw_relVar_intervalIntegrable hY'1 ha0 hab)
@@ -219,25 +222,26 @@ theorem sw_block_upper {Y Y' μ r s ε' p q : ℝ}
     rw [intervalIntegral.integral_add_adjacent_intervals iA iE]
   have hE := mainInt_le hY0 hq0 hqq hqY0
   have hA : (q - p) * (p * Y * Real.log (Y / q)) ≤ mainW Y p q := mainInt_ge hY0 hp0 hpq hqY0
-  have hlq : 0 ≤ Real.log (Y / q) := Real.log_nonneg (by rw [le_div_iff₀ hq0]; linarith)
+  have hlq : 0 ≤ Real.log (Y / q) := Real.log_nonneg (by rw [le_div_iff₀ hq0]; linarith only [hqY0])
   have hPn : 0 ≤ p ^ 2 * Y * Real.log (Y / q) :=
     mul_nonneg (mul_nonneg (sq_nonneg p) hY0.le) hlq
   have hA' : r * (p ^ 2 * Y * Real.log (Y / q)) ≤ mainW Y p q := by
     have e : (q - p) * (p * Y * Real.log (Y / q)) = r * (p ^ 2 * Y * Real.log (Y / q)) := by
       rw [hq]; ring
-    linarith
+    linarith only [hA, e]
   have hA0 : 0 ≤ mainW Y p q := le_trans (mul_nonneg hr0.le hPn) hA'
   have hE' : (∫ u in q..(q * (1 + μ)), u * Y * Real.log (Y / u))
       ≤ μ * (1 + r) ^ 2 * (1 + μ) * (p ^ 2 * Y * Real.log (Y / q)) := by
     have e : (q * (1 + μ) - q) * (q * (1 + μ) * Y * Real.log (Y / q))
         = μ * (1 + r) ^ 2 * (1 + μ) * (p ^ 2 * Y * Real.log (Y / q)) := by
       rw [hq]; ring
-    linarith
+    linarith only [hE, e]
   have hcoef : μ * (1 + r) ^ 2 * (1 + μ) ≤ 8 * s * r := by
-    have h4 : (1 + r) ^ 2 ≤ 4 := by nlinarith
+    have h4 : (1 + r) ^ 2 ≤ 4 := by nlinarith only [hr0, hr1]
     have h5 : (1 + r) ^ 2 * (1 + μ) ≤ 8 := by
-      have := mul_le_mul h4 (show 1 + μ ≤ 2 by linarith) (by linarith) (by norm_num)
-      linarith
+      have := mul_le_mul h4 (show 1 + μ ≤ 2 by linarith only [hμ1]) (by linarith only [hμ0])
+        (by norm_num)
+      linarith only [this]
     calc μ * (1 + r) ^ 2 * (1 + μ) = μ * ((1 + r) ^ 2 * (1 + μ)) := by ring
       _ ≤ μ * 8 := mul_le_mul_of_nonneg_left h5 hμ0.le
       _ ≤ (s * r) * 8 := mul_le_mul_of_nonneg_right hμr (by norm_num)
@@ -246,10 +250,10 @@ theorem sw_block_upper {Y Y' μ r s ε' p q : ℝ}
     have k1 : μ * (1 + r) ^ 2 * (1 + μ) * (p ^ 2 * Y * Real.log (Y / q))
         ≤ 8 * s * r * (p ^ 2 * Y * Real.log (Y / q)) := mul_le_mul_of_nonneg_right hcoef hPn
     have k2 : 8 * s * (r * (p ^ 2 * Y * Real.log (Y / q))) ≤ 8 * s * mainW Y p q :=
-      mul_le_mul_of_nonneg_left hA' (by linarith)
-    linarith
+      mul_le_mul_of_nonneg_left hA' (by linarith only [hs0])
+    linarith only [hE', k1, k2]
   have hBig : (∫ u in p..(q * (1 + μ)), u * Y * Real.log (Y / u)) ≤ (1 + 8 * s) * mainW Y p q := by
-    rw [hsplit]; linarith
+    rw [hsplit]; linarith only [hEb]
   -- the block difference of the main term
   have hT : (Y - Y') * mainW Y p q ≤ Y * (mainW Y p q - mainW Y' p q) := by
     have iA' : IntervalIntegrable (fun u : ℝ => u * Y' * Real.log (Y' / u))
@@ -261,8 +265,8 @@ theorem sw_block_upper {Y Y' μ r s ε' p q : ℝ}
       have hlog : Real.log (Y' / u) ≤ Real.log (Y / u) :=
         Real.log_le_log (div_pos hY'0 hu0) (div_le_div₀ hY0.le hY'Y hu0 le_rfl)
       have k : 0 ≤ Y * u * Y' * (Real.log (Y / u) - Real.log (Y' / u)) :=
-        mul_nonneg (mul_nonneg (mul_nonneg hY0.le hu0.le) hY'0.le) (by linarith)
-      linarith
+        mul_nonneg (mul_nonneg (mul_nonneg hY0.le hu0.le) hY'0.le) (by linarith only [hlog])
+      linarith only [k]
     have hmono : (∫ u in p..q, (Y - Y') * (u * Y * Real.log (Y / u)))
         ≤ ∫ u in p..q, Y * (u * Y * Real.log (Y / u) - u * Y' * Real.log (Y' / u)) :=
       intervalIntegral.integral_mono_on hpq (iA.const_mul _) ((iA.sub iA').const_mul _) hpt2
@@ -274,14 +278,14 @@ theorem sw_block_upper {Y Y' μ r s ε' p q : ℝ}
     rw [hKU]
     have hsq : Y' ^ 2 ≤ Y ^ 2 := pow_le_pow_left₀ hY'0.le hY'Y 2
     have := mul_nonneg hε0 (add_nonneg (sq_nonneg Y) (sq_nonneg Y'))
-    linarith
+    linarith only [hsq, this]
   have hKUb : KU ≤ (1 + 4 * s) * ((Y - Y') * Y) := by
-    have k3 : (1 + μ) ^ 2 + 1 ≤ 4 * (1 + μ) := by nlinarith
+    have k3 : (1 + μ) ^ 2 + 1 ≤ 4 * (1 + μ) := by nlinarith only [hμ0, hμ1]
     have k4 : ε' * ((1 + μ) ^ 2 + 1) ≤ s * μ * (4 * (1 + μ)) :=
       mul_le_mul hεμ k3 (by positivity) (mul_nonneg hs0.le hμ0.le)
     have hb : 1 / 2 * ((1 + μ) ^ 2 - 1) + ε' * ((1 + μ) ^ 2 + 1)
         ≤ (1 + 4 * s) * (μ * (1 + μ)) := by
-      nlinarith [k4, sq_nonneg μ]
+      linarith only [k4, sq_nonneg μ]
     have e1 : KU = Y' ^ 2 * (1 / 2 * ((1 + μ) ^ 2 - 1) + ε' * ((1 + μ) ^ 2 + 1)) := by
       rw [hKU, hY]; ring
     have e2 : (1 + 4 * s) * ((Y - Y') * Y) = Y' ^ 2 * ((1 + 4 * s) * (μ * (1 + μ))) := by
@@ -300,30 +304,32 @@ theorem sw_block_upper {Y Y' μ r s ε' p q : ℝ}
       ≤ KU * ((1 + 8 * s) * mainW Y p q) := mul_le_mul_of_nonneg_left hBig hKU0
   have hstep6 : KU * ((1 + 8 * s) * mainW Y p q)
       ≤ (1 + 4 * s) * ((Y - Y') * Y) * ((1 + 8 * s) * mainW Y p q) :=
-    mul_le_mul_of_nonneg_right hKUb (mul_nonneg (by linarith) hA0)
+    mul_le_mul_of_nonneg_right hKUb (mul_nonneg (by linarith only [hs0]) hA0)
   have hTD0 : 0 ≤ mainW Y p q - mainW Y' p q := by
-    have h0 : 0 ≤ (Y - Y') * mainW Y p q := mul_nonneg (by linarith) hA0
-    exact le_of_mul_le_mul_left (by rw [mul_zero]; linarith) hY0
+    have h0 : 0 ≤ (Y - Y') * mainW Y p q := mul_nonneg (by linarith only [hY'Y]) hA0
+    exact le_of_mul_le_mul_left (by rw [mul_zero]; linarith only [h0, hT]) hY0
   have hstep7 : (1 + 4 * s) * ((Y - Y') * Y) * ((1 + 8 * s) * mainW Y p q)
       ≤ (1 + 4 * s) * (1 + 8 * s) * Y * (Y * (mainW Y p q - mainW Y' p q)) := by
     have := mul_le_mul_of_nonneg_left hT
-      (mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ 1 + 4 * s) (by linarith)) hY0.le)
-    linarith
+      (mul_nonneg (mul_nonneg (by linarith only [hs0] : (0 : ℝ) ≤ 1 + 4 * s)
+        (by linarith only [hs0])) hY0.le)
+    linarith only [this]
   have hstep8 : (1 + 4 * s) * (1 + 8 * s) * Y * (Y * (mainW Y p q - mainW Y' p q))
       ≤ (1 + 20 * s) * (Y ^ 2 * (mainW Y p q - mainW Y' p q)) := by
-    have hc : (1 + 4 * s) * (1 + 8 * s) ≤ 1 + 20 * s := by nlinarith
+    have hc : (1 + 4 * s) * (1 + 8 * s) ≤ 1 + 20 * s := by nlinarith only [hs0, hs1]
     have := mul_le_mul_of_nonneg_right hc (mul_nonneg (sq_nonneg Y) hTD0)
-    linarith
+    linarith only [this]
   have hW2 : Y ^ 2 * WD ≤ Y ^ 2 * (Y * (KU * IH)) :=
     mul_le_mul_of_nonneg_left (le_trans hstep1 hstep2) (sq_nonneg Y)
   rw [hstep3] at hW2
   have hfin : Y ^ 2 * WD ≤ Y ^ 2 * ((1 + 20 * s) * (mainW Y p q - mainW Y' p q)) := by
-    linarith
+    linarith only [hW2, hstep4, hstep6, hstep7, hstep8]
   rw [hW, ← hWD]
   exact le_of_mul_le_mul_left hfin (pow_pos hY0 2)
 
 /-- **R2, lower bound on one block**: under the hypotheses of `sw_block_upper` and
 `s log(Y/q) ≥ 1`, `(1 - 20 s)(mainW Y p q - mainW Y' p q) ≤ winJ Y p q - winJ Y' p q`. -/
+set_option maxHeartbeats 1000000 in
 theorem sw_block_lower {Y Y' μ r s ε' p q : ℝ}
     (hY'1 : 1 ≤ Y') (hμ0 : 0 < μ) (hY : Y = Y' * (1 + μ))
     (hr0 : 0 < r) (hr1 : r ≤ 1) (hs0 : 0 < s) (hs1 : s ≤ 1 / 40)
@@ -336,18 +342,20 @@ theorem sw_block_lower {Y Y' μ r s ε' p q : ℝ}
       |relVar Y' δ - 1 / 2 * δ * Y' ^ 2 * Real.log (1 / δ)|
         ≤ ε' * δ * Y' ^ 2 * Real.log (1 / δ)) :
     (1 - 20 * s) * (mainW Y p q - mainW Y' p q) ≤ winJ Y p q - winJ Y' p q := by
-  have hY'0 : 0 < Y' := by linarith
-  have hc1 : (1 : ℝ) ≤ 1 + μ := by linarith
+  have hY'0 : 0 < Y' := by linarith only [hY'1]
+  have hc1 : (1 : ℝ) ≤ 1 + μ := by linarith only [hμ0]
   have hY'Y : Y' ≤ Y := by rw [hY]; exact le_mul_of_one_le_right hY'0.le hc1
-  have hY0 : 0 < Y := by linarith
-  have hY1 : 1 ≤ Y := by linarith
-  have hp0 : 0 < p := by linarith
-  have hpq : p ≤ q := by rw [hq]; nlinarith
-  have hq0 : 0 < q := by linarith
+  have hY0 : 0 < Y := by linarith only [hY'0, hY'Y]
+  have hY1 : 1 ≤ Y := by linarith only [hY'1, hY'Y]
+  have hp0 : 0 < p := by linarith only [hp]
+  have hpq : p ≤ q := by rw [hq]; exact le_mul_of_one_le_left hp0.le (by linarith only [hr0])
+  have hq0 : 0 < q := by linarith only [hp0, hpq]
   have hqY0 : q ≤ Y := le_trans hqY hY'Y
-  have hsr : s * r ≤ 1 / 40 := by nlinarith
-  have hμ1 : μ ≤ 1 := by linarith
-  have hμs : μ ≤ s := by nlinarith
+  have hsr : s * r ≤ 1 / 40 := by
+    have := mul_le_mul hs1 hr1 hr0.le (by norm_num : (0 : ℝ) ≤ 1 / 40)
+    linarith only [this]
+  have hμ1 : μ ≤ 1 := by linarith only [hμr, hsr]
+  have hμs : μ ≤ s := by nlinarith only [hμr, hr1, hs0]
   have hW : winJ Y p q - winJ Y' p q = ∫ u in p..q, (contVar Y u - contVar Y' u) := by
     unfold winJ
     rw [intervalIntegral.integral_sub (contVar_intervalIntegrable_h hY0.le hp0.le hpq)
@@ -355,12 +363,12 @@ theorem sw_block_lower {Y Y' μ r s ε' p q : ℝ}
   obtain ⟨WD, hWD⟩ : ∃ WD : ℝ, WD = ∫ u in p..q, (contVar Y u - contVar Y' u) := ⟨_, rfl⟩
   -- the inner sector `[p/Y', q/Y]`
   have ha0 : 0 ≤ p / Y' := div_nonneg hp0.le hY'0.le
-  have hμr' : μ ≤ r := by nlinarith
+  have hμr' : μ ≤ r := by nlinarith only [hμr, hs1, hr0]
   have hpμq : p * (1 + μ) ≤ q := by
-    rw [hq]; nlinarith [mul_le_mul_of_nonneg_right hμr' hp0.le]
+    rw [hq]; linarith only [mul_le_mul_of_nonneg_right hμr' hp0.le]
   have hab : p / Y' ≤ q / Y := by
     rw [div_le_div_iff₀ hY'0 hY0, hY]
-    nlinarith [mul_le_mul_of_nonneg_right hpμq hY'0.le]
+    linarith only [mul_le_mul_of_nonneg_right hpμq hY'0.le]
   have haY' : p / Y' * Y' = p := div_mul_cancel₀ p hY'0.ne'
   have hbY : q / Y * Y = q := div_mul_cancel₀ q hY0.ne'
   have haY : p / Y' * Y = p * (1 + μ) := by
@@ -384,7 +392,7 @@ theorem sw_block_lower {Y Y' μ r s ε' p q : ℝ}
     have e1 := abs_le.mp (hIY δ hδ')
     have e2 := abs_le.mp (hIY' δ hδ')
     rw [hKL]
-    linarith [e1.1, e2.2]
+    linarith only [e1.1, e2.2]
   have hint1 : IntervalIntegrable (fun δ => relVar Y δ - relVar Y' δ) MeasureTheory.volume
       (p / Y') (q / Y) :=
     (sw_relVar_intervalIntegrable hY1 ha0 hab).sub (sw_relVar_intervalIntegrable hY'1 ha0 hab)
@@ -403,53 +411,53 @@ theorem sw_block_lower {Y Y' μ r s ε' p q : ℝ}
   have iS : IntervalIntegrable (fun u : ℝ => u * Y * Real.log (Y / u)) MeasureTheory.volume
       p (p * (1 + μ)) := mainTerm_intervalIntegrable hY0 hp0 hpp
   have iR : IntervalIntegrable (fun u : ℝ => u * Y * Real.log (Y / u)) MeasureTheory.volume
-      (p * (1 + μ)) q := mainTerm_intervalIntegrable hY0 (by linarith) hpμq
+      (p * (1 + μ)) q := mainTerm_intervalIntegrable hY0 (by linarith only [hp0, hpp]) hpμq
   have hsplit : mainW Y p q = (∫ u in p..(p * (1 + μ)), u * Y * Real.log (Y / u))
       + ∫ u in (p * (1 + μ))..q, u * Y * Real.log (Y / u) := by
     unfold mainW
     rw [intervalIntegral.integral_add_adjacent_intervals iS iR]
-  have hS := mainInt_le hY0 hp0 hpp (by linarith : p ≤ Y)
+  have hS := mainInt_le hY0 hp0 hpp (by linarith only [hpq, hqY0] : p ≤ Y)
   have hA : (q - p) * (p * Y * Real.log (Y / q)) ≤ mainW Y p q := mainInt_ge hY0 hp0 hpq hqY0
-  have hlq : 0 ≤ Real.log (Y / q) := Real.log_nonneg (by rw [le_div_iff₀ hq0]; linarith)
+  have hlq : 0 ≤ Real.log (Y / q) := Real.log_nonneg (by rw [le_div_iff₀ hq0]; linarith only [hqY0])
   have hlq40 : 40 ≤ Real.log (Y / q) := by
     have := mul_le_mul_of_nonneg_right hs1 hlq
-    linarith
+    linarith only [this, hL]
   have hPn : 0 ≤ p ^ 2 * Y * Real.log (Y / q) :=
     mul_nonneg (mul_nonneg (sq_nonneg p) hY0.le) hlq
   have hA' : r * (p ^ 2 * Y * Real.log (Y / q)) ≤ mainW Y p q := by
     have e : (q - p) * (p * Y * Real.log (Y / q)) = r * (p ^ 2 * Y * Real.log (Y / q)) := by
       rw [hq]; ring
-    linarith
+    linarith only [hA, e]
   have hA0 : 0 ≤ mainW Y p q := le_trans (mul_nonneg hr0.le hPn) hA'
   -- `log(Y/p) ≤ 2 log(Y/q)`
   have hlp : Real.log (Y / p) = Real.log (Y / q) + Real.log (1 + r) := by
     rw [Real.log_div hY0.ne' hp0.ne', Real.log_div hY0.ne' hq0.ne', hq,
-      Real.log_mul (show (0 : ℝ) < 1 + r by linarith).ne' hp0.ne']
+      Real.log_mul (show (0 : ℝ) < 1 + r by linarith only [hr0]).ne' hp0.ne']
     ring
   have hlr : Real.log (1 + r) ≤ r := by
-    have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 1 + r by linarith)
-    linarith
+    have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 1 + r by linarith only [hr0])
+    linarith only [this]
   have hlp2 : Real.log (Y / p) ≤ 2 * Real.log (Y / q) := by
-    rw [hlp]; linarith
+    rw [hlp]; linarith only [hlr, hr1, hlq40]
   have hSb : (∫ u in p..(p * (1 + μ)), u * Y * Real.log (Y / u)) ≤ 4 * s * mainW Y p q := by
     have e : (p * (1 + μ) - p) * (p * (1 + μ) * Y * Real.log (Y / p))
         = μ * (1 + μ) * (p ^ 2 * Y) * Real.log (Y / p) := by ring
     have hQ0 : 0 ≤ μ * (1 + μ) * (p ^ 2 * Y) :=
-      mul_nonneg (mul_nonneg hμ0.le (by linarith)) (mul_nonneg (sq_nonneg p) hY0.le)
+      mul_nonneg (mul_nonneg hμ0.le (by linarith only [hμ0])) (mul_nonneg (sq_nonneg p) hY0.le)
     have k1 : μ * (1 + μ) * (p ^ 2 * Y) * Real.log (Y / p)
         ≤ μ * (1 + μ) * (p ^ 2 * Y) * (2 * Real.log (Y / q)) :=
       mul_le_mul_of_nonneg_left hlp2 hQ0
     have hcoef : 2 * (μ * (1 + μ)) ≤ 4 * s * r := by
-      have := mul_le_mul hμr (show 1 + μ ≤ 2 by linarith) (by linarith)
+      have := mul_le_mul hμr (show 1 + μ ≤ 2 by linarith only [hμ1]) (by linarith only [hμ0])
         (mul_nonneg hs0.le hr0.le)
-      linarith
+      linarith only [this]
     have k2 : 2 * (μ * (1 + μ)) * (p ^ 2 * Y * Real.log (Y / q))
         ≤ 4 * s * r * (p ^ 2 * Y * Real.log (Y / q)) := mul_le_mul_of_nonneg_right hcoef hPn
     have k3 : 4 * s * (r * (p ^ 2 * Y * Real.log (Y / q))) ≤ 4 * s * mainW Y p q :=
-      mul_le_mul_of_nonneg_left hA' (by linarith)
-    linarith
+      mul_le_mul_of_nonneg_left hA' (by linarith only [hs0])
+    linarith only [hS, e, k1, k2, k3]
   have hBig : (1 - 4 * s) * mainW Y p q ≤ ∫ u in (p * (1 + μ))..q, u * Y * Real.log (Y / u) := by
-    linarith
+    linarith only [hsplit, hSb]
   -- the block difference of the main term, from above
   have hT : Y * (mainW Y p q - mainW Y' p q) ≤ (1 + 2 * s) * ((Y - Y') * mainW Y p q) := by
     have iA : IntervalIntegrable (fun u : ℝ => u * Y * Real.log (Y / u))
@@ -462,18 +470,18 @@ theorem sw_block_lower {Y Y' μ r s ε' p q : ℝ}
       have hu0 : 0 < u := lt_of_lt_of_le hp0 hu.1
       have hdl : Real.log (Y / u) - Real.log (Y' / u) = Real.log (1 + μ) := by
         rw [Real.log_div hY0.ne' hu0.ne', Real.log_div hY'0.ne' hu0.ne', hY,
-          Real.log_mul hY'0.ne' (show (0 : ℝ) < 1 + μ by linarith).ne']
+          Real.log_mul hY'0.ne' (show (0 : ℝ) < 1 + μ by linarith only [hμ0]).ne']
         ring
       have hl1 : Real.log (1 + μ) ≤ μ := by
-        have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 1 + μ by linarith)
-        linarith
+        have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 1 + μ by linarith only [hμ0])
+        linarith only [this]
       have f1 : Y * u * Y' * (Real.log (Y / u) - Real.log (Y' / u)) ≤ Y * u * Y' * μ := by
         rw [hdl]
         exact mul_le_mul_of_nonneg_left hl1 (mul_nonneg (mul_nonneg hY0.le hu0.le) hY'0.le)
       have f2 : 0 ≤ Y * μ * Y' * (q - u) :=
-        mul_nonneg (mul_nonneg (mul_nonneg hY0.le hμ0.le) hY'0.le) (by linarith [hu.2])
+        mul_nonneg (mul_nonneg (mul_nonneg hY0.le hμ0.le) hY'0.le) (by linarith only [hu.2])
       have e3 : Y * q * Y = Y * q * (Y' * (1 + μ)) := by rw [← hY]
-      linarith
+      linarith only [f1, f2, e3]
     have hm : (∫ u in p..q, Y * (u * Y * Real.log (Y / u) - u * Y' * Real.log (Y' / u)))
         ≤ ∫ u in p..q, (Y - Y') * (u * Y * Real.log (Y / u) + Y * q) :=
       intervalIntegral.integral_mono_on hpq ((iA.sub iA').const_mul Y)
@@ -485,33 +493,33 @@ theorem sw_block_lower {Y Y' μ r s ε' p q : ℝ}
     have g : (q - p) * (Y * q) ≤ 2 * s * mainW Y p q := by
       have e : (q - p) * (Y * q) = r * (1 + r) * (p ^ 2 * Y) := by rw [hq]; ring
       have hP0 : 0 ≤ r * (1 + r) * (p ^ 2 * Y) :=
-        mul_nonneg (mul_nonneg hr0.le (by linarith)) (mul_nonneg (sq_nonneg p) hY0.le)
+        mul_nonneg (mul_nonneg hr0.le (by linarith only [hr0])) (mul_nonneg (sq_nonneg p) hY0.le)
       have g1 : r * (1 + r) * (p ^ 2 * Y) ≤ r * (1 + r) * (p ^ 2 * Y) * (s * Real.log (Y / q)) :=
         le_mul_of_one_le_right hP0 hL
       have hX0 : 0 ≤ r * (p ^ 2 * Y * Real.log (Y / q)) := mul_nonneg hr0.le hPn
       have g2 : s * (1 + r) * (r * (p ^ 2 * Y * Real.log (Y / q)))
           ≤ 2 * s * (r * (p ^ 2 * Y * Real.log (Y / q))) :=
-        mul_le_mul_of_nonneg_right (by nlinarith) hX0
+        mul_le_mul_of_nonneg_right (by nlinarith only [hs0, hr1]) hX0
       have g3 : 2 * s * (r * (p ^ 2 * Y * Real.log (Y / q))) ≤ 2 * s * mainW Y p q :=
-        mul_le_mul_of_nonneg_left hA' (by linarith)
-      linarith
-    have hYY'0 : 0 ≤ Y - Y' := by linarith
+        mul_le_mul_of_nonneg_left hA' (by linarith only [hs0])
+      linarith only [e, g1, g2, g3]
+    have hYY'0 : 0 ≤ Y - Y' := by linarith only [hY'Y]
     have := mul_le_mul_of_nonneg_left g hYY'0
-    linarith
+    linarith only [hm, this]
   -- the constant
   have hKLb : (1 - 8 * s) * (Y ^ 2 * (Y - Y')) ≤ Y' * KL := by
-    have k3 : (1 + μ) ^ 2 + 1 ≤ 4 * (1 + μ) := by nlinarith
+    have k3 : (1 + μ) ^ 2 + 1 ≤ 4 * (1 + μ) := by nlinarith only [hμ0, hμ1]
     have k4 : ε' * ((1 + μ) ^ 2 + 1) ≤ s * μ * (4 * (1 + μ)) :=
       mul_le_mul hεμ k3 (by positivity) (mul_nonneg hs0.le hμ0.le)
     have m1 : 0 ≤ 4 * s - 3 / 2 * μ - μ ^ 2 + 12 * s * μ + 8 * s * μ ^ 2 := by
       have a1 : μ * μ ≤ μ * s := mul_le_mul_of_nonneg_left hμs hμ0.le
-      have a2 : s * μ ≤ s * (1 / 40) := mul_le_mul_of_nonneg_left (by linarith) hs0.le
+      have a2 : s * μ ≤ s * (1 / 40) := mul_le_mul_of_nonneg_left (by linarith only [hμs, hs1]) hs0.le
       have a3 : 0 ≤ s * μ := mul_nonneg hs0.le hμ0.le
       have a4 : 0 ≤ s * μ * μ := mul_nonneg a3 hμ0.le
-      nlinarith
+      linarith only [a1, a2, a3, a4, hμs, hs0]
     have hb : (1 - 8 * s) * (μ * (1 + μ) ^ 2)
         ≤ 1 / 2 * ((1 + μ) ^ 2 - 1) - ε' * ((1 + μ) ^ 2 + 1) := by
-      nlinarith [k4, mul_nonneg hμ0.le m1]
+      linarith only [k4, mul_nonneg hμ0.le m1]
     have e1 : Y' * KL = Y' ^ 3 * (1 / 2 * ((1 + μ) ^ 2 - 1) - ε' * ((1 + μ) ^ 2 + 1)) := by
       rw [hKL, hY]; ring
     have e2 : (1 - 8 * s) * (Y ^ 2 * (Y - Y')) = Y' ^ 3 * ((1 - 8 * s) * (μ * (1 + μ) ^ 2)) := by
@@ -519,9 +527,9 @@ theorem sw_block_lower {Y Y' μ r s ε' p q : ℝ}
     rw [e1, e2]
     exact mul_le_mul_of_nonneg_left hb (pow_nonneg hY'0.le 3)
   -- the chain
-  have hYY'0 : 0 ≤ Y - Y' := by linarith
+  have hYY'0 : 0 ≤ Y - Y' := by linarith only [hY'Y]
   have hY'KL0 : 0 ≤ Y' * KL := le_trans
-    (mul_nonneg (by linarith) (mul_nonneg (sq_nonneg Y) hYY'0)) hKLb
+    (mul_nonneg (by linarith only [hs1]) (mul_nonneg (sq_nonneg Y) hYY'0)) hKLb
   have L1 : Y' * SI ≤ WD := by
     have := mul_le_mul_of_nonneg_left h1 hY'0.le
     rwa [← mul_assoc, mul_inv_cancel₀ hY'0.ne', one_mul] at this
@@ -534,22 +542,22 @@ theorem sw_block_lower {Y Y' μ r s ε' p q : ℝ}
     mul_le_mul_of_nonneg_left hBig hY'KL0
   have s4 : (1 - 8 * s) * (Y ^ 2 * (Y - Y')) * ((1 - 4 * s) * mainW Y p q)
       ≤ Y' * KL * ((1 - 4 * s) * mainW Y p q) :=
-    mul_le_mul_of_nonneg_right hKLb (mul_nonneg (by linarith) hA0)
+    mul_le_mul_of_nonneg_right hKLb (mul_nonneg (by linarith only [hs1]) hA0)
   have s5 : (1 - 20 * s) * (1 + 2 * s) * (Y ^ 2 * ((Y - Y') * mainW Y p q))
       ≤ (1 - 8 * s) * (Y ^ 2 * (Y - Y')) * ((1 - 4 * s) * mainW Y p q) := by
-    have hc : (1 - 20 * s) * (1 + 2 * s) ≤ (1 - 8 * s) * (1 - 4 * s) := by nlinarith
+    have hc : (1 - 20 * s) * (1 + 2 * s) ≤ (1 - 8 * s) * (1 - 4 * s) := by nlinarith only [hs0]
     have := mul_le_mul_of_nonneg_right hc
       (mul_nonneg (sq_nonneg Y) (mul_nonneg hYY'0 hA0))
-    linarith
+    linarith only [this]
   have s6 : (1 - 20 * s) * (Y ^ 2 * (Y * (mainW Y p q - mainW Y' p q)))
       ≤ (1 - 20 * s) * (1 + 2 * s) * (Y ^ 2 * ((Y - Y') * mainW Y p q)) := by
-    have := mul_le_mul_of_nonneg_left hT (mul_nonneg (by linarith : (0 : ℝ) ≤ 1 - 20 * s)
+    have := mul_le_mul_of_nonneg_left hT (mul_nonneg (by linarith only [hs1] : (0 : ℝ) ≤ 1 - 20 * s)
       (sq_nonneg Y))
-    linarith
+    linarith only [this]
   have hfin : Y ^ 3 * ((1 - 20 * s) * (mainW Y p q - mainW Y' p q)) ≤ Y ^ 3 * WD := by
     have := mul_le_mul_of_nonneg_left s1 (pow_nonneg hY0.le 3)
     rw [s2] at this
-    linarith
+    linarith only [this, s3, s4, s5, s6]
   rw [hW, ← hWD]
   exact le_of_mul_le_mul_left hfin (pow_pos hY0 3)
 
@@ -614,6 +622,7 @@ theorem sw_bottom {C Z p q : ℝ} (hC : 0 ≤ C) (hZ2 : 2 ≤ Z) (hp1 : 1 ≤ p)
 /-- **`SVWindowStatement` holds** (R1, R2, R4, R5 of run 66, with R4 from
 `svFixedBound_holds`): under RH, for `0 < B₁ < 1`, `RelVarAsympOn B₁ 1` gives `WindowAsymp θ`
 for every `0 < θ < 1 - B₁`. -/
+set_option maxHeartbeats 1000000 in
 theorem svWindow_holds : SVWindowStatement := by
   intro B₁ hB0 hB1 hRH hR θ hθ0 hθ r hr0 hr1 ε hε
   obtain ⟨C₀, hC₀⟩ := svFixedBound_holds hRH
@@ -639,7 +648,7 @@ theorem svWindow_holds : SVWindowStatement := by
     linarith
   obtain ⟨μ, hμdef⟩ : ∃ μ : ℝ, μ = s * r := ⟨_, rfl⟩
   have hμ0 : 0 < μ := by rw [hμdef]; exact mul_pos hs0 hr0
-  have hμ1 : μ ≤ 1 := by rw [hμdef]; nlinarith
+  have hμ1 : μ ≤ 1 := by rw [hμdef]; nlinarith only [hs1, hr1, hs0, hr0]
   obtain ⟨ε', hε'def⟩ : ∃ ε' : ℝ, ε' = s * μ := ⟨_, rfl⟩
   have hε'0 : 0 < ε' := by rw [hε'def]; exact mul_pos hs0 hμ0
   obtain ⟨X₁, hX₁⟩ := hR ε' hε'0
@@ -664,7 +673,7 @@ theorem svWindow_holds : SVWindowStatement := by
   have h128 : (0 : ℝ) < 128 * (C + 1) := by linarith
   have hc₄ : 0 < c₄ := by rw [hc₄def]; exact div_pos hε h128
   have hc4e : c₄ * (128 * (C + 1)) = ε := by rw [hc₄def]; exact div_mul_cancel₀ ε h128.ne'
-  have hcc : 64 * C * c₄ ≤ ε / 2 := by nlinarith [hc4e, hc₄.le]
+  have hcc : 64 * C * c₄ ≤ ε / 2 := by linarith only [hc4e, hc₄.le]
   have hsBβ : 0 < s * B₁ * β := mul_pos (mul_pos hs0 hB0) hβ0
   -- the conditions on `X`
   have e1 : ∀ᶠ X : ℝ in atTop, max X₁ 4 ≤ X ^ β :=
@@ -684,8 +693,8 @@ theorem svWindow_holds : SVWindowStatement := by
     Filter.eventually_atTop.mp (e1.and (e2.and (e3.and (e4.and (e5.and (e6.and e7))))))
   refine ⟨X₀, fun X hX h hh2 hhX => ?_⟩
   obtain ⟨p1, p2, p3, p4, p5, p6, p7⟩ := hX₀ X hX
-  have hX0 : 0 < X := by linarith
-  have hX1 : 1 ≤ X := by linarith
+  have hX0 : 0 < X := by linarith only [p7]
+  have hX1 : 1 ≤ X := by linarith only [p7]
   have p4' : Real.log X ^ 4 ≤ c₄ * X ^ (1 - β) := by
     rw [Real.rpow_natCast, Real.norm_eq_abs, Real.norm_eq_abs,
       abs_of_nonneg (Real.rpow_nonneg hX0.le _)] at p4
@@ -701,20 +710,20 @@ theorem svWindow_holds : SVWindowStatement := by
       _ = ε * X := by rw [hXX]
   -- the window
   obtain ⟨q, hqdef⟩ : ∃ q : ℝ, q = (1 + r) * h := ⟨_, rfl⟩
-  have hh0 : 0 < h := by linarith
-  have hh1 : 1 ≤ h := by linarith
-  have hhq : h ≤ q := by rw [hqdef]; nlinarith
-  have hq0 : 0 < q := by linarith
-  have hq2h : q ≤ 2 * h := by rw [hqdef]; nlinarith
-  have hc1 : (1 : ℝ) < 1 + μ := by linarith
+  have hh0 : 0 < h := by linarith only [hh2]
+  have hh1 : 1 ≤ h := by linarith only [hh2]
+  have hhq : h ≤ q := by rw [hqdef]; exact le_mul_of_one_le_left hh0.le (by linarith only [hr0])
+  have hq0 : 0 < q := by linarith only [hh0, hhq]
+  have hq2h : q ≤ 2 * h := by rw [hqdef]; nlinarith only [hr1, hh0]
+  have hc1 : (1 : ℝ) < 1 + μ := by linarith only [hμ0]
   have hqμ : q * (1 + μ) ≤ 4 * h := by
-    have h14 := mul_le_mul (show 1 + r ≤ 2 by linarith) (show 1 + μ ≤ 2 by linarith)
-      (by linarith) (by norm_num)
+    have h14 := mul_le_mul (show 1 + r ≤ 2 by linarith only [hr1]) (show 1 + μ ≤ 2 by linarith only [hμ1])
+      (by linarith only [hμ0]) (by norm_num)
     rw [hqdef]
-    nlinarith [mul_le_mul_of_nonneg_right h14 hh0.le]
+    linarith only [mul_le_mul_of_nonneg_right h14 hh0.le]
   have hXβ4 : 4 ≤ X ^ β := le_trans (le_max_right _ _) p1
   have hXβX₁ : X₁ ≤ X ^ β := le_trans (le_max_left _ _) p1
-  have hXβ0 : 0 < X ^ β := by linarith
+  have hXβ0 : 0 < X ^ β := by linarith only [hXβ4]
   have hXβle : X ^ β ≤ X := Real.rpow_le_self_of_one_le hX1 hβ1.le
   have hpow : 4 * X ^ θ ≤ X ^ (β * (1 - B₁)) := by
     have e : X ^ (β * (1 - B₁)) = X ^ (β * (1 - B₁) - θ) * X ^ θ := by
@@ -726,24 +735,24 @@ theorem svWindow_holds : SVWindowStatement := by
     have k1 : X ^ (β * (1 - B₁)) ≤ Y ^ (1 - B₁) := by
       rw [Real.rpow_mul hX0.le]
       exact Real.rpow_le_rpow (Real.rpow_nonneg hX0.le _) hY h1B.le
-    have k2 : 4 * h ≤ 4 * X ^ θ := by linarith
-    linarith
+    have k2 : 4 * h ≤ 4 * X ^ θ := by linarith only [hhX]
+    linarith only [hqμ, k2, hpow, k1]
   -- the blocks
-  have hratio : 1 ≤ X / X ^ β := by rw [le_div_iff₀ hXβ0]; linarith
+  have hratio : 1 ≤ X / X ^ β := by rw [le_div_iff₀ hXβ0]; linarith only [hXβle]
   obtain ⟨N, hN1, hN2⟩ := exists_nat_pow_near hratio hc1
-  have hcN0 : 0 < (1 + μ) ^ N := pow_pos (by linarith) N
+  have hcN0 : 0 < (1 + μ) ^ N := pow_pos (by linarith only [hμ0]) N
   obtain ⟨Z, hZdef⟩ : ∃ Z : ℝ, Z = X / (1 + μ) ^ N := ⟨_, rfl⟩
   have hZX : Z * (1 + μ) ^ N = X := by rw [hZdef]; exact div_mul_cancel₀ X hcN0.ne'
   have hZβ : X ^ β ≤ Z := by
     rw [hZdef, le_div_iff₀ hcN0]
     have := (le_div_iff₀ hXβ0).mp hN1
-    linarith
+    linarith only [this]
   have hZup : Z ≤ (1 + μ) * X ^ β := by
     rw [hZdef, div_le_iff₀ hcN0]
     have := (div_lt_iff₀ hXβ0).mp hN2
     rw [pow_succ] at this
-    linarith
-  have hZ0 : 0 < Z := by linarith
+    linarith only [this]
+  have hZ0 : 0 < Z := by linarith only [hZβ, hXβ0]
   have hZleX : Z ≤ X := by rw [hZdef]; exact div_le_self hX0.le (one_le_pow₀ hc1.le)
   have hblock : ∀ k : ℕ, k < N →
       (winJ (Z * (1 + μ) ^ (k + 1)) h q - winJ (Z * (1 + μ) ^ k) h q
@@ -758,14 +767,14 @@ theorem svWindow_holds : SVWindowStatement := by
     have hck : 1 ≤ (1 + μ) ^ k := one_le_pow₀ hc1.le
     have hY'β : X ^ β ≤ Y' := by
       rw [hY'def]; exact le_trans hZβ (le_mul_of_one_le_right hZ0.le hck)
-    have hY'0 : 0 < Y' := by linarith
+    have hY'0 : 0 < Y' := by linarith only [hY'β, hXβ0]
     have hY'Y : Y' ≤ Y := by rw [hY]; exact le_mul_of_one_le_right hY'0.le hc1.le
     have hYβ : X ^ β ≤ Y := le_trans hY'β hY'Y
-    have hY0 : 0 < Y := by linarith
-    have hY'1 : 1 ≤ Y' := by linarith
+    have hY0 : 0 < Y := by linarith only [hY'0, hY'Y]
+    have hY'1 : 1 ≤ Y' := by linarith only [hY'β, hXβ4]
     have hqY' : q ≤ Y' :=
       le_trans (le_mul_of_one_le_right hq0.le hc1.le)
-        (le_trans (hYq Y' hY'β) (Real.rpow_le_self_of_one_le hY'1 (by linarith)))
+        (le_trans (hYq Y' hY'β) (Real.rpow_le_self_of_one_le hY'1 (by linarith only [hB0])))
     -- `s log(Y/q) ≥ 1`
     have hL : 1 ≤ s * Real.log (Y / q) := by
       have hqYB : q ≤ Y ^ (1 - B₁) :=
@@ -779,7 +788,7 @@ theorem svWindow_holds : SVWindowStatement := by
       have k1 := mul_le_mul_of_nonneg_left hlq hs0.le
       have k2 := mul_le_mul_of_nonneg_left hlY (mul_nonneg hs0.le hB0.le)
       rw [Real.log_div hY0.ne' hq0.ne']
-      linarith
+      linarith only [k1, k2, p3']
     -- the ranges of `δ`
     have hYpow : Y ^ (1 - B₁) = Y ^ (-B₁) * Y := by
       rw [show (1 : ℝ) - B₁ = -B₁ + 1 by ring, Real.rpow_add hY0, Real.rpow_one]
@@ -789,15 +798,15 @@ theorem svWindow_holds : SVWindowStatement := by
       rw [hYpow] at k1
       have k2 : Y ^ (-B₁) * Y = Y ^ (-B₁) * Y' * (1 + μ) := by rw [hY]; ring
       rw [k2] at k1
-      exact le_of_mul_le_mul_right k1 (by linarith)
+      exact le_of_mul_le_mul_right k1 (by linarith only [hμ0])
     have hYinv : Y⁻¹ ≤ h / Y := by
       rw [div_eq_mul_inv]
       exact le_mul_of_one_le_left (inv_nonneg.mpr hY0.le) hh1
     have hY'inv : Y'⁻¹ ≤ h / Y := by
       rw [le_div_iff₀ hY0, hY, ← mul_assoc, inv_mul_cancel₀ hY'0.ne', one_mul]
-      linarith
+      linarith only [hμ1, hh2]
     have hBneg : Y ^ (-B₁) ≤ Y' ^ (-B₁) :=
-      Real.rpow_le_rpow_of_nonpos hY'0 hY'Y (by linarith)
+      Real.rpow_le_rpow_of_nonpos hY'0 hY'Y (by linarith only [hB0])
     have hIY : ∀ δ ∈ Set.Icc (h / Y) (q / Y'),
         |relVar Y δ - 1 / 2 * δ * Y ^ 2 * Real.log (1 / δ)|
           ≤ ε' * δ * Y ^ 2 * Real.log (1 / δ) := fun δ hδ =>
@@ -821,100 +830,101 @@ theorem svWindow_holds : SVWindowStatement := by
       (c := 1 + μ) (κ := 1 - 20 * s) N (fun k hk => (hblock k hk).2)
   rw [hZX] at hup0 hlo0
   -- the bottom and the top
-  have hZ2 : 2 ≤ Z := by linarith
+  have hZ2 : 2 ≤ Z := by linarith only [hZβ, hXβ4]
   have hqZ : q ≤ Z :=
     le_trans (le_mul_of_one_le_right hq0.le hc1.le)
-      (le_trans (hYq Z hZβ) (Real.rpow_le_self_of_one_le (by linarith) (by linarith)))
+      (le_trans (hYq Z hZβ) (Real.rpow_le_self_of_one_le (by linarith only [hZβ, hXβ4])
+        (by linarith only [hB0])))
   have hhZ : h ≤ Z := le_trans hhq hqZ
   have hqX : q ≤ X := le_trans hqZ hZleX
-  have hqh : 0 ≤ q - h := by linarith
+  have hqh : 0 ≤ q - h := by linarith only [hhq]
   have hJZ0 : 0 ≤ winJ Z h q :=
     intervalIntegral.integral_nonneg hhq (fun u _ => contVar_nonneg hZ0.le u)
   have hTZ0 : 0 ≤ mainW Z h q := by
     have := mainInt_ge hZ0 hh0 hhq hqZ
-    have hl : 0 ≤ Real.log (Z / q) := Real.log_nonneg (by rw [le_div_iff₀ hq0]; linarith)
+    have hl : 0 ≤ Real.log (Z / q) := Real.log_nonneg (by rw [le_div_iff₀ hq0]; linarith only [hqZ])
     exact le_trans (mul_nonneg hqh (mul_nonneg (mul_nonneg hh0.le hZ0.le) hl)) this
   obtain ⟨D₀, hD₀⟩ : ∃ D₀ : ℝ, D₀ = (q - h) * h * X * Real.log X := ⟨_, rfl⟩
   have hD₀0 : 0 ≤ D₀ := by
     rw [hD₀]
-    exact mul_nonneg (mul_nonneg (mul_nonneg hqh hh0.le) hX0.le) (by linarith)
-  have hZ2X : Z ≤ 2 * X ^ β := by nlinarith
+    exact mul_nonneg (mul_nonneg (mul_nonneg hqh hh0.le) hX0.le) (by linarith only [p6])
+  have hZ2X : Z ≤ 2 * X ^ β := by nlinarith only [hZup, hμ1, hXβ0]
   -- the top
   have hTX2 : mainW X h q ≤ 2 * D₀ := by
-    have hTX := mainInt_le hX0 hh0 hhq (by linarith : h ≤ X)
+    have hTX := mainInt_le hX0 hh0 hhq (by linarith only [hhq, hqX] : h ≤ X)
     have hlXh : Real.log (X / h) ≤ Real.log X :=
       Real.log_le_log (div_pos hX0 hh0) (div_le_self hX0.le hh1)
-    have hlXh0 : 0 ≤ Real.log (X / h) := Real.log_nonneg (by rw [le_div_iff₀ hh0]; linarith)
+    have hlXh0 : 0 ≤ Real.log (X / h) := Real.log_nonneg (by rw [le_div_iff₀ hh0]; linarith only [hhq, hqX])
     have k : q * X * Real.log (X / h) ≤ (2 * h) * X * Real.log X :=
       mul_le_mul (mul_le_mul_of_nonneg_right hq2h hX0.le) hlXh hlXh0
-        (mul_nonneg (by linarith) hX0.le)
+        (mul_nonneg (by linarith only [hh0]) hX0.le)
     have := mul_le_mul_of_nonneg_left k hqh
     rw [hD₀]
     change mainW X h q ≤ _ at hTX
-    linarith
+    linarith only [hTX, this]
   -- the main term of the bottom block
   have hTZb : mainW Z h q ≤ ε / 2 * D₀ := by
     have hTZ := mainInt_le hZ0 hh0 hhq hhZ
     have hlZh : Real.log (Z / h) ≤ Real.log X :=
       Real.log_le_log (div_pos hZ0 hh0) (le_trans (div_le_self hZ0.le hh1) hZleX)
-    have hlZh0 : 0 ≤ Real.log (Z / h) := Real.log_nonneg (by rw [le_div_iff₀ hh0]; linarith)
+    have hlZh0 : 0 ≤ Real.log (Z / h) := Real.log_nonneg (by rw [le_div_iff₀ hh0]; linarith only [hhZ])
     have k1 : q * Z * Real.log (Z / h) ≤ (2 * h) * (2 * X ^ β) * Real.log X :=
-      mul_le_mul (mul_le_mul hq2h hZ2X hZ0.le (by linarith)) hlZh hlZh0
-        (mul_nonneg (by linarith) (by linarith))
+      mul_le_mul (mul_le_mul hq2h hZ2X hZ0.le (by linarith only [hh0])) hlZh hlZh0
+        (mul_nonneg (by linarith only [hh0]) (by linarith only [hXβ0]))
     have k3 : h * Real.log X * (4 * X ^ β) ≤ h * Real.log X * (ε / 2 * X) :=
-      mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg hh0.le (by linarith))
+      mul_le_mul_of_nonneg_left (by linarith only [hk8]) (mul_nonneg hh0.le (by linarith only [p6]))
     have hq4 : q * Z * Real.log (Z / h) ≤ ε / 2 * (h * X * Real.log X) := by
       have e : (2 * h) * (2 * X ^ β) * Real.log X = h * Real.log X * (4 * X ^ β) := by ring
-      linarith
+      linarith only [k1, e, k3]
     have := mul_le_mul_of_nonneg_left hq4 hqh
     rw [hD₀]
     change mainW Z h q ≤ _ at hTZ
-    linarith
+    linarith only [hTZ, this]
   -- the variance of the bottom block
   have hJZb : winJ Z h q ≤ ε / 2 * D₀ := by
     have hJZ := sw_bottom hC0 hZ2 hh1 hhq hqZ (fun l hl1 hlZ => hCJ Z hZ2 l hl1 hlZ)
     have hlog2Z : Real.log (2 * Z) ≤ 2 * Real.log X := by
-      have k1 : 2 * Z ≤ X ^ 2 := by nlinarith
-      have k2 := Real.log_le_log (by linarith) k1
+      have k1 : 2 * Z ≤ X ^ 2 := by nlinarith only [hZleX, p7, hZ0]
+      have k2 := Real.log_le_log (by linarith only [hZ0]) k1
       rw [Real.log_pow] at k2
       push_cast at k2
-      linarith
-    have hlog2Z0 : 0 ≤ Real.log (2 * Z) := Real.log_nonneg (by linarith)
+      linarith only [k2]
+    have hlog2Z0 : 0 ≤ Real.log (2 * Z) := Real.log_nonneg (by linarith only [hZ2])
     have hL4 : Real.log (2 * Z) ^ 4 ≤ (2 * Real.log X) ^ 4 := pow_le_pow_left₀ hlog2Z0 hlog2Z 4
     have hb1 : C * q * Z * Real.log (2 * Z) ^ 4 ≤ C * (2 * h) * (2 * X ^ β) * (2 * Real.log X) ^ 4 :=
       sw_mul4_le hC0 hq0.le hZ0.le (by positivity) le_rfl hq2h hZ2X hL4
     have hb3 : C * (2 * h) * (2 * X ^ β) * (16 * Real.log X ^ 4)
         ≤ C * (2 * h) * (2 * X ^ β) * (16 * (c₄ * X ^ (1 - β))) :=
-      mul_le_mul_of_nonneg_left (by linarith)
-        (mul_nonneg (mul_nonneg hC0 (by linarith)) (by linarith))
+      mul_le_mul_of_nonneg_left (by linarith only [p4'])
+        (mul_nonneg (mul_nonneg hC0 (by linarith only [hh0])) (by linarith only [hXβ0]))
     have hb4 : C * (2 * h) * (2 * X ^ β) * (16 * (c₄ * X ^ (1 - β)))
         = 64 * C * c₄ * h * (X ^ β * X ^ (1 - β)) := by ring
     rw [hXX] at hb4
     have hb5 : 64 * C * c₄ * h * X ≤ ε / 2 * h * X :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hcc hh0.le) hX0.le
     have hb6 : ε / 2 * h * X ≤ ε / 2 * h * X * Real.log X :=
-      le_mul_of_one_le_right (mul_nonneg (mul_nonneg (by linarith) hh0.le) hX0.le) p6
+      le_mul_of_one_le_right (mul_nonneg (mul_nonneg (by linarith only [hε]) hh0.le) hX0.le) p6
     have hb2 : (2 * Real.log X) ^ 4 = 16 * Real.log X ^ 4 := by ring
     have hchain : C * q * Z * Real.log (2 * Z) ^ 4 ≤ ε / 2 * h * X * Real.log X := by
       rw [hb2] at hb1
-      linarith
+      linarith only [hb1, hb3, hb4, hb5, hb6]
     have := mul_le_mul_of_nonneg_left hchain hqh
     rw [hD₀]
-    linarith
+    linarith only [hJZ, this]
   -- the conclusion
   rw [← hqdef]
   show |winJ X h q - mainW X h q| ≤ ε * (r * h) * h * X * Real.log X
   have heD : ε * (r * h) * h * X * Real.log X = ε * D₀ := by rw [hD₀, hqdef]; ring
   have hTX0 : 0 ≤ mainW X h q := by
     have := mainInt_ge hX0 hh0 hhq hqX
-    have hl : 0 ≤ Real.log (X / q) := Real.log_nonneg (by rw [le_div_iff₀ hq0]; linarith)
+    have hl : 0 ≤ Real.log (X / q) := Real.log_nonneg (by rw [le_div_iff₀ hq0]; linarith only [hqX])
     exact le_trans (mul_nonneg hqh (mul_nonneg (mul_nonneg hh0.le hX0.le) hl)) this
   have f1 : 20 * s * mainW X h q ≤ 20 * s * (2 * D₀) :=
-    mul_le_mul_of_nonneg_left hTX2 (by linarith)
+    mul_le_mul_of_nonneg_left hTX2 (by linarith only [hs0])
   have f2 : 0 ≤ s * mainW Z h q := mul_nonneg hs0.le hTZ0
-  have f3 : 40 * s * D₀ ≤ ε / 2 * D₀ := mul_le_mul_of_nonneg_right (by linarith) hD₀0
+  have f3 : 40 * s * D₀ ≤ ε / 2 * D₀ := mul_le_mul_of_nonneg_right (by linarith only [hsε]) hD₀0
   rw [heD, abs_le]
-  constructor <;> linarith
+  constructor <;> linarith only [hup0, hlo0, hJZb, hJZ0, hTZb, hTZ0, f1, f2, f3]
 
 /-! ## The converse of the backbone on known inputs -/
 
