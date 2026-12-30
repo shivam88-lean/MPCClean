@@ -28,8 +28,10 @@ the rest as two Props:
 * `ContVarNearOneStatement`: `ContVarAsymp`'s asymptotic for `1 ≤ h ≤ 2`. No hypothesis about
   `ζ` is needed: a window of length at most `2` holds at most two consecutive integers `n + 1`,
   `n + 2`, and `Λ(n + 1)Λ(n + 2) ≠ 0` forces one of them to be a power of `2`, so the pair sum is
-  `O(log³ X)`; with `∑ Λ² ~ X log X` this gives `J(X, h) = hX log X + o(X log X)`. NOT proved
-  here.
+  `O(log² X)` (the even member contributes `log 2`); with `∑ Λ² ~ X log X` this gives
+  `J(X, h) = hX log X + o(X log X)`. Not proved here; proved in run 67 (`contVarNearOne_holds`,
+  `SVNearOne.lean`, with the cruder `O(X)` bound on the pair sum), so `SVWindowStatement` alone
+  gives `SVRelToFixedStatement` (`svRelToFixed_of_window`).
 
 PROVED here (no hypothesis about `ζ`):
 
@@ -344,15 +346,19 @@ while `h ≥ 1 + μ` and `(1 + r)(1 + μ)h ≤ Y^(1-B₁)`, with `μ = rε₀` a
 Lemma 6, eq. (6.20), read through OCR; quoted in Chan, arXiv math/0206292, eq. (3)), which is
 `o(uX log X)` at `Y₀` because `θ < 1 - B₁`. RH enters only through R4. Deriving R4 from
 `saffariVaughanBound_holds` alone (`δ ≤ 1`) leaves `y ≲ 2u` to Chebyshev's bound, enough only for
-`θ < 1/2`; the general case needs von Koch's bound (`vonKoch_holds`) there. -/
+`θ < 1/2`; the general case needs von Koch's bound (`vonKoch_holds`) there. Run 67 proves R4
+under RH in a weaker form that suffices for R5, `J(Y, l) ≤ C l Y log⁴(2Y)` for `Y ≥ 2` and
+`1 ≤ l ≤ Y` (`svFixedBound_holds`, `SVFixedBound.lean`). R2 and R5 are not formalized, so this
+statement is still an unproved input. -/
 def SVWindowStatement : Prop :=
   ∀ B₁ : ℝ, 0 < B₁ → B₁ < 1 → RiemannHypothesis → RelVarAsympOn B₁ 1 →
     ∀ θ : ℝ, 0 < θ → θ < 1 - B₁ → WindowAsymp θ
 
-/-- STATEMENT, elementary, not proved here: `ContVarAsymp`'s asymptotic on `1 ≤ h ≤ 2`, with no
+/-- STATEMENT, elementary, not proved in this file; proved in run 67 (`contVarNearOne_holds`,
+`SVNearOne.lean`): `ContVarAsymp`'s asymptotic on `1 ≤ h ≤ 2`, with no
 hypothesis about `ζ`. A window `(y, y + h]` with `h ≤ 2` holds at most the two integers
 `n + 1, n + 2` (`n = ⌊y⌋`), and `Λ(n + 1)Λ(n + 2) ≠ 0` forces one of them to be a power of `2`, so
-`∑_{n ≤ X} Λ(n + 1)Λ(n + 2) = O(log³ X)`; with `∑_{n ≤ X} Λ(n)² ~ X log X` and `ψ(X) = O(X)` this
+`∑_{n ≤ X} Λ(n + 1)Λ(n + 2) = O(log² X)`; with `∑_{n ≤ X} Λ(n)² ~ X log X` and `ψ(X) = O(X)` this
 gives `J(X, h) = hX log X + o(X log X)`, and `hX log h = O(X)`. (For `h > 2` the pairs
 `Λ(n)Λ(n + 2)` enter and this argument fails; a sieve upper bound would cover bounded `h`, but it
 is not needed here.) -/

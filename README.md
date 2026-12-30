@@ -936,7 +936,7 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `SVWindowStatement` (under RH, (9.1) for `X^(-1) ≤ δ ≤ X^(-B₁)` gives the window asymptotic
   `∫_h^{(1+r)h} J(X, u) du = ∫_h^{(1+r)h} uX log(X/u) du + o(rh·hX log X)` for `2 ≤ h ≤ X^θ`,
   `θ < 1 - B₁`; not in the sources in this range) and `ContVarNearOneStatement` (`1 ≤ h ≤ 2`,
-  elementary). Proved: they give `SVRelToFixedStatement` (`svRelToFixed_of_steps`) and, with run
+  elementary; proved in run 67, `SVNearOne.lean`). Proved: they give `SVRelToFixedStatement` (`svRelToFixed_of_steps`) and, with run
   65's inputs, `GMDirectStatement` (`gmDirect_of_window`). The reduction is lossless
   (`SVRelToFixedStatement` gives `SVWindowStatement` back by integration), so `SVWindowStatement`
   carries all the analytic content of the link. Classical technique, only formalized.
@@ -945,6 +945,21 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   inner and outer rectangle bounds by `Y⁻¹ ∫_p^q (J(Y, u) - J(Y', u)) du` and
   `Y'⁻¹ ∫_p^q (J(Y, u) - J(Y', u)) du` (`sector_lower`, `sector_upper`), with no hypothesis about
   `ζ`. Tools for a future proof of `SVWindowStatement`.
+- `MPCClean/SVNearOne.lean`: run 67, angle 16. `ContVarNearOneStatement` proved with no hypothesis
+  about `ζ` (`contVarNearOne_holds`): `Λ(m) ≤ log 2` for even `m`, so
+  `Λ(n + 1)Λ(n + 2) ≤ log 2 · (Λ(n + 1) + Λ(n + 2))` (`lamS_mul_succ_le`); for `1 ≤ h ≤ 2` the unit
+  term is `(2 - h)(Λ(n+1) - h)² + (h - 1)(Λ(n+1) + Λ(n+2) - h)²` (`unitTerm_near_one`), which gives a
+  closed form for `J(N, h)` (`contVar_near_one_eq`) and `|J(N, h) - h ∑_{m≤N} Λ(m)²| ≤ nearC (N + 1)`
+  (`contVar_near_one_sub_le`); then `∑ Λ² ~ N log N` and the floor sandwich. So
+  `SVWindowStatement → SVRelToFixedStatement` (`svRelToFixed_of_window`) and `GMThm7DirectStatement`,
+  `SVWindowStatement` and `MontgomerySmallAlphaStatement` give `GMDirectStatement`
+  (`gmDirect_of_window_nearOne`). Elementary, only formalized.
+- `MPCClean/SVFixedBound.lean`: run 67, angle 16, R4 of `SVWindowStatement`'s route. Under RH,
+  `J(Y, l) ≤ C l Y log⁴(2Y)` for `Y ≥ 2` and `1 ≤ l ≤ Y` (`svFixedBound_holds`), weaker than
+  Saffari–Vaughan's `l Y log²(2Y/l)` and enough for R5: von Koch's bound on the bottom block
+  (`fb_contVar_crude`), `sector_lower` with the Saffari–Vaughan relative bound on one dyadic block
+  (`fb_window_step`), telescoping (`fb_window_uniform`) and R3′. Classical, only formalized. R2 and R5
+  are not formalized.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
