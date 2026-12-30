@@ -94,3 +94,4 @@ import MPCClean.SVSector
 import MPCClean.SVNearOne
 import MPCClean.SVFixedBound
 import MPCClean.BarrierL2
+import MPCClean.SVWindow

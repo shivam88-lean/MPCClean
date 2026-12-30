@@ -972,6 +972,19 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   does not (`not_forall_allShiftL2_imp_avgPairBound`, witness `l2Model`). Elementary and standard; it
   says why Parseval and Bessel bounds on minor arcs fall short by a factor `H`, and does not touch
   whether `AvgPairHyp η` holds.
+- `MPCClean/SVWindow.lean`: run 69, angle 16, R2 and R5 of `SVWindowStatement`'s route, so
+  `SVWindowStatement` is a theorem (`svWindow_holds`; RH enters only through R4,
+  `svFixedBound_holds`). R2 on one block `Y = (1 + μ)Y'` (`sw_block_upper`, `sw_block_lower`): the
+  outer and inner sectors of `sector_lower` and `sector_upper`, the substitution `u = δY`
+  (`sw_subst`) and `mainInt_le`, `mainInt_ge` give
+  `(1 - 20s) ΔmainW ≤ winJ Y - winJ Y' ≤ (1 + 20s) ΔmainW` when `μ ≤ sr`, `ε' ≤ sμ`,
+  `s ≤ 1/40` and `s log(Y/q) ≥ 1` (the upper bound needs no log condition). The bounds are differences
+  of `mainW`, so R5 is an exact telescope (`sw_tele_upper`, `sw_tele_lower`) from a bottom
+  `Z ∈ [X^β, (1 + μ)X^β)` (`exists_nat_pow_near`), with the bottom block bounded by R4
+  (`sw_bottom`). So the converse of the backbone rests on `GMThm7DirectStatement` and
+  `MontgomerySmallAlphaStatement` only (`gmDirect_of_known`, `avgPairHyp_of_fNearOne_known`).
+  Classical (Saffari–Vaughan 1977, Part II, §6), only formalized; it does not touch whether
+  `AvgPairHyp η` holds.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
