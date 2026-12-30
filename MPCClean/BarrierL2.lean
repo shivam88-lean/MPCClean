@@ -20,13 +20,14 @@ shift `h`. This file says which `ℓ²` bounds reach the criterion.
 * **Q5a′, a standard conjecture meets it** (`topL2Small_hl_of_hlPairUniform`,
   `topL2Small_hl_of_chanTPC`). A uniform Hardy–Littlewood error `C N^κ` (`HLPairUniform κ`) with
   `0 ≤ κ`, `β < 1`, `β + κ ≤ 1` gives `TopL2Small hlErr β`, so Chan's TPC (open) gives it for every
-  `β < 1/2`. The `ℓ²` criterion is therefore no stronger than RH plus TPC, like the `ℓ¹` one.
+  `β < 1/2`, with no RH; with RH it gives `AvgPairHyp η` for every `0 < η < 1`, as in the `ℓ¹`
+  case.
 * **Q5c, a mean square over ALL shifts has a sharp threshold** (`AllShiftL2`,
   `topL2Small_of_allShiftL2`, `avgPairBound_of_allShiftL2`, `l2Model`, `sum_sq_l2Model`,
   `allShiftL2_l2Model`, `weightedSum_congr`, `not_avgPairBound_l2Model`,
   `not_forall_allShiftL2_imp_avgPairBound`). `AllShiftL2 E γ` says
   `∑_{1≤h≤x} E(x, h)² ≤ C x^(2-γ)` for large `x`: a mean square over every shift up to `x`, the form
-  Parseval's identity gives for a minor-arc piece. For `η > 0`: if `η/(1+η) ≤ γ`, it gives
+  Bessel's inequality (Parseval restricted to those `h`) gives for a minor-arc piece. For `η > 0`: if `η/(1+η) ≤ γ`, it gives
   `AvgPairBound E η`; if `γ < η/(1+η)`, it does not. The witness `l2Model`, equal to `x^(1-δ)` on
   `h ≤ x^(η/(1+η))` and `0` beyond, with `δ = (γ + η/(1+η))/2`, satisfies `AllShiftL2 _ γ` and agrees
   with `powModel δ` on the shifts the weighted sum sees, so it fails `AvgPairBound _ η`. On the power
@@ -47,15 +48,16 @@ localised bound used by Mikawa and by Matomäki–Radziwiłł–Tao (arXiv 1707.
 `∑_{|h-h₀|≤H} |R_𝔪(h)|² ≪ H ∫_𝔪 |S(α)|² ∫_{𝔪∩[α±1/(2H)]} |S(β)|² dβ dα`, has the same floor: cutting
 the circle into arcs of length `1/(2H)` and applying Cauchy–Schwarz shows its right side is at least
 `(1/2)(∫_𝔪 |S|²)²`. The target `TopL2Small` level at `H = x^β` is `ε² x² log² x / H`, so every such
-absolute-value bound falls short by a factor of at least `H/ε²`. What is missing is cancellation in
+absolute-value bound falls short, heuristically, by a factor `≫ H/ε²` (the target is the right level
+for `R_𝔪` only if the major arcs give `𝔖(h)(x - h)` to the same accuracy). What is missing is cancellation in
 the off-diagonal form `∫∫ f(α) f(α′) ŵ_H(α - α′)` with `f = 1_𝔪 |S|²`, that is, phase information,
-not only localisation in `h`. For the all-shift form the shortfall is unconditional: the pair sums
+not only localisation in `h`. For `hlErr` itself, over all shifts, the failure is unconditional: the pair sums
 over all `h ≤ x` add up to `(ψ(x)² - ∑_{n≤x} Λ(n)²)/2`, so with the singular-series average
 (`singSeriesAvgWeak_holds`) and the prime number theorem,
 `∑_{1≤h≤x} hlErr x h = x(ψ(x) - x) + (ψ(x) - x)²/2 + o(x log x)`; Littlewood's
 `ψ(x) - x = Ω₊(x^(1/2) log log log x)` and Cauchy–Schwarz then give
 `∑_{1≤h≤x} hlErr(x, h)² = Ω(x² (log log log x)²)`, and `AllShiftL2 hlErr γ` for some `γ > -1` would
-give `ψ(x) - x ≪ x^((1-γ)/2)`. Known minor-arc input: Li–Liu (arXiv 2610.26756, Theorem 1), under a
+give `ψ(x) - x ≪ x^((1-γ)/2)`, non-trivial for `-1 < γ < 0`; `γ` close to `0⁻` would give RH. Known minor-arc input: Li–Liu (arXiv 2610.26756, Theorem 1), under a
 quasi-GRH `Re ρ ≤ Θ` with `1/2 ≤ Θ < 11/12`, bound the fourth moment of a smoothed prime sum over
 `𝔪(X^κ)`, `κ = κ(Θ) ∈ (4/9, 9/20)`, by `X^(5/2)(log X)^100`: on the `AllShiftL2` scale, every
 `γ < -1/2` for that minor-arc piece.
@@ -391,7 +393,7 @@ theorem not_avgPairBound_l2Model {η δ : ℝ} (hη : 0 < η) (hδ : δ < η / (
 /-- **Q5c**, the negative side: for `η > 0` and every `γ < η/(1+η)` (negative `γ` included), it is
 false that every `E` with `AllShiftL2 E γ` satisfies `AvgPairBound E η`. The witness is
 `l2Model (η/(1+η)) δ` with `δ = (γ + η/(1+η))/2`. With `avgPairBound_of_allShiftL2`, the threshold
-for all-shift mean squares is exactly `γ = η/(1+η)`. -/
+for all-shift mean squares is exactly `γ = η/(1+η)` on the power scale. -/
 theorem not_forall_allShiftL2_imp_avgPairBound {γ η : ℝ} (hη : 0 < η) (hγ : γ < η / (1 + η)) :
     ¬ ∀ E : ℕ → ℕ → ℝ, AllShiftL2 E γ → AvgPairBound E η := by
   intro h

@@ -960,6 +960,18 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`fb_contVar_crude`), `sector_lower` with the Saffari–Vaughan relative bound on one dyadic block
   (`fb_window_step`), telescoping (`fb_window_uniform`) and R3′. Classical, only formalized. R2 and R5
   are not formalized.
+- `MPCClean/BarrierL2.lean`: run 68, angle 15, Q5: the `ℓ²` form of the core barrier.
+  `TopL2Small E β` (`∑_{1≤h≤x^β} E(x, h)² ≤ ε² x^(2-β) log² x` eventually, for every `ε > 0`) gives
+  `TopL1Small E β` by Cauchy–Schwarz (`topL1Small_of_topL2Small`), so under RH, for
+  `η/(1+η) ≤ β < 1/2`, `TopL2Small hlErr β` gives `AvgPairHyp η` and `F ≈ 1` on `[1, 1 + η']`
+  (`avgPairHyp_of_topL2Small_hl`, `fNearOne_of_topL2Small_hl`). A uniform Hardy–Littlewood error
+  meets it: `HLPairUniform κ` with `β + κ ≤ 1` gives `TopL2Small hlErr β`, so Chan's TPC (open) gives
+  it for every `β < 1/2` (`topL2Small_hl_of_hlPairUniform`, `topL2Small_hl_of_chanTPC`). For mean
+  squares over all shifts `1 ≤ h ≤ x`, `AllShiftL2 E γ` (`≤ C x^(2-γ)`), the threshold is sharp: for
+  `η > 0`, `γ ≥ η/(1+η)` gives `AvgPairBound E η` (`avgPairBound_of_allShiftL2`) and `γ < η/(1+η)`
+  does not (`not_forall_allShiftL2_imp_avgPairBound`, witness `l2Model`). Elementary and standard; it
+  says why Parseval and Bessel bounds on minor arcs fall short by a factor `H`, and does not touch
+  whether `AvgPairHyp η` holds.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
