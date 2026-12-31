@@ -7,36 +7,36 @@ import MPCClean.MeanSquare
 /-!
 # Upper bounds for long averages of `F(α)` past `α = 1` (run 71, angle 4)
 
-Carneiro–Milinovich–Ramos (arXiv 2310.01913, Theorem 1 and Corollary 2) prove under RH that for
-`b ≥ 1`, `ε > 0` and all long enough windows `ℓ`,
-`(1/ℓ) ∫_b^{b+ℓ} F(α, T) dα < C₁ + ε + o(1)` with `C₁ < 1.3208`. Their argument (Lemma 7):
-`F ≥ 0`, a continuous majorant of the window whose inverse Fourier transform is dominated by a
-nonnegative test function times the window length, and Montgomery's theorem on `[-1, 1]`.
-
-This file runs that argument with the Fejér test function `ĝ(α) = (1 - |α|)₊`, for which
-`ρ₁(g)/g(0) = 1 + 2∫₀¹ (1 - α) α dα = 4/3`, and with a trapezoid majorant of integer plateau
-length, which makes the domination exact: with `x = D/2`, the trapezoid's cosine transform is
-`4 cos(cD) sin((n + 1)x) sin x / D²` and `|sin((n + 1)x)| ≤ (n + 1)|sin x|`.
-
 For every finite multiset `Γ` of reals, every `T > 1`, `b ∈ ℝ` and `n ∈ ℕ`, with no hypothesis
 about `ζ`:
 
 * `integral_le_fejer1`: `∫_b^{b+n} F(α, T) dα ≤ (n + 1) ∫_{-1}^{1} (1 - |α|) F(α, T) dα`;
 * `integral_le_fejer1_real`: for real `ℓ ≥ 0`, the same with `ℓ + 2` in place of `n + 1`.
 
+The majorant is the trapezoid `trapW` with plateau `[b, b + n]` and ramps of width `1`, the sum
+of the `n + 1` unit Fejér triangles centred at `b, b + 1, …, b + n`. With `x = D/2` its cosine
+transform is `4 cos(cD) sin((n + 1)x) sin x / D²`, and `|sin((n + 1)x)| ≤ (n + 1)|sin x|`.
+`F ≥ 0` does the rest.
+
 With Montgomery's theorem on `[0, 1]` as the stated input `MontgomeryFullStatement` (only its upper
 half is used, and no zero count):
 
 * `fejer1_le_of_montgomery`: `∫_{-1}^{1} (1 - |α|) F(α, T) dα ≤ 4/3 + ε` for all large `T`;
 * `integral_window_le_of_montgomery`: `∫_b^{b+n} F ≤ (n + 1)(4/3 + ε)` for all large `T`;
-* `avgUpperBound_four_thirds`: `AvgUpperBound (4/3)`, CMR's form of the long-average upper bound
-  with the constant `4/3` in place of `C₁`.
+* `avgUpper_four_thirds_uniform`, `avgUpperBound_four_thirds`: `(1/ℓ) ∫_b^{b+ℓ} F ≤ 4/3 + ε` for
+  `ℓ ≥ ℓ₀(ε)` and `T ≥ T₀(ε)`, uniformly in `b`; `AvgUpperBound (4/3)` in CMR's form.
 
-`CMRUpperStatement` states CMR's constant `1.3208` in the same form; it is not proved here, and it
-implies the `4/3` bound (`avgUpperBound_four_thirds_of_cmr`). This is CMR's method with a simpler
-test function, only formalized; nothing here bears on `F(α)` at a single point past `α = 1`, and
-no long-average bound can separate PCC from the Alternative Hypothesis, since both give long-range
-average `1` (run 4).
+All of this is known and not optimal. It is the Fejér case of Carneiro–Chandee–Chirre–Milinovich
+(CCCM, arXiv 2108.09258): their §2.4.1 says the Fejér test function gives `4/3`, the trapezoid is
+their §2.2 sum-of-translates majorant at `(n, δ) = (ℓ - 1, 1)`, and their Theorem 9 is sharper at
+every finite `ℓ` (`(4/3)ℓ + 13/12` against `(4/3)ℓ + 4/3`; at `ℓ = 1`, `29/12` against `8/3`, and
+Goldston's notes, Lemma 1, give `3`). The long-average constant is `1.3302` in CCCM (Corollary 2)
+and `C₁ < 1.3208` in Carneiro–Milinovich–Ramos (CMR, arXiv 2310.01913, Theorem 1 and
+Corollary 2), whose continuous majorant `ĝ * χ_[-L, L]` gives the real-`ℓ` form above.
+`CMRUpperStatement` states CMR's constant in the form `AvgUpperBound`, weaker than their theorem;
+it is not proved here, and it implies the `4/3` bound (`avgUpperBound_four_thirds_of_cmr`).
+Nothing here bears on `F(α)` at a single point past `α = 1`, and no long-average bound can
+separate PCC from the Alternative Hypothesis, since both give long-range average `1` (run 4).
 -/
 
 namespace MPCClean
@@ -76,10 +76,7 @@ theorem trapW_right {c s α : ℝ} (hs : 0 ≤ s) (h1 : c + s ≤ α) (h2 : α �
 
 theorem continuous_trapW (c s : ℝ) : Continuous (fun α => trapW c s α) := by
   unfold trapW
-  first
-    | fun_prop
-    | exact continuous_const.max (continuous_const.min
-        (continuous_const.sub ((continuous_id.sub continuous_const).abs)))
+  fun_prop
 
 /-! ### Cosine integrals of the three pieces -/
 
@@ -95,9 +92,8 @@ theorem integral_rampUp_cos {D : ℝ} (hD : D ≠ 0) (a b : ℝ) :
     have h1 := ((((hasDerivAt_id' x).sub_const a).mul hlin.sin).div_const D).add
       (hlin.cos.div_const (D ^ 2))
     convert h1 using 1
-    first
-      | (field_simp; ring)
-      | field_simp
+    field_simp
+    ring
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt h
     ((by fun_prop : Continuous fun α : ℝ => (α - a) * Real.cos (α * D)).intervalIntegrable a b)]
   ring
@@ -114,9 +110,8 @@ theorem integral_rampDown_cos {D : ℝ} (hD : D ≠ 0) (a b : ℝ) :
     have h1 := ((((hasDerivAt_id' x).const_sub b).mul hlin.sin).div_const D).sub
       (hlin.cos.div_const (D ^ 2))
     convert h1 using 1
-    first
-      | (field_simp; ring)
-      | field_simp
+    field_simp
+    ring
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt h
     ((by fun_prop : Continuous fun α : ℝ => (b - α) * Real.cos (α * D)).intervalIntegrable a b)]
   ring
@@ -130,10 +125,7 @@ theorem integral_trapMid_cos {D : ℝ} (hD : D ≠ 0) (a b : ℝ) :
     have hlin : HasDerivAt (fun α : ℝ => α * D) (1 * D) x := (hasDerivAt_id' x).mul_const D
     have h1 := hlin.sin.div_const D
     convert h1 using 1
-    first
-      | (field_simp; done)
-      | (field_simp; ring)
-      | (rw [one_mul, mul_div_assoc, div_self hD, mul_one])
+    field_simp
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt h
     ((by fun_prop : Continuous fun α : ℝ => Real.cos (α * D)).intervalIntegrable a b)]
   ring
@@ -290,14 +282,10 @@ theorem integral_trapW_cos_le (n : ℕ) (c D : ℝ) :
     have k4 : |v| * |v| = v ^ 2 := by rw [abs_mul_abs_self, sq]
     have key : 4 * Real.cos (c * D) * u * v ≤ 4 * (((n : ℝ) + 1) * v ^ 2) := by
       have k5 : ((n : ℝ) + 1) * |v| * |v| = ((n : ℝ) + 1) * v ^ 2 := by rw [mul_assoc, k4]
-      first
-        | linarith [k1, k2, k3, k5]
-        | nlinarith [k1, k2, k3, k5]
+      linarith [k1, k2, k3, k5]
     have hR : ((n : ℝ) + 1) * (v / (D / 2)) ^ 2 = 4 * (((n : ℝ) + 1) * v ^ 2) / D ^ 2 := by
-      first
-        | (field_simp; done)
-        | (field_simp; ring)
-        | (rw [div_pow, div_pow]; field_simp; ring)
+      field_simp
+      ring
     rw [hR]
     exact div_le_div_of_nonneg_right key (sq_nonneg D)
 
@@ -353,9 +341,7 @@ theorem integral_fejer1_montgomeryF (Γ : Multiset ℝ) (T : ℝ) :
   unfold KL
   have e : π * 1 * ((p.1 - p.2) * Real.log T / (2 * π)) = (p.1 - p.2) * Real.log T / 2 := by
     have hπ : π ≠ 0 := Real.pi_ne_zero
-    first
-      | (field_simp; done)
-      | (field_simp; ring)
+    field_simp
   rw [e, one_mul]
 
 /-! ### The finite-`T` inequality, no hypothesis about `ζ` -/
@@ -389,11 +375,7 @@ theorem integral_le_fejer1 (Γ : Multiset ℝ) {T : ℝ} (hT : 1 < T) (b : ℝ) 
     · linarith
     · linarith
     · linarith
-    · first
-        | exact Filter.Eventually.of_forall
-            (fun α => mul_nonneg (trapW_nonneg _ _ _) (hFnn α))
-        | exact MeasureTheory.ae_of_all _
-            (fun α => mul_nonneg (trapW_nonneg _ _ _) (hFnn α))
+    · exact Filter.Eventually.of_forall (fun α => mul_nonneg (trapW_nonneg _ _ _) (hFnn α))
     · exact hcont.intervalIntegrable _ _
   rw [integral_trapW_montgomeryF] at h2
   rw [integral_fejer1_montgomeryF]
@@ -411,7 +393,6 @@ theorem integral_le_fejer1 (Γ : Multiset ℝ) {T : ℝ} (hT : 1 < T) (b : ℝ) 
       unfold mWeight
       positivity
     have hb := integral_trapW_cos_le n (b + n / 2) ((p.1 - p.2) * Real.log T)
-    try dsimp only
     exact (mul_le_mul_of_nonneg_right hb hw).trans_eq (by ring)
   rw [h1]
   exact h2.trans (le_of_le_of_eq (mul_le_mul_of_nonneg_left key hC) (by ring))
@@ -434,9 +415,7 @@ theorem integral_le_fejer1_real (Γ : Multiset ℝ) {T : ℝ} (hT : 1 < T) (b : 
     refine intervalIntegral.integral_mono_interval le_rfl ?_ ?_ ?_ ?_
     · linarith
     · linarith
-    · first
-        | exact Filter.Eventually.of_forall (fun α => hFnn α)
-        | exact MeasureTheory.ae_of_all _ (fun α => hFnn α)
+    · exact Filter.Eventually.of_forall (fun α => hFnn α)
     · exact hF.intervalIntegrable _ _
   have hfin := integral_le_fejer1 Γ hT b ⌈ℓ⌉₊
   have hcoef : ((⌈ℓ⌉₊ : ℝ) + 1) * ∫ α in (-1 : ℝ)..1, (1 - |α|) * montgomeryF Γ T α
@@ -537,54 +516,70 @@ theorem integral_window_le_of_montgomery_real (hM : MontgomeryFullStatement)
 
 /-! ### CMR's form of the long-average upper bound -/
 
-/-- CMR's form of an upper bound `C` for long averages of `F` (arXiv 2310.01913, Theorem 1,
-upper half): under RH, for every `b ≥ 1` and `ε > 0` there is `ℓ₀` such that for every window
-length `ℓ ≥ ℓ₀`, `(1/ℓ) ∫_b^{b+ℓ} F(α, T) dα ≤ C + ε` for all large `T`. Here `F` is normalized by
-`(T/2π) log T`, CMR's by `N(T)`; under RH the two differ by a factor `1 + o(1)`
-(Riemann–von Mangoldt), so for these averages the forms agree. That translation is not
+/-- A long-average upper bound `C` for `F` in the form of CMR's Theorem 1 (arXiv 2310.01913, upper
+half, with Corollary 2's uniformity in `b`): under RH, for every `ε > 0` there is `ℓ₀` such that
+for every `b ≥ 1` and every window length `ℓ ≥ ℓ₀`, `(1/ℓ) ∫_b^{b+ℓ} F(α, T) dα ≤ C + ε` for all
+large `T`. Here `F` is normalized by `(T/2π) log T` (Montgomery 1973, Goldston's notes eq. (4.9),
+CCCM); CMR normalize by `N(T)`. Under RH the two differ by a factor `1 + o(1)`
+(Riemann–von Mangoldt), so for these averages the forms agree; that translation is not
 formalized. -/
 def AvgUpperBound (C : ℝ) : Prop :=
   RiemannHypothesis →
     ∀ Γ : ℝ → Multiset ℝ, (∀ T, IsCriticalOrdinates T (Γ T)) →
-      ∀ b ≥ (1 : ℝ), ∀ ε > 0, ∃ ℓ₀ : ℝ, ∀ ℓ ≥ ℓ₀, ∃ T₀ : ℝ, ∀ T ≥ T₀,
+      ∀ ε > 0, ∃ ℓ₀ : ℝ, ∀ b ≥ (1 : ℝ), ∀ ℓ ≥ ℓ₀, ∃ T₀ : ℝ, ∀ T ≥ T₀,
         (∫ α in b..(b + ℓ), montgomeryF (Γ T) T α) / ℓ ≤ C + ε
 
 theorem AvgUpperBound.mono {C C' : ℝ} (hC : C ≤ C') (h : AvgUpperBound C) :
     AvgUpperBound C' := by
-  intro hRH Γ hΓ b hb ε hε
-  obtain ⟨ℓ₀, hℓ₀⟩ := h hRH Γ hΓ b hb ε hε
-  refine ⟨ℓ₀, fun ℓ hℓ => ?_⟩
-  obtain ⟨T₀, hT₀⟩ := hℓ₀ ℓ hℓ
+  intro hRH Γ hΓ ε hε
+  obtain ⟨ℓ₀, hℓ₀⟩ := h hRH Γ hΓ ε hε
+  refine ⟨ℓ₀, fun b hb ℓ hℓ => ?_⟩
+  obtain ⟨T₀, hT₀⟩ := hℓ₀ b hb ℓ hℓ
   exact ⟨T₀, fun T hT => (hT₀ T hT).trans (by linarith)⟩
 
-/-- The long-average upper bound with the Fejér constant `4/3`, from `MontgomeryFullStatement`.
-CMR's `C₁ < 1.3208` is sharper. -/
-theorem avgUpperBound_four_thirds (hM : MontgomeryFullStatement) : AvgUpperBound (4 / 3) := by
-  intro hRH Γ hΓ b _ ε hε
-  refine ⟨6 / ε + 3, fun ℓ hℓ => ?_⟩
+/-- The Fejér constant `4/3`, uniformly: from `MontgomeryFullStatement`, for every `ε > 0` there
+are `ℓ₀` and `T₀`, depending on `ε` only, such that `(1/ℓ) ∫_b^{b+ℓ} F(α, T) dα ≤ 4/3 + ε` for
+every `b ∈ ℝ`, every `ℓ ≥ ℓ₀` and every `T ≥ T₀`. -/
+theorem avgUpper_four_thirds_uniform (hM : MontgomeryFullStatement) (hRH : RiemannHypothesis)
+    (Γ : ℝ → Multiset ℝ) (hΓ : ∀ T, IsCriticalOrdinates T (Γ T)) :
+    ∀ ε > 0, ∃ ℓ₀ T₀ : ℝ, ∀ b : ℝ, ∀ ℓ ≥ ℓ₀, ∀ T ≥ T₀,
+      (∫ α in b..(b + ℓ), montgomeryF (Γ T) T α) / ℓ ≤ 4 / 3 + ε := by
+  intro ε hε
+  obtain ⟨T₁, hT₁⟩ := fejer1_le_of_montgomery hM hRH Γ hΓ (ε / 2) (by positivity)
+  refine ⟨6 / ε + 3, max T₁ 2, fun b ℓ hℓ T hT => ?_⟩
   have h6 : 0 < 6 / ε := by positivity
   have hℓpos : 0 < ℓ := by linarith
-  obtain ⟨T₀, hT₀⟩ :=
-    integral_window_le_of_montgomery_real hM hRH Γ hΓ b hℓpos.le (ε / 2) (by positivity)
-  refine ⟨T₀, fun T hT => ?_⟩
-  have h := hT₀ T hT
+  have hm1 := le_max_left T₁ 2
+  have hm2 := le_max_right T₁ 2
+  have hT1 : T₁ ≤ T := by linarith
+  have hT2 : (1 : ℝ) < T := by linarith
+  have hl : (0 : ℝ) ≤ ℓ + 2 := by linarith
+  have h : ∫ α in b..(b + ℓ), montgomeryF (Γ T) T α ≤ (ℓ + 2) * (4 / 3 + ε / 2) :=
+    (integral_le_fejer1_real (Γ T) hT2 b hℓpos.le).trans
+      (mul_le_mul_of_nonneg_left (hT₁ T hT1) hl)
   have hℓε : 6 + 3 * ε ≤ ℓ * ε := by
     have h1 : (6 / ε + 3) * ε ≤ ℓ * ε := mul_le_mul_of_nonneg_right hℓ hε.le
     have h2 : (6 / ε + 3) * ε = 6 + 3 * ε := by
       have hε0 : ε ≠ 0 := hε.ne'
-      first
-        | (field_simp; done)
-        | (field_simp; ring)
+      field_simp
     linarith
   have hkey : (ℓ + 2) * (4 / 3 + ε / 2) ≤ ℓ * (4 / 3 + ε) := by
     nlinarith [hℓε, hε]
   rw [div_le_iff₀ hℓpos]
   nlinarith [h, hkey]
 
-/-- STATEMENT of a known theorem (Carneiro–Milinovich–Ramos, arXiv 2310.01913, Theorem 1 upper
-half with Corollary 2; the constant `C₁ < 1.3208` comes from the numerics of Chirre–Gonçalves–de
-Laat, their Lemma 14 and Proposition 15), in the normalization of `AvgUpperBound`.
-Not proved here. -/
+/-- `AvgUpperBound (4/3)` from `MontgomeryFullStatement`. CCCM's `1.3302` (arXiv 2108.09258,
+Corollary 2) and CMR's `C₁ < 1.3208` are sharper. -/
+theorem avgUpperBound_four_thirds (hM : MontgomeryFullStatement) : AvgUpperBound (4 / 3) := by
+  intro hRH Γ hΓ ε hε
+  obtain ⟨ℓ₀, T₀, h⟩ := avgUpper_four_thirds_uniform hM hRH Γ hΓ ε hε
+  exact ⟨ℓ₀, fun b _ ℓ hℓ => ⟨T₀, fun T hT => h b ℓ hℓ T hT⟩⟩
+
+/-- STATEMENT of a consequence of a known theorem (Carneiro–Milinovich–Ramos, arXiv 2310.01913,
+Theorem 1 upper half with Corollary 2; the constant `C₁ < 1.3208` comes from the numerics of
+Chirre–Gonçalves–de Laat, CMR's Lemma 14 and Proposition 15), in the form of `AvgUpperBound`.
+It is weaker than their theorem: their argument (Lemma 7) does not use `b ≥ 1`, and passing to
+this normalization needs Riemann–von Mangoldt. Not proved here. -/
 def CMRUpperStatement : Prop := AvgUpperBound (13208 / 10000)
 
 /-- CMR's constant implies the Fejér one, since `1.3208 ≤ 4/3`. -/
@@ -618,5 +613,6 @@ end MPCClean
 #print axioms MPCClean.integral_window_le_of_montgomery
 #print axioms MPCClean.integral_window_le_of_montgomery_real
 #print axioms MPCClean.AvgUpperBound.mono
+#print axioms MPCClean.avgUpper_four_thirds_uniform
 #print axioms MPCClean.avgUpperBound_four_thirds
 #print axioms MPCClean.avgUpperBound_four_thirds_of_cmr

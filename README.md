@@ -998,6 +998,19 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `avgPairHyp_of_fNearOne_steps` (the converse on `GMAbelianStatement`, `GMFejerToVarStatement` and
   `MontgomerySmallAlphaStatement`). Classical (Goldston–Montgomery 1987; Goldston's notes, eq. (9.9)),
   only formalized; it does not touch whether `AvgPairHyp η` holds.
+- `MPCClean/CMRBound.lean`: run 71, angle 4, upper bounds for long averages of `F(α)` past `α = 1`.
+  With no hypothesis about `ζ`, for every finite multiset `Γ`, `T > 1`, `b` and `n ∈ ℕ`,
+  `∫_b^{b+n} F ≤ (n + 1) ∫_{-1}^{1} (1 - |α|) F` (`integral_le_fejer1`; `ℓ + 2` for real `ℓ`,
+  `integral_le_fejer1_real`), by the trapezoid majorant `trapW` (the sum of `n + 1` unit Fejér
+  triangles), whose cosine transform is `4 cos(cD) sin((n + 1)x) sin x / D²` with `x = D/2`
+  (`integral_trapW_cos_ne`, `integral_trapW_cos_le`, `abs_sin_nat_mul_le`). With the upper half of
+  `MontgomeryFullStatement`: `∫_{-1}^{1} (1 - |α|) F ≤ 4/3 + ε` (`fejer1_le_of_montgomery`), so
+  `(1/ℓ) ∫_b^{b+ℓ} F ≤ 4/3 + ε` for `ℓ ≥ ℓ₀(ε)`, `T ≥ T₀(ε)`, uniformly in `b`
+  (`avgUpper_four_thirds_uniform`, `avgUpperBound_four_thirds`). `CMRUpperStatement` states
+  Carneiro–Milinovich–Ramos's `C₁ < 1.3208` in the weaker form `AvgUpperBound` (not proved).
+  Known and not optimal: the Fejér case of Carneiro–Chandee–Chirre–Milinovich (arXiv 2108.09258,
+  §2.2, §2.4.1; their Theorem 9 is sharper at every `ℓ`, their Corollary 2 gives `1.3302`), only
+  formalized; no long-average bound separates PCC from the Alternative Hypothesis.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
