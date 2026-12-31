@@ -16,7 +16,8 @@ correlation `F(X, T) ~ (T/2π) log T` for `X^(B₁) (log X)^(-3) ≤ T ≤ X^(B�
 * **T1, the Abelian step** (`GMAbelianStatement`, STATED, not proved): `Thm7Hyp B₁ B₂` gives the
   Fejér-integral asymptotic `FejerAsympOn B₁ B₂`:
   `I_{f_X}(κ) = (π/2) κ log(1/κ) (1 + o(1))` uniformly for `X^(-B₂) (log X)⁻¹ ≤ κ ≤ X^(-B₁)`,
-  with `f_X = 4|Z(X, ·)|²` for the full zero sum `Z` (`IsZeroSum`). Route (reviewed in run 70):
+  with `f_X = 4|Z(X, ·)|²` for the full zero sum `Z` (`IsZeroSum`). Route (checked on paper by an
+  independent referee in run 70, not formalized):
   G1 (`truncation_holds`) turns `Thm7Hyp` into `∫₀ᵗ f_X = t log t (1 + o(1))` on the `T`-range;
   the kernel `(sin κt/t)²` is cut at `a/κ` and `M/κ`; the head uses `(sin κt/t)² ≤ κ²` with the
   crude bound from `zeroSumBound_holds`, the middle an integration by parts on a finite interval,
@@ -24,15 +25,16 @@ correlation `F(X, T) ~ (T/2π) log T` for `X^(B₁) (log X)^(-3) ≤ T ≤ X^(B�
 * **T2–T3, G2a–G2d read backwards** (`GMFejerToVarStatement`, STATED, not proved):
   `FejerAsympOn B₁ B₂` gives `WVarAsympOn B₁ B₂`, the asymptotic
   `wVar(X, δ) = X δ log(1/δ) (1 + o(1))` uniformly for `3 X^(-B₂) (log X)⁻¹ ≤ δ ≤ (3/2) X^(-B₁)`.
-  G2a (`g2a_of_explicitFormula`, with G2b) and G2c (`abs_sqrt_integral_sq_sub_le`,
-  `weightRemoval_of_vonKoch`) are square-root triangle inequalities, so they read backwards with
+  G2a (`g2a_of_explicitFormula` with `explicitFormulaLemma_holds`, and G2b) and G2c
+  (`abs_sqrt_integral_sq_sub_le`, `weightRemoval_of_vonKoch` with `vonKoch_holds`) are square-root
+  triangle inequalities, so they read backwards with
   no a priori bound; G2d (`g2d_wVar`) is an identity, and `delta_log_sub_le` converts
   `2κ log(1/κ)` into `δ log(1/δ)` with `δ = e^(2κ) - 1`.
 * **T4, unweighting** (`relVarAsympOn_of_wVar`, PROVED here, no hypothesis about `ζ`):
   `WVarAsympOn B₁ B₂ → RelVarAsympOn B₁ B₂` for `0 < B₁ ≤ B₂ ≤ 1`. With
   `G(X) = ∫_{Y>X} I(Y, δ) Y⁻⁵ dY`, so `wVar = 4X³ G`, and `I(·, δ)` nondecreasing
   (`relVar_mono`), the blocks `[X, X/r]` and `[rX, X]`, `r = 1 - d`, give
-  `I(X) (A⁻⁴ - B⁻⁴)/4 ≤ G(A) - G(B) ≤ I(B) (A⁻⁴ - B⁻⁴)/4` (`t4_block`). With the
+  `I(A, δ) (A⁻⁴ - B⁻⁴)/4 ≤ G(A) - G(B) ≤ I(B, δ) (A⁻⁴ - B⁻⁴)/4` (`t4_block`). With the
   asymptotic for `G` at the three points `rX, X, X/r` (error `d²`) and `d = min(ε, 1)/8`, the two
   brackets are `1/2 ± ε` (`t4_alg_upper`, `t4_alg_lower`). No Saffari–Vaughan differencing is
   needed: `δ` is fixed and only `X` moves.
@@ -42,10 +44,16 @@ the backbone, under RH `FNearOne 1 (1 + η) → AvgPairHyp η'` for `η' < η`, 
 `GMAbelianStatement`, `GMFejerToVarStatement` and `MontgomerySmallAlphaStatement`
 (`avgPairHyp_of_fNearOne_steps`).
 
-Run 70's review: T1–T4 hold as stated; the two stated Props are plausibly true as written (T1
-quantifies only genuine zero sums `Z`; with an arbitrary `Z`, e.g. `Z = 0`, it would be false).
-All of it is the classical Goldston–Montgomery (1987) argument, sketched in Goldston's notes
-around eq. (9.9); T1 and T4 are standard lemmas not stated in this form in the sources. Nothing
+Run 70's review: T1–T3 check on paper (up to harmless slips in the route's error bounds), and T4
+is proved here; the two stated Props are plausibly true as written (T1 quantifies only genuine
+zero sums `Z`; with an arbitrary `Z`, e.g. `Z = 0`, it would be false). All of it is the classical
+Goldston–Montgomery (1987) argument, sketched in Goldston's notes around eq. (9.9),
+`L(x, T) = 4x³ ∫_x^∞ I(y, δ) y⁻⁵ dy + O(…)`, with kernel `(sin(κt/2)/(κt/2))²` and `e^κ = 1 + δ`;
+here `κ` is half of Goldston's, so `δ = e^(2κ) - 1`. The notes call this direction the one that
+uses an Abelian theorem. T1 and T4 are standard lemmas not stated in this form in the sources.
+`MontgomerySmallAlphaStatement` (uniform up to `α = 1`) is the Goldston–Montgomery form, which
+rests on a sieve bound for prime twins (Goldston's notes, after Theorem 1, eq. (4.11)); it stays a
+stated input. Nothing
 here bears on whether `AvgPairHyp η` (the core barrier) holds.
 -/
 
@@ -82,8 +90,9 @@ def GMAbelianStatement : Prop :=
 
 /-- STATEMENT, T2–T3 (G2a–G2d read backwards), not proved here: under RH, for `0 < B₁ ≤ B₂ ≤ 1`,
 `FejerAsympOn B₁ B₂` gives `WVarAsympOn B₁ B₂`. Its inputs are theorems in this repository
-(`g2a_of_explicitFormula`, `g2b_holds`, `weightRemoval_of_vonKoch`, `g2d_wVar`,
-`delta_log_sub_le`, `zeroSumConverges_holds` for the existence of `Z`). -/
+(`g2a_of_explicitFormula` with `explicitFormulaLemma_holds`, `g2b_holds`,
+`weightRemoval_of_vonKoch` with `vonKoch_holds`, `g2d_wVar`, `delta_log_sub_le`,
+`zeroSumConverges_holds` for the existence of `Z`). -/
 def GMFejerToVarStatement : Prop :=
   ∀ B₁ B₂ : ℝ, 0 < B₁ → B₁ ≤ B₂ → B₂ ≤ 1 → RiemannHypothesis → FejerAsympOn B₁ B₂ →
     WVarAsympOn B₁ B₂
@@ -209,9 +218,9 @@ theorem t4_G_bounds {A δ e : ℝ} (hA : 0 < A)
   have hAne : A ≠ 0 := hA.ne'
   have hpos : 0 < A⁻¹ ^ 3 / 4 := div_pos (pow_pos (inv_pos.mpr hA) 3) (by norm_num)
   have k1 : (1 + e) * c * A⁻¹ ^ 2 / 4 - G = ((1 + e) * (A * c) - 4 * A ^ 3 * G) * (A⁻¹ ^ 3 / 4) := by
-    field_simp <;> ring
+    field_simp
   have k2 : G - (1 - e) * c * A⁻¹ ^ 2 / 4 = (4 * A ^ 3 * G - (1 - e) * (A * c)) * (A⁻¹ ^ 3 / 4) := by
-    field_simp <;> ring
+    field_simp
   have m1 : 0 ≤ ((1 + e) * (A * c) - 4 * A ^ 3 * G) * (A⁻¹ ^ 3 / 4) :=
     mul_nonneg (by linarith) hpos.le
   have m2 : 0 ≤ (4 * A ^ 3 * G - (1 - e) * (A * c)) * (A⁻¹ ^ 3 / 4) :=

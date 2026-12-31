@@ -985,6 +985,19 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `MontgomerySmallAlphaStatement` only (`gmDirect_of_known`, `avgPairHyp_of_fNearOne_known`).
   Classical (Saffari–Vaughan 1977, Part II, §6), only formalized; it does not touch whether
   `AvgPairHyp η` holds.
+- `MPCClean/GMThm7.lean`: run 70, angle 16 step 7, `GMThm7DirectStatement` (Goldston's Theorem 7
+  part 1) split along the forward G2 chain read backwards. T1, the Abelian step from `Thm7Hyp B₁ B₂`
+  to the Fejér-integral asymptotic `FejerAsympOn B₁ B₂` (κ from `X^(-B₂)/log X` to `X^(-B₁)`), and
+  T2–T3, from `FejerAsympOn` to the weighted-variance asymptotic `WVarAsympOn B₁ B₂`
+  (`wVar(X, δ) ~ X δ log(1/δ)` for `3X^(-B₂)/log X ≤ δ ≤ (3/2)X^(-B₁)`), are stated
+  (`GMAbelianStatement`, `GMFejerToVarStatement`; both under RH, inputs all theorems here). T4,
+  unweighting, is proved with no hypothesis about `ζ` (`relVarAsympOn_of_wVar`): `I(·, δ)` is
+  nondecreasing, so the blocks `[X, X/r]` and `[rX, X]` with `r = 1 - min(ε, 1)/8` bracket
+  `I(X, δ)` between `(1/2 ± ε) δX² log(1/δ)` (`t4_block`, `t4_range`, `t4_G_bounds`,
+  `t4_alg_upper`, `t4_alg_lower`). Composition: `gmThm7Direct_of_steps`, `gmDirect_of_steps`,
+  `avgPairHyp_of_fNearOne_steps` (the converse on `GMAbelianStatement`, `GMFejerToVarStatement` and
+  `MontgomerySmallAlphaStatement`). Classical (Goldston–Montgomery 1987; Goldston's notes, eq. (9.9)),
+  only formalized; it does not touch whether `AvgPairHyp η` holds.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
