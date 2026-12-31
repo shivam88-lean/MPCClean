@@ -1023,7 +1023,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (`avgLowerBound_eleven_twelfths`), and with run 71 the window `[11/12, 4/3]`
   (`avgWindow_two_sided`). `CMRLowerStatement` states CMR's `0.9303` (not proved). Known and not
   optimal: the Fejér case of Carneiro–Milinovich–Ramos, arXiv 2310.01913, Lemma 8 (their
-  `1 + c₀(C₁ - 1)`; `1 + c₀/3 ≈ 0.9276` with the Fejér function), only formalized; no long-average
+  `1 + c₀(C₁ - 1)`), with `-1/4` in place of `c₀`; the Fejér constant `1 + c₀/3 = 0.92758…` is in
+  Carneiro–Chandee–Chirre–Milinovich, arXiv 2108.09258, §2.4.2. Only formalized; no long-average
   bound separates PCC from the Alternative Hypothesis.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with

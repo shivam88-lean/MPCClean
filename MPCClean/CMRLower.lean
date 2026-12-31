@@ -24,11 +24,12 @@ and the last integral is at most `(b + 2)(4/3 + ε)` (`integral_le_fejer1_real`)
 depending on `b` (`avgLowerBound_eleven_twelfths`). With run 71's upper bound this is a two-sided
 window `[11/12, 4/3]` for long averages (`avgWindow_two_sided`).
 
-All of this is known and not optimal. It is the Fejér case of the lower half of
-Carneiro–Milinovich–Ramos (CMR, arXiv 2310.01913, Lemma 8 and Theorem 1), which gives
-`1 + c₀(C₁ - 1)` with `c₀ = min sin x / x = -0.217233…`; with `c₀` in place of `-1/4` the Fejér
-function gives `1 + c₀/3 ≈ 0.9276`. CCCM (arXiv 2108.09258) give `0.9278` and CMR `0.9303`
-(Corollary 2). `CMRLowerStatement` states CMR's constant in the form `AvgLowerBound`; it is not
+All of this is known and not optimal. The argument is the Fejér case of the lower half of
+Carneiro–Milinovich–Ramos (CMR, arXiv 2310.01913, Lemma 8 and Theorem 1), whose continuous shadow
+gives `1 + c₀(C₁ - 1)` with `c₀ = min sin x / x = -0.217233…`. The Fejér constant itself is in
+Carneiro–Chandee–Chirre–Milinovich (CCCM, arXiv 2108.09258, §2.4.2): with `c₀` in place of `-1/4`
+the Fejér function gives `1 + c₀/3 = 0.92758…`, which CCCM reach through discrete Dirichlet kernels
+(eq. (2.37)); a perturbation gives their `0.9278`, and CMR's Corollary 2 gives `0.9303`. `CMRLowerStatement` states CMR's constant in the form `AvgLowerBound`; it is not
 proved here. CMR normalize by `N(T)` and the shadow there is `ĝ ∗ χ_[-L, L]` for a general test
 function; here `F` is normalized by `(T/2π) log T` and `ĝ` is the Fejér triangle.
 
@@ -49,13 +50,13 @@ theorem sin_ge_neg_quarter_mul {y : ℝ} (hy : 0 < y) : -(y / 4) ≤ Real.sin y 
   by_cases h1 : y ≤ Real.pi
   · have h := Real.sin_nonneg_of_nonneg_of_le_pi hy.le h1
     linarith
-  · push_neg at h1
+  · have h1' : Real.pi < y := lt_of_not_ge h1
     by_cases h2 : y ≤ 4
     · have hs : Real.sin (y - Real.pi) ≤ y - Real.pi := Real.sin_le (by linarith)
       rw [Real.sin_sub_pi] at hs
       have hpi := Real.pi_gt_three
       linarith
-    · push_neg at h2
+    · have h2' : 4 < y := lt_of_not_ge h2
       have h := Real.neg_one_le_sin y
       linarith
 
@@ -157,9 +158,8 @@ theorem integral_cos_symm {L : ℝ} (hL : 0 < L) (D : ℝ) :
     have hL' : L ≠ 0 := hL.ne'
     have hLD : L * D ≠ 0 := mul_ne_zero hL' hD'
     rw [integral_trapMid_cos hD', Real.sinc_of_ne_zero hLD, neg_mul, Real.sin_neg]
-    first
-      | (field_simp; ring)
-      | field_simp
+    field_simp
+    ring
 
 /-! ### The shadow `G_L` -/
 
@@ -217,11 +217,13 @@ theorem shadowW_le_one (L α : ℝ) (hL : 0 ≤ L) : shadowW L α ≤ 1 := by
   have hB : ∫ y in (α - 1)..(α + 1), trapW y 0 α = 1 := by
     have h := integral_trapW_cos_zero α 0 le_rfl
     simp only [sub_zero, add_zero, mul_zero, Real.cos_zero, mul_one, zero_add] at h
-    rw [← h]
-    refine intervalIntegral.integral_congr (fun y _ => ?_)
-    show trapW y 0 α = trapW α 0 y
-    unfold trapW
-    rw [abs_sub_comm]
+    have e : ∫ y in (α - 1)..(α + 1), trapW y 0 α = ∫ y in (α - 1)..(α + 1), trapW α 0 y := by
+      refine intervalIntegral.integral_congr (fun y _ => ?_)
+      show trapW y 0 α = trapW α 0 y
+      unfold trapW
+      rw [abs_sub_comm]
+    rw [e]
+    exact h
   linarith [h1, hsplit, hA, hB, hC]
 
 theorem continuous_shadowW (L : ℝ) : Continuous (fun α => shadowW L α) := by
@@ -397,8 +399,9 @@ theorem integral_symm_eq_two_mul (Γ : Multiset ℝ) (T X : ℝ) :
   have h := intervalIntegral.integral_comp_neg (a := 0) (b := X)
     (f := fun α : ℝ => montgomeryF Γ T α)
   simp only [neg_zero, montgomeryF_neg] at h
-  have hsplit := intervalIntegral.integral_add_adjacent_intervals (hF.intervalIntegrable (-X) 0)
-    (hF.intervalIntegrable 0 X)
+  have hsplit := intervalIntegral.integral_add_adjacent_intervals
+    (hF.intervalIntegrable (μ := MeasureTheory.volume) (-X) 0)
+    (hF.intervalIntegrable (μ := MeasureTheory.volume) 0 X)
   linarith [h, hsplit]
 
 /-- The Fejér constant `11/12`, with `T₀` depending on `ε` only: from
@@ -442,8 +445,9 @@ theorem avgLower_eleven_twelfths_uniform (hN : ZeroCountAsymptoticStatement)
   rw [zero_add] at hup
   have hupb : ∫ α in (0 : ℝ)..b, montgomeryF (Γ T) T α ≤ (b + 2) * (4 / 3 + ε' / 3) :=
     hup.trans (mul_le_mul_of_nonneg_left (hT₂ T hm2) (by linarith))
-  have hsplit := intervalIntegral.integral_add_adjacent_intervals (hF.intervalIntegrable 0 b)
-    (hF.intervalIntegrable b (b + ℓ))
+  have hsplit := intervalIntegral.integral_add_adjacent_intervals
+    (hF.intervalIntegrable (μ := MeasureTheory.volume) 0 b)
+    (hF.intervalIntegrable (μ := MeasureTheory.volume) b (b + ℓ))
   have p1 := mul_nonneg hb (show (0 : ℝ) ≤ 1 / 2 - ε' by linarith)
   have p2 := mul_nonneg hℓpos.le (show (0 : ℝ) ≤ ε - ε' by linarith)
   rw [le_div_iff₀ hℓpos]
