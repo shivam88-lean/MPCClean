@@ -1011,6 +1011,20 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   Known and not optimal: the Fejér case of Carneiro–Chandee–Chirre–Milinovich (arXiv 2108.09258,
   §2.2, §2.4.1; their Theorem 9 is sharper at every `ℓ`, their Corollary 2 gives `1.3302`), only
   formalized; no long-average bound separates PCC from the Alternative Hypothesis.
+- `MPCClean/CMRLower.lean`: run 72, angle 4, lower bounds for long averages of `F(α)` past
+  `α = 1`. The shadow `G_L(α) = ∫_{-L}^{L} (1 - |α - y|)₊ dy` (`shadowW`) has `0 ≤ G_L ≤ 1`
+  and, by Fubini, pair-sum kernel `sinc(D/2)² · 2L sinc(LD)` (`integral_shadowW_montgomeryF`).
+  With `sinc ≥ -1/4` (`sinc_ge_neg_quarter`) and the diagonal, with no hypothesis about `ζ`, for
+  every finite multiset `Γ`, `T > 1` and `L > 0`:
+  `∫_{-L-1}^{L+1} F ≥ (5L/2) #Γ ((T/2π) log T)⁻¹ - (L/2) ∫_{-1}^{1} (1 - |α|) F`
+  (`fejer1_lower_window`). With `ZeroCountAsymptoticStatement` and `MontgomeryFullStatement`:
+  `(1/ℓ) ∫_b^{b+ℓ} F ≥ 11/12 - ε` for `b ≥ 0`, `ℓ ≥ (3b + 8)/min(ε, 1/2)` and `T ≥ T₀(ε)`
+  (`avgLower_eleven_twelfths_uniform`), `AvgLowerBound (11/12)` in CMR's form
+  (`avgLowerBound_eleven_twelfths`), and with run 71 the window `[11/12, 4/3]`
+  (`avgWindow_two_sided`). `CMRLowerStatement` states CMR's `0.9303` (not proved). Known and not
+  optimal: the Fejér case of Carneiro–Milinovich–Ramos, arXiv 2310.01913, Lemma 8 (their
+  `1 + c₀(C₁ - 1)`; `1 + c₀/3 ≈ 0.9276` with the Fejér function), only formalized; no long-average
+  bound separates PCC from the Alternative Hypothesis.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
