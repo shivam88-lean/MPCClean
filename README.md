@@ -1026,6 +1026,19 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `1 + c₀(C₁ - 1)`), with `-1/4` in place of `c₀`; the Fejér constant `1 + c₀/3 = 0.92758…` is in
   Carneiro–Chandee–Chirre–Milinovich, arXiv 2108.09258, §2.4.2. Only formalized; no long-average
   bound separates PCC from the Alternative Hypothesis.
+- `MPCClean/GMFejerToVar.lean`: run 73, angle 16 step 8, T2–T3 of run 70's split proved under RH:
+  `gmFejerToVar_holds : GMFejerToVarStatement` (`FejerAsympOn B₁ B₂ → WVarAsympOn B₁ B₂` for
+  `0 < B₁ ≤ B₂ ≤ 1`). G2a (`g2a_window_of_explicitFormula` with `explicitFormulaLemma_holds`) and
+  G2c (`windowSq_sub_main_le` with `vonKoch_holds`) are read backwards with the square-root
+  reversal `abs_sub_le_of_sqrt_tri` (`|P - Q| ≤ E + 2√(QE)`, `P ≤ 3K`, `E ≤ η²K` give
+  `|P - Q| ≤ 9ηK`, using `2√(QE) ≤ Q/2 + 2E`), G2d is `g2d_wVar` (the unit-interval term is at most
+  `100/X`), and `delta_log_sub_le` turns `2κ log(1/κ)` into `δ log(1/δ)` at `κ = log(1 + δ)/2`
+  (`fv_kappa_range`: `δ/3 ≤ κ ≤ δ/2`). All errors are relative to `K = Xκ log(1/κ)`, so no change to
+  `WVarAsympOn`'s range is needed. Compositions: `gmThm7Direct_of_abelian` (`GMThm7DirectStatement`
+  from `GMAbelianStatement` alone), `gmDirect_of_abelian`, `avgPairHyp_of_fNearOne_abelian` (the
+  converse of the backbone on `GMAbelianStatement` and `MontgomerySmallAlphaStatement`). Classical
+  (Goldston–Montgomery 1987; Goldston's notes, §9 and eq. (9.9)), only formalized; it does not touch
+  whether `AvgPairHyp η` holds.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
