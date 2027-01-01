@@ -36,15 +36,18 @@ Fix `δ` in `WVarAsympOn`'s range `3X^(-B₂)(log X)⁻¹ ≤ δ ≤ (3/2)X^(-B�
 7. So `|wVar(X, δ) - Xδ log(1/δ)| ≤ (31η + 2η₁)K ≤ εK ≤ ε Xδ log(1/δ)`, with
    `η = min(1/100, ε/100)` and `η₁ = min(1/4, ε/4)`.
 
-All the errors are relative to `K`, so the bottom of the range, where `K` is about `3` at
-`B₂ = 1`, needs nothing extra: `E`, `R` and `t` shrink with `X` there too.
+All the errors are relative to `K`, so the bottom of the range, where `Xδ log(1/δ)` is about `3`
+(and `K` about `3/2`) at `B₂ = 1`, needs nothing extra: `E`, `R` and `t` shrink with `X` there too.
 
 With this, `GMThm7DirectStatement` rests on `GMAbelianStatement` (T1) alone
 (`gmThm7Direct_of_abelian`), and the converse of the backbone on `GMAbelianStatement` and
 `MontgomerySmallAlphaStatement` (`avgPairHyp_of_fNearOne_abelian`). All of it is the classical
-Goldston–Montgomery (1987) argument (Goldston's notes, arXiv math/0412313, §9 and eq. (9.9)), only
-formalized; the backward reading is standard and not spelled out in this form in the sources. Nothing
-here bears on whether `AvgPairHyp η` (the core barrier) holds.
+Goldston–Montgomery (1987) argument, only formalized: the two-sided identity between the Fejér-kernel
+zero-sum integral and the weighted prime variance is in Goldston's notes (arXiv math/0412313, §9,
+eqs. (9.7)–(9.9)), which describe the direct direction as an Abelian step, this identity, then
+differencing (T1, T2–T3, T4 here); Chan (arXiv math/0206292, §4) has a quantitative version. The
+square-root reversal is standard bookkeeping. Nothing here bears on whether `AvgPairHyp η` (the core
+barrier) holds.
 -/
 
 open MeasureTheory Set Filter Topology

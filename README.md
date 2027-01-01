@@ -990,7 +990,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   to the Fejér-integral asymptotic `FejerAsympOn B₁ B₂` (κ from `X^(-B₂)/log X` to `X^(-B₁)`), and
   T2–T3, from `FejerAsympOn` to the weighted-variance asymptotic `WVarAsympOn B₁ B₂`
   (`wVar(X, δ) ~ X δ log(1/δ)` for `3X^(-B₂)/log X ≤ δ ≤ (3/2)X^(-B₁)`), are stated
-  (`GMAbelianStatement`, `GMFejerToVarStatement`; both under RH, inputs all theorems here). T4,
+  (`GMAbelianStatement`, `GMFejerToVarStatement`; both under RH, inputs all theorems here; T2–T3 is
+  proved in run 73, `GMFejerToVar.lean`). T4,
   unweighting, is proved with no hypothesis about `ζ` (`relVarAsympOn_of_wVar`): `I(·, δ)` is
   nondecreasing, so the blocks `[X, X/r]` and `[rX, X]` with `r = 1 - min(ε, 1)/8` bracket
   `I(X, δ)` between `(1/2 ± ε) δX² log(1/δ)` (`t4_block`, `t4_range`, `t4_G_bounds`,
@@ -1038,7 +1039,8 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   from `GMAbelianStatement` alone), `gmDirect_of_abelian`, `avgPairHyp_of_fNearOne_abelian` (the
   converse of the backbone on `GMAbelianStatement` and `MontgomerySmallAlphaStatement`). Classical
   (Goldston–Montgomery 1987; Goldston's notes, §9 and eq. (9.9)), only formalized; it does not touch
-  whether `AvgPairHyp η` holds.
+  whether `AvgPairHyp η` holds. The two-sided identity behind it is in Goldston's notes, §9,
+  eqs. (9.7)–(9.9).
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every

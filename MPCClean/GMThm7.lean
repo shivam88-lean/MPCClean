@@ -22,7 +22,8 @@ correlation `F(X, T) ~ (T/2π) log T` for `X^(B₁) (log X)^(-3) ≤ T ≤ X^(B�
   the kernel `(sin κt/t)²` is cut at `a/κ` and `M/κ`; the head uses `(sin κt/t)² ≤ κ²` with the
   crude bound from `zeroSumBound_holds`, the middle an integration by parts on a finite interval,
   and the tail the positive majorant `t⁻²`.
-* **T2–T3, G2a–G2d read backwards** (`GMFejerToVarStatement`, STATED, not proved):
+* **T2–T3, G2a–G2d read backwards** (`GMFejerToVarStatement`, STATED here; PROVED in run 73 as
+  `gmFejerToVar_holds`, `GMFejerToVar.lean`):
   `FejerAsympOn B₁ B₂` gives `WVarAsympOn B₁ B₂`, the asymptotic
   `wVar(X, δ) = X δ log(1/δ) (1 + o(1))` uniformly for `3 X^(-B₂) (log X)⁻¹ ≤ δ ≤ (3/2) X^(-B₁)`.
   G2a (`g2a_of_explicitFormula` with `explicitFormulaLemma_holds`, and G2b) and G2c
@@ -42,7 +43,9 @@ correlation `F(X, T) ~ (T/2π) log T` for `X^(B₁) (log X)^(-3) ≤ T ≤ X^(B�
 `gmThm7Direct_of_steps` (PROVED): T1 and T2–T3 give `GMThm7DirectStatement`. So the converse of
 the backbone, under RH `FNearOne 1 (1 + η) → AvgPairHyp η'` for `η' < η`, rests on
 `GMAbelianStatement`, `GMFejerToVarStatement` and `MontgomerySmallAlphaStatement`
-(`avgPairHyp_of_fNearOne_steps`).
+(`avgPairHyp_of_fNearOne_steps`). Since run 73 `GMFejerToVarStatement` is a theorem
+(`gmFejerToVar_holds`), so it rests on `GMAbelianStatement` and `MontgomerySmallAlphaStatement`
+(`avgPairHyp_of_fNearOne_abelian`, `GMFejerToVar.lean`).
 
 Run 70's review: T1–T3 check on paper (up to harmless slips in the route's error bounds), and T4
 is proved here; the two stated Props are plausibly true as written (T1 quantifies only genuine
@@ -88,11 +91,12 @@ def GMAbelianStatement : Prop :=
   ∀ B₁ B₂ : ℝ, 0 < B₁ → B₁ ≤ B₂ → B₂ ≤ 1 → RiemannHypothesis → Thm7Hyp B₁ B₂ →
     FejerAsympOn B₁ B₂
 
-/-- STATEMENT, T2–T3 (G2a–G2d read backwards), not proved here: under RH, for `0 < B₁ ≤ B₂ ≤ 1`,
+/-- STATEMENT, T2–T3 (G2a–G2d read backwards): under RH, for `0 < B₁ ≤ B₂ ≤ 1`,
 `FejerAsympOn B₁ B₂` gives `WVarAsympOn B₁ B₂`. Its inputs are theorems in this repository
 (`g2a_of_explicitFormula` with `explicitFormulaLemma_holds`, `g2b_holds`,
 `weightRemoval_of_vonKoch` with `vonKoch_holds`, `g2d_wVar`, `delta_log_sub_le`,
-`zeroSumConverges_holds` for the existence of `Z`). -/
+`zeroSumConverges_holds` for the existence of `Z`). Proved in run 73: `gmFejerToVar_holds`
+(`GMFejerToVar.lean`). -/
 def GMFejerToVarStatement : Prop :=
   ∀ B₁ B₂ : ℝ, 0 < B₁ → B₁ ≤ B₂ → B₂ ≤ 1 → RiemannHypothesis → FejerAsympOn B₁ B₂ →
     WVarAsympOn B₁ B₂
