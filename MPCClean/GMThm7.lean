@@ -13,15 +13,16 @@ correlation `F(X, T) ~ (T/2π) log T` for `X^(B₁) (log X)^(-3) ≤ T ≤ X^(B�
 `MontgomerySmallAlphaStatement` it is one of the two stated inputs of the converse of the backbone
 (`gmDirect_of_known`, `SVWindow.lean`). Run 70 splits it along the forward G2 chain read backwards:
 
-* **T1, the Abelian step** (`GMAbelianStatement`, STATED, not proved): `Thm7Hyp B₁ B₂` gives the
+* **T1, the Abelian step** (`GMAbelianStatement`, STATED here; PROVED in run 74 as
+  `gmAbelian_holds`, `GMAbelian.lean`): `Thm7Hyp B₁ B₂` gives the
   Fejér-integral asymptotic `FejerAsympOn B₁ B₂`:
   `I_{f_X}(κ) = (π/2) κ log(1/κ) (1 + o(1))` uniformly for `X^(-B₂) (log X)⁻¹ ≤ κ ≤ X^(-B₁)`,
-  with `f_X = 4|Z(X, ·)|²` for the full zero sum `Z` (`IsZeroSum`). Route (checked on paper by an
-  independent referee in run 70, not formalized):
+  with `f_X = 4|Z(X, ·)|²` for the full zero sum `Z` (`IsZeroSum`). Route as formalized in run 74:
   G1 (`truncation_holds`) turns `Thm7Hyp` into `∫₀ᵗ f_X = t log t (1 + o(1))` on the `T`-range;
-  the kernel `(sin κt/t)²` is cut at `a/κ` and `M/κ`; the head uses `(sin κt/t)² ≤ κ²` with the
-  crude bound from `zeroSumBound_holds`, the middle an integration by parts on a finite interval,
-  and the tail the positive majorant `t⁻²`.
+  the kernel `(sin κt/t)²` is cut at `A = (log X)^(-2)/κ` and `B = N/κ` with `N` fixed; the head
+  uses `(sin κt/t)² ≤ κ²` with `G(A) ≤ 2A log A`, the middle an integration by parts on `[A, B]`,
+  and the tail the positive majorant `t⁻²`, with the crude bound from `zeroSumBound_holds` only
+  beyond `Q = X^(B₂) (log X)^3`.
 * **T2–T3, G2a–G2d read backwards** (`GMFejerToVarStatement`, STATED here; PROVED in run 73 as
   `gmFejerToVar_holds`, `GMFejerToVar.lean`):
   `FejerAsympOn B₁ B₂` gives `WVarAsympOn B₁ B₂`, the asymptotic
@@ -83,10 +84,11 @@ def WVarAsympOn (B₁ B₂ : ℝ) : Prop :=
     3 * X ^ (-B₂) * (Real.log X)⁻¹ ≤ δ → δ ≤ 3 / 2 * X ^ (-B₁) →
       |wVar X δ - X * δ * Real.log (1 / δ)| ≤ ε * X * δ * Real.log (1 / δ)
 
-/-- STATEMENT, T1 (the Abelian step), not proved here: under RH, for `0 < B₁ ≤ B₂ ≤ 1`,
+/-- STATEMENT, T1 (the Abelian step), not proved in this file: under RH, for `0 < B₁ ≤ B₂ ≤ 1`,
 `Thm7Hyp B₁ B₂` gives `FejerAsympOn B₁ B₂`. Its inputs are theorems in this repository
-(`truncation_holds`, `zeroSumBound_holds`); the proof is a standard Abelian argument (reviewed on
-paper in run 70), not stated in this form in the sources. -/
+(`truncation_holds`, `zeroSumBound_holds`). Proved in run 74: `gmAbelian_holds` (`GMAbelian.lean`);
+the Abelian lemma is in substance Goldston–Montgomery 1987, Lemma 2 (Chan, math/0206292,
+Lemma 3.2). -/
 def GMAbelianStatement : Prop :=
   ∀ B₁ B₂ : ℝ, 0 < B₁ → B₁ ≤ B₂ → B₂ ≤ 1 → RiemannHypothesis → Thm7Hyp B₁ B₂ →
     FejerAsympOn B₁ B₂

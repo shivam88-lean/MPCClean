@@ -46,9 +46,13 @@ Write `K(t) = (sin κt/t)²` (`fejerKer κ`), `g = f_X = 4|Z(X, ·)|²` (`montF 
   On `X^(-B₂) (log X)⁻¹ ≤ κ ≤ X^(-B₁)`: `[A, Q]` lies in A1's range, `κQ ≥ (log X)²` and
   `ℓ ≥ B₁ log X`, and the error is at most `20 η κ ℓ ≤ ε κ ℓ` (`abel_err_le`).
 
-This is the classical Abelian direction of Goldston–Montgomery (Goldston's notes, §9, where this
-direction is the one that uses an Abelian theorem); it is not stated in this form in the sources.
-Nothing here bears on whether `AvgPairHyp η` (the core barrier) holds.
+This is the classical Abelian direction of Goldston–Montgomery (Goldston's notes, Theorem 7 and
+§9, where this direction is the one that uses an Abelian theorem). A2 is in substance
+Goldston–Montgomery 1987, Lemma 2, as cited by Chan (arXiv math/0206292, Lemma 3.2, which states a
+windowed form with explicit rates and secondary terms); A1 is Goldston's eq. (4.4) with the
+definition of `F`. What is not in the sources is this exact bookkeeping (qualitative error, this
+`κ`-range, explicit cut points). `B₂ ≤ 1` is used only for `log Q ≤ 4 log X`. Nothing here bears
+on whether `AvgPairHyp η` (the core barrier) holds.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -61,6 +65,9 @@ namespace MPCClean
 theorem ab_abs_sub (a b : ℝ) : |a - b| ≤ |a| + |b| := by
   have h := abs_add_le a (-b)
   rwa [abs_neg, ← sub_eq_add_neg] at h
+
+theorem abel_disj (a b : ℝ) : Disjoint (Ioc a b) (Ioi b) :=
+  Set.disjoint_left.mpr (fun x hx1 hx2 => absurd hx1.2 (not_le.mpr hx2))
 
 /-- `[A, B] ⊆ ℝ \ {0}` for `0 < A ≤ B`. -/
 theorem abel_uIcc_ne {A B : ℝ} (hA : 0 < A) (hAB : A ≤ B) : ∀ x ∈ uIcc A B, x ≠ 0 := by
@@ -234,6 +241,7 @@ theorem abel_ibp {φ φ' h : ℝ → ℝ} {A B : ℝ} (hAB : A ≤ B)
       = ∫ x in A..B, φ' x * (∫ v in A..x, h v) := by
     apply intervalIntegral.integral_congr
     intro x hx
+    show deriv φ x * (∫ v in A..x, h v) = φ' x * (∫ v in A..x, h v)
     rw [(hφ' x hx).deriv]
   rw [h1, h2] at hibp
   simp only [intervalIntegral.integral_same, mul_zero, sub_zero] at hibp
@@ -716,11 +724,9 @@ theorem abel_fejer_bound {C₀ ε' κ A B Q : ℝ} {g : ℝ → ℝ} (hg : LogSq
   have hsplit : fejerInt g κ = (∫ t in Ioc 0 A, fejerKer κ t * g t)
       + (∫ t in Ioc A B, fejerKer κ t * g t) + ∫ t in Ioi B, fejerKer κ t * g t := by
     unfold fejerInt
-    rw [← Ioc_union_Ioi_eq_Ioi hA0.le, setIntegral_union
-      (Set.disjoint_left.mpr (fun x hx1 hx2 => absurd hx1.2 (not_le.mpr hx2)))
+    rw [← Ioc_union_Ioi_eq_Ioi hA0.le, setIntegral_union (abel_disj 0 A)
       measurableSet_Ioi (hI.mono_set Ioc_subset_Ioi_self) (hI.mono_set (Ioi_subset_Ioi hA0.le))]
-    rw [← Ioc_union_Ioi_eq_Ioi hAB, setIntegral_union
-      (Set.disjoint_left.mpr (fun x hx1 hx2 => absurd hx1.2 (not_le.mpr hx2)))
+    rw [← Ioc_union_Ioi_eq_Ioi hAB, setIntegral_union (abel_disj A B)
       measurableSet_Ioi
       (hI.mono_set (Ioc_subset_Ioi_self.trans (Ioi_subset_Ioi hA0.le)))
       (hI.mono_set (Ioi_subset_Ioi hB0.le))]
@@ -916,7 +922,7 @@ theorem abel_A1_alg {P J T L C e : ℝ} (hT : 0 < T) (hL : 0 < L)
   have h5 : |2 * π * (P - T / (2 * π) * L) - 2 * π * (P - 2 / π * J)|
       ≤ 2 * π * |P - T / (2 * π) * L| + 2 * π * |P - 2 / π * J| := by
     have h := ab_abs_sub (2 * π * (P - T / (2 * π) * L)) (2 * π * (P - 2 / π * J))
-    rwa [abs_mul, abs_mul, abs_of_pos h2π] at h
+    rwa [abs_mul (2 * π), abs_mul (2 * π), abs_of_pos h2π] at h
   have h6 : 2 * π * (e * (T / (2 * π) * L)) = e * (T * L) := by
     field_simp
     try ring
@@ -1254,6 +1260,7 @@ theorem avgPairHyp_of_fNearOne_small (hM : MontgomerySmallAlphaStatement) {η : 
 end MPCClean
 
 #print axioms MPCClean.ab_abs_sub
+#print axioms MPCClean.abel_disj
 #print axioms MPCClean.abel_uIcc_ne
 #print axioms MPCClean.abel_uIcc_sub
 #print axioms MPCClean.logSq_intervalIntegrable

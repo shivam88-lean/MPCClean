@@ -1041,6 +1041,20 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (Goldston–Montgomery 1987; Goldston's notes, §9 and eq. (9.9)), only formalized; it does not touch
   whether `AvgPairHyp η` holds. The two-sided identity behind it is in Goldston's notes, §9,
   eqs. (9.7)–(9.9).
+- `MPCClean/GMAbelian.lean`: run 74, angle 16 step 9, T1 of run 70's split proved under RH:
+  `gmAbelian_holds : GMAbelianStatement` (`Thm7Hyp B₁ B₂ → FejerAsympOn B₁ B₂` for
+  `0 < B₁ ≤ B₂ ≤ 1`), so `gmThm7Direct_holds : GMThm7DirectStatement` and the converse of the
+  backbone rests on `MontgomerySmallAlphaStatement` alone (`avgPairHyp_of_fNearOne_small`,
+  `gmDirect_of_small`). A1 (`abel_A1`): `Thm7Hyp` and `truncation_holds` give
+  `|G(t) - t log t| ≤ ε' t log t` for `G(t) = ∫₀ᵗ 4|Z|²` on `X^(B₁)(log X)^(-3) ≤ t ≤ X^(B₂)(log X)^3`.
+  A2 (`abel_fejer_bound`, no hypothesis about ζ): the Fejér integral is split at `A` and `B`; the
+  middle uses integration by parts for absolutely continuous functions (`abel_ibp`, from Mathlib's
+  `AbsolutelyContinuousOnInterval.integral_mul_deriv_eq_deriv_mul`) with `|K'(t)| ≤ 8κ²/(t(1 + κt))`
+  (`abs_abelKerDeriv_le`), and the tail the majorant `t⁻²` integrated by parts against `G`
+  (`abel_tail_interval`) plus the crude bound (`abel_tail_crude`). `abel_err_le` bounds the error by
+  `20 η κ log(1/κ)` with `A = (log X)^(-2)/κ`, `B = N/κ`, `N = 1/η`, `Q = X^(B₂)(log X)^3`. Classical
+  (Goldston–Montgomery 1987, Lemma 2; Chan, math/0206292, Lemma 3.2; Goldston's notes, Theorem 7),
+  only formalized; it does not touch whether `AvgPairHyp η` holds.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
