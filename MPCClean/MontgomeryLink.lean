@@ -16,14 +16,16 @@ The repository states Montgomery's theorem twice:
   `[δ, 1]` for each `δ > 0`. Since run 74 it is the one stated input of the converse of the
   backbone (`avgPairHyp_of_fNearOne_small`, `GMAbelian.lean`).
 
-This file proves the first from the second's point of view: for `α ≥ δ`,
-`0 ≤ E ≤ T^{-2δ} log T → 0`, and `|F - α| ≤ ε(1 + E) + E` (`montgomerySmallAlpha_of_full`). So
-the converse, the forward backbone's equivalence and angle 4's window all rest on the one stated
-input `MontgomeryFullStatement` (with `ZeroCountAsymptoticStatement` for the lower window bound).
+This file derives the second from the first: for `α ≥ δ`, `0 ≤ E ≤ T^{-2δ} log T → 0`, and
+`|F - α| ≤ ε(1 + E) + E` (`montgomerySmallAlpha_of_full`). So the converse of the backbone and the
+equivalence with the forward backbone rest on the one stated input `MontgomeryFullStatement`, and
+angle 4's window on it and `ZeroCountAsymptoticStatement` (Riemann–von Mangoldt, not proved here).
 
 Both statements are the Goldston–Montgomery 1987 form of Montgomery's 1973 theorem, uniform up to
-`α = 1` (Goldston's notes, arXiv math/0412313, Theorem 1 and the remark at eq. 4.11; Montgomery
-states it for `α ≤ 1 - ε`). The step here is elementary; it bears on nothing past `α = 1`.
+`α = 1`: Goldston's notes (arXiv math/0412313) state Theorem 1 for `0 ≤ α ≤ 1 - ε` (eq. 4.10) and
+reach `[0, 1]` (eq. 4.11) by one remark, that a sieve bound for prime twins (Goldston–Montgomery
+1987) improves the error `O(x log x)` in eq. 4.7 to `O(x)`. `EndpointGap.lean` starts on that
+endpoint. The step here is elementary; it bears on nothing past `α = 1`.
 -/
 
 open Filter

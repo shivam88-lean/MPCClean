@@ -19,9 +19,9 @@ This file proves that in Lean from one stated input (`primeGapSum_small`):
 
 * `BoundedShiftStatement`: for each fixed `h ≥ 1`, `∑_{n≤N} Λ(n)Λ(n + h) = o(N log N)`. This is
   the statement that, for each fixed even `h`, the primes `p` with `p + h` prime have density `0`
-  among the primes. It is known (Brun 1920, by the pure sieve; Selberg's sieve gives the uniform
-  bound `≪ 𝔖(h) N`), and it is much weaker than the uniform sieve bound: no uniformity in `h`.
-  Not proved here.
+  among the primes. It is known (Brun's pure sieve, 1915, gives `≪_h N (log log N)²/log N`; his
+  1919–1920 combinatorial sieve and Selberg's sieve give `≪ 𝔖(h) N` uniformly in `h`), and it
+  asks for no uniformity in `h`. Not proved here.
 
 The proof: `gap_term_le` splits `log² p / g(p)` at a cut `K`, into the pairs `(p, p ± h)` with
 `h ≤ K` and the rest, which is at most `log² p / (K + 1)`. The upper pairs are bounded by
@@ -32,7 +32,15 @@ for large `N` (`vonMangoldtSqStatement_holds`).
 Not in this file (paper only, route in the run notes): the weighted mean value theorem in
 `δ_n` form from `HilbertMVStatement`, the passage from `g(p)` to `δ_p`, the proper prime powers,
 the tail `n > x`, and the assembly that turns `∑ Λ(n)² a_n(x)² / δ_n = o(x² log x)` into Montgomery's
-theorem uniformly on `[δ, 1]`. All of it is classical in technique; nothing here bears on `α > 1`.
+theorem uniformly on `[δ, 1]`.
+
+This route is not the shortest, and it is not new in substance. The run 75 review points out that
+a smoothed mean value (Beurling–Selberg majorants and minorants of `1_[0,T]` with Fourier support
+in `[-Δ, Δ]`) sees only pairs `m = n + h` with `h ≤ 2πΔ n/T`, so bounded shifts when `x ≤ T`; that
+proves the same endpoint from the same input without `δ_n` or the gap sum, and gives `O(x)` under
+the uniform sieve bound, where the `δ_n` route loses `log log x`. Goldston–Montgomery 1987 was not
+read, so whether their argument already needs only bounded shifts is not checked. All of it is
+classical in technique; nothing here bears on `α > 1`.
 -/
 
 open Finset Filter Topology
@@ -273,8 +281,8 @@ theorem primeLogSqSum_le (N : ℕ) :
   · rw [ArithmeticFunction.vonMangoldt_apply_prime hP]
   · exact sq_nonneg _
 
-/-- STATEMENT of a known theorem (Brun 1920, by the pure sieve; Selberg's upper-bound sieve gives
-`∑_{n≤N} Λ(n)Λ(n + h) ≪ 𝔖(h) N` uniformly in `h`): for each fixed `h ≥ 1`,
+/-- STATEMENT of a known theorem (Brun's pure sieve, 1915; Brun's 1919–1920 sieve and Selberg's
+upper-bound sieve give `∑_{n≤N} Λ(n)Λ(n + h) ≪ 𝔖(h) N` uniformly in `h`): for each fixed `h ≥ 1`,
 `∑_{n≤N} Λ(n)Λ(n + h) = o(N log N)`. Equivalently, for each fixed even `h` the primes `p` with
 `p + h` prime have density `0` among the primes. Not proved here. -/
 def BoundedShiftStatement : Prop :=

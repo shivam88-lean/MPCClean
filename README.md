@@ -1055,6 +1055,20 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   `20 η κ log(1/κ)` with `A = (log X)^(-2)/κ`, `B = N/κ`, `N = 1/η`, `Q = X^(B₂)(log X)^3`. Classical
   (Goldston–Montgomery 1987, Lemma 2; Chan, math/0206292, Lemma 3.2; Goldston's notes, Theorem 7),
   only formalized; it does not touch whether `AvgPairHyp η` holds.
+- `MPCClean/MontgomeryLink.lean`: run 75, angle 16 step 10, step 1:
+  `montgomerySmallAlpha_of_full : MontgomeryFullStatement → MontgomerySmallAlphaStatement`
+  (for `α ≥ δ` the term `E = T^{-2α} log T` is at most `T^{-2δ} log T → 0`). So the converse of the
+  backbone rests on `MontgomeryFullStatement` alone (`avgPairHyp_of_fNearOne_full`,
+  `gmDirect_of_full`, `exists_avgPairHyp_iff_exists_fNearOne_full`), and angle 4's window on it and
+  `ZeroCountAsymptoticStatement` (`window_and_converse_of_full`). Elementary.
+- `MPCClean/EndpointGap.lean`: run 75, angle 16 step 10, step 2's first link, toward the endpoint
+  `α = 1` of Montgomery's theorem. `primeNbrGap p` is the distance from `p` to the nearest other
+  prime; `primeGapSum_small` proves `∑_{p≤N} log² p / g(p) = o(N log N)` from
+  `BoundedShiftStatement` (for each fixed `h ≥ 1`, `∑_{n≤N} Λ(n)Λ(n + h) = o(N log N)`; known, Brun's
+  pure sieve; not proved here), by a cut at `K` (`gap_term_le`, `primeGapSum_le_split`) and the
+  pair bounds `upPairSum_le`, `downPairSum_le`. This is the arithmetic input of the weighted
+  (`δ_n`) mean value route to the endpoint; the rest of that route is paper only, and a smoothed
+  mean value reaches the same endpoint more directly (see the file header). Classical in technique.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
