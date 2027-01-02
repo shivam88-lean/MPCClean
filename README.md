@@ -1069,6 +1069,19 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   pair bounds `upPairSum_le`, `downPairSum_le`. This is the arithmetic input of the weighted
   (`δ_n`) mean value route to the endpoint; the rest of that route is paper only, and a smoothed
   mean value reaches the same endpoint more directly (see the file header). Classical in technique.
+- `MPCClean/RatiosInput.lean`: run 76, angle 17 (the L-functions ratios conjecture as a conditional
+  input). `RatiosLogDerivStatement` states, under RH and in a form no stronger than the source,
+  Conrey–Snaith's Theorem 2.5 (arXiv math/0509480, eq. 2.12): the averaged product of `ζ'/ζ` at
+  shifts `α, β` equals their main term (`csDensity`, with the Euler product `csArith` and the prime
+  sum `csPrimeSum`) up to `O(T^(1/2+ε))`. `ratiosScale_of_logDeriv` proves that it implies
+  `RatiosScaleStatement`, a sufficient sup-norm form at real parts `c/log T` with error
+  `o(T log T)`; `csArith_factor_eq` and `csArith_zero` check the Euler factor. With the stated,
+  unproved derivation `RatiosScaleToFNearOneStatement` (paper sketch in the file header), the ratios
+  input gives SPC, `AvgPairHyp η` for every `η ∈ (0, 1)` (with `MontgomeryFullStatement`) and angle
+  9's atom target (`spc_of_ratios`, `avgPairHyp_of_ratios`, `atomTargetHolds_of_ratios`). Strength
+  (paper): the scale form is a pair-correlation statement stronger than SPC at face value, so the
+  route is circular; that the ratios conjecture gives pair correlation is known (Farmer 1995;
+  Conrey–Snaith §4). The ratios conjecture is open.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
