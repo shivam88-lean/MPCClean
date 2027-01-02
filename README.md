@@ -1082,6 +1082,19 @@ explicit hypotheses of a theorem, never as `axiom` declarations.
   (paper): the scale form is a pair-correlation statement stronger than SPC at face value, so the
   route is circular; that the ratios conjecture gives pair correlation is known (Farmer 1995;
   Conrey–Snaith §4). The ratios conjecture is open.
+- `MPCClean/FunctionField.lean`: run 77, angle 18 (the function-field comparison). Over a finite
+  field `F` with `q` elements, `ffVonMangoldt` is `Λ` on `F[X]` (`ffVonMangoldt_prime_pow`:
+  `Λ(P^k) = deg P`), the monic polynomials of degree `n` are `X^n + degreeLT F n`
+  (`ffMonic_iff`), and a short interval is a coset of the shifts of degree `≤ h` (`lowDeg`,
+  `card_lowDeg`: `q^(h+1)` of them). `coset_sq_sum` is the exact window identity for cosets,
+  with the flat weight `#W` in place of `H − h`. `FFAvgPairHyp S θ` is the analogue of
+  `AvgPairHyp η` (`θ = η/(1+η)`) and `FFUniformHL S ω` the analogue of Chan's TPC, known over
+  `𝔽_q[T]` for fixed large `q` (Gou–Wang–Xu, arXiv 2611.18825, Theorem 1.6, `ω = 1/24`,
+  unrefereed; Sawin–Shusterman, Annals 2022, Theorem 6.3, monic shifts) and stated here, not
+  proved. `ffAvgPairHyp_of_uniformHL` and, with the prime polynomial theorem
+  (`FFPrimePolynomialStatement`, stated), `ffVariance_asymp` give the short-interval variance
+  `q^(h+1)(∑Λ²/q^n + ∑_{0≠u} S(u) − q^(h+1)) + o(n q^(h+1))` for `h + 1 ≤ ω n`. None of this
+  transfers to `ℚ`: the uniform power saving comes from characteristic-`p` geometry.
 - `MPCClean/HilbertPolya.lean`: run 27, angle 14 (Hilbert–Pólya operators). `HPOperator Z` is a
   symmetric linear map on a complex inner product space (not necessarily complete) with
   `-i(ρ - 1/2)` an eigenvalue for each `ρ ∈ Z`. Proves that such an operator exists iff every
