@@ -29,17 +29,21 @@ Write `q = #F`, `M_n` for the monic polynomials of degree `n` and `|f| = q^(deg 
   uniformly for `q^(h+1) ≤ (q^n)^θ`.
 * Chan's TPC `↔ FFUniformHL S ω`: `|E_n(u)| ≤ C q^((1−ω)n)` for every `0 ≠ u` with
   `deg u < n`. This is known over `𝔽_q[T]` for fixed large `q`: Gou–Wang–Xu (arXiv 2611.18825,
-  Theorem 1.6, unrefereed) give `ω = 1/24` for every nonzero shift of degree `< n` and odd `q`
-  above an explicit bound (the text extraction reads `q > 10200`, presumably `10^200`);
-  Sawin–Shusterman (Theorem 6.3) give some `ω > 0` for `q > 685090 p²`, `p` odd, but state it for
-  monic shifts only.
+  v1 13 Nov 2026, Theorem 1.6, unrefereed) give `ω = 1/24` for every nonzero shift of degree
+  `< n` and odd `q > 10^200`, with the singular series of their eq. (1.7), which is
+  Sawin–Shusterman's (6.10). Sawin–Shusterman (Theorem 6.3) give some `ω > 0` for
+  `q > 685090 p²`, `p` odd, for monic shifts only; the scaling `f ↦ c^(−n) f(cT)` reaches a
+  shift with leading coefficient `b` only when `b` is an `(ℓ − n)`-th power, so the all-shift
+  form rests on Gou–Wang–Xu, whose function-field proof itself uses Sawin–Shusterman §6 and
+  Sawin's level of distribution.
 * `F(α) ↔` the form factor of the family of even primitive Dirichlet characters modulo
   `T^(n−h)`, at `α = n/N` with `N = n − h − 2` (Keating–Rudnick, Lemma 4.2 and Theorem 4.1).
   `ζ_{𝔽_q[T]}` has no zeros, so the zeros side is a family average, not one L-function. As
   `q → ∞` with `n` fixed, Katz's equidistribution theorem (IMRN 2013) gives the random-matrix
   value for every `α`, so the variance is `~ q^(h+1)(n − h − 2)` (Keating–Rudnick, Theorem 2.1).
   Keating–Rudnick's Theorem 4.1 carries an error `O(n²/q)`, so this translation is for `q → ∞`;
-  the fixed-`q` zeros side is not treated here.
+  at fixed `q` the variance averages over all even characters modulo `T^(n−h)`, imprimitive ones
+  included, and the fixed-`q` zeros side is not treated here.
 
 ## What is proved here
 
@@ -62,20 +66,26 @@ No hypothesis about primes enters the first four items.
 
 On paper (not in Lean; checked numerically for `q = 3, 5, 7`): `∑_{f ∈ M_n} Λ(f)² = n q^n +
 O(n² q^(n/2))` (Keating–Rudnick, Lemma 3.1) and `∑_{0≠u, deg u ≤ h} S_q(u) = q^(h+1) − (h + 1)
-− q/(q − 1) + o(1)` as `h → ∞`, so for `h + 1 ≤ ω n` the variance is
-`q^(h+1)(n − h − 2 − 1/(q − 1) + o(1))`, which tends to Keating–Rudnick's `n − h − 2` as `q → ∞`.
+− q/(q − 1) + e_q(h)` with `e_q(h) → 0` as `h → ∞` (about `q^(−h/2)`; `e₃(0) ≈ 0.29`). So under
+`FFUniformHL S_q ω`, `Var/q^(h+1) = n − h − 2 − 1/(q − 1) + e_q(h) + O(q^(h+1−ωn)) +
+O(n² q^(−n/2))`; the `O(q^(h+1−ωn))` term is bounded, not small, at `h + 1 = ω n`. This tends to
+Keating–Rudnick's `n − h − 2` as `q → ∞`. The analogous calculation for progressions, with the
+same `−1/(q − 1)` singular-series term, is Keating–Rudnick's Appendix A (eq. (A.28)), which calls
+the fixed-`q`, `n → ∞` problem "completely open" (2012).
 
 ## The input with no counterpart over ℚ
 
 `FFUniformHL` is proved over `𝔽_q[T]` by geometry: Sawin–Shusterman turn `μ(r + s^p)` into a
 quadratic character in `s` (Pellet's formula; `d/ds s^p = 0` in characteristic `p`), which breaks
 the parity barrier, and bound the resulting short character sums by Deligne's theorem with
-vanishing-cycle control of the Betti numbers; Gou–Wang–Xu use cohomology vanishing for an affine
-family, Betti-number bounds (Wan–Zhang), the Lefschetz trace formula and Deligne's weight bound.
+vanishing-cycle control of the Betti numbers; Gou–Wang–Xu add to Sawin–Shusterman's Type I/II
+decomposition and Sawin's level of distribution a cohomology-vanishing argument for an affine
+family, Betti-number bounds (Wan–Zhang) and the Lefschetz trace formula.
 Over `ℚ` there is no Frobenius, no `p`-th power map and no trace formula, and TPC is open.
 A preprint of Roberts (Zenodo, 28 Dec 2026, DOI 10.5281/zenodo.25672247; declared AI-generated,
 unrefereed) states the same fixed-`q` consequence on the zeros side, a plateau of the form factor
-for `1 < α < 1/(1 − ω)`; it was read only through an index page.
+for `1 < α < 1/(1 − ω)`, with the non-monic-shift caveat for Sawin–Shusterman; it was read only
+through an index page. So items 5–7 are not new: they are the routine `ℓ¹` step, formalized.
 -/
 
 open Finset Polynomial UniqueFactorizationMonoid
@@ -170,7 +180,7 @@ theorem ffMonic_iff (n : ℕ) (p : F[X]) :
 
 /-- The shifts of degree `≤ h` (degree `< h + 1`) inside the polynomials of degree `< n`. The
 short interval `I(X^n + A; h)` is the coset `A + lowDeg F n h`. -/
-def lowDeg (n h : ℕ) : AddSubgroup (degreeLT F n) :=
+noncomputable def lowDeg (n h : ℕ) : AddSubgroup (degreeLT F n) :=
   (degreeLT F (h + 1)).toAddSubgroup.comap (degreeLT F n).subtype.toAddMonoidHom
 
 /-- Membership in `lowDeg F n h` is `deg v < h + 1` (by `Polynomial.mem_degreeLT`). -/
@@ -194,8 +204,9 @@ theorem card_lowDeg {n h : ℕ} (hh : h + 1 ≤ n) :
 
 open Classical in
 /-- The von Mangoldt function on `F[X]`: `Λ(f) = deg P` if the normalized (monic) prime factors
-of `f` are all equal to one `P`, i.e. `f = c P^k` with `k ≥ 1`, and `0` otherwise. For such `f`,
-`deg f / #(factors with multiplicity) = k deg P / k = deg P`. -/
+of `f` are all equal to one `P`, i.e. `f = c P^k` with `k ≥ 1`, and `0` otherwise (units and `0`
+included). For such `f`, `deg f / #(factors with multiplicity) = k deg P / k = deg P`. Only the
+monic case is proved below (`ffVonMangoldt_prime_pow`); the sums below run over monic `f`. -/
 noncomputable def ffVonMangoldt (f : F[X]) : ℝ :=
   if (normalizedFactors f).toFinset.card = 1 then
     ((f.natDegree / Multiset.card (normalizedFactors f) : ℕ) : ℝ)
@@ -241,7 +252,9 @@ noncomputable def ffHLErr (S : F[X] → ℝ) (n : ℕ) (u : degreeLT F n) : ℝ 
 open Classical in
 /-- The singular series `S_q(u) = C₂ ∏_{P ∣ u} (|P| − 1)/(|P| − 2)`, the product over the monic
 irreducible factors `P` of `u`, with the constant `C₂` as a parameter; in the literature
-`C₂ = ∏_P (1 − (|P| − 1)^(−2))` (Sawin–Shusterman eq. (6.10)). Not used in the proofs. -/
+`C₂ = ∏_P (1 − (|P| − 1)^(−2))` (Sawin–Shusterman eq. (6.10)). Meant for odd `q`: for `q = 2`
+the factor at `|P| = 2` divides by `0` (Lean's junk value `0`) and the true `C₂` is `0`. Not used
+in the proofs. -/
 noncomputable def ffSingSeries (C₂ : ℝ) (u : F[X]) : ℝ :=
   C₂ * ∏ P ∈ (normalizedFactors u).toFinset,
     (((Fintype.card F : ℝ) ^ P.natDegree - 1) / ((Fintype.card F : ℝ) ^ P.natDegree - 2))
@@ -253,9 +266,9 @@ def FFPrimePolynomialStatement : Prop :=
 
 /-- The analogue of Chan's TPC over `𝔽_q[T]`: Hardy–Littlewood with a power saving `q^(−ωn)`,
 uniform in every nonzero shift of degree `< n`. For `S = ffSingSeries F C₂` with the true `C₂`
-this is Gou–Wang–Xu's Theorem 1.6 with `ω = 1/24` for odd `q` above an explicit bound (arXiv
-2611.18825, unrefereed), and, for monic shifts only, Sawin–Shusterman's Theorem 6.3 with some
-`ω > 0` for `q > 685090 p²`. Stated, not proved here. -/
+this is Gou–Wang–Xu's Theorem 1.6 with `ω = 1/24` for odd `q > 10^200` (arXiv 2611.18825,
+unrefereed); Sawin–Shusterman's Theorem 6.3 gives it with some `ω > 0` for `q > 685090 p²` for
+monic shifts only, which is weaker. Stated, not proved here. -/
 def FFUniformHL (S : F[X] → ℝ) (ω : ℝ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, ∀ u : degreeLT F n, u ≠ 0 →
     |ffHLErr F S n u| ≤ C * (Fintype.card F : ℝ) ^ ((1 - ω) * n)
@@ -343,9 +356,10 @@ theorem sum_sub_sq_eq {ι : Type*} [Fintype ι] (m : ι → ℝ) (c : ℝ) :
         rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const,
           Finset.card_univ, nsmul_eq_mul]
 
-/-- The variance of the interval counts about their mean `q^(h+1)`:
-`Var(n, h) = q^(−n) ∑_{A} (ν(A; h) − q^(h+1))²`, the average over `A ∈ M_n` as in
-Keating–Rudnick §2.1. -/
+/-- The variance of the interval counts about `q^(h+1)`, their exact mean under the prime
+polynomial theorem: `Var(n, h) = q^(−n) ∑_{A} (ν(A; h) − q^(h+1))²`, averaged over `A ∈ M_n`.
+Keating–Rudnick's `ν` (their eq. (2.6)) also requires `f(0) ≠ 0`; that drops only `f = T^n` and
+changes the variance by at most `2n q^(2(h+1)−n) + q^(h+1−n)`. -/
 noncomputable def ffVariance (n h : ℕ) : ℝ :=
   ((Fintype.card F : ℝ) ^ n)⁻¹
     * ∑ A : degreeLT F n, (ffIntervalMass F n h A - (Fintype.card F : ℝ) ^ (h + 1)) ^ 2
